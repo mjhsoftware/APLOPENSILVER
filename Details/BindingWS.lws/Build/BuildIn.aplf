@@ -1,0 +1,55 @@
+ r←iftype BuildIn(class name typ mode direct);type;rank;sz;rt;⎕TRAP
+ ⍝ Returns the out section of databinding
+ ⍝ ds.Data   = Data
+ ⍝ ds.Extras = Shape
+ ⍝
+ (type rank sz rt)←GetType typ
+ r←⊆iftype,' (ds.Name == "',name,'") {'
+ r,←⊆'__',name,' = screenentry; // reset to not set by screen'
+ rt←' '~⍨'AALLEE '['[]<>{}'⍳rt]   ⍝ Array, Linked, Enclosed
+ :Select ⍬⍴rank
+ :Case 0
+     :If type≡'Event'
+         r,←⊂name,' = TD.UnJoinString_0(ds.Data);'
+     :ElseIf type≡'IconObject'
+         r,←⊂'if (0 == ds.Data.Length) ',name,' = default(qwcIconSmall_Data);'
+         r,←⊂'else ',name,' = (qwcIconSmall_Data)APL.GetInstance("DataBinding", "qwcIconSmall_Data", ds.Data, this);'
+     :ElseIf type≡'GUIObject'
+         r,←⊂'if (0 == ds.Data.Length) ',name,' = "";'
+         r,←⊂'else ',name,' = ds.Data;'
+     :Else
+         r,←⊂name,' = TD.UnJoin',type,'_0(ds.Data);'
+     :EndIf
+ :Case 1
+     :If 0=≢rt ⋄ ⎕TRAP←0 'S' ⋄ ∘∘∘
+     :EndIf
+     :If 'MJH_'≢4↑name
+         r,←⊆'MJH_',name,'_Index = TD.SplitIL(ds.Index);'
+         r,←⊆'MJH_',name,'_ShapeOld = MJH_',name,'_Shape;'
+         r,←⊆'MJH_',name,'_Shape = Convert.ToInt32(ds.Extras);'
+         :If rt='E'
+             r,←⊆name,' = TD.UnJoin',type,'_1',rt,'(ds.Data, MJH_',name,'_Index,MJH_',name,'_Shape,_',name,');'
+         :Else
+             r,←⊆name,' = TD.UnJoin',type,'_1',rt,'(ds.Data);'
+         :EndIf
+     :EndIf
+ :Case 2
+     :If 'MJH_'≢4↑name
+         :If name≡'FontList'
+        ⍝     file,←⊆'Interop.ExecuteJavaScript("Console.log($0 + '':'' + $1 + '' '' + ds_Index + ':' + $2 + ''-'' + MJH_",name
+
+         :EndIf
+         r,←⊆'MJH_',name,'_Index = TD.SplitIL(ds.Index);'
+         r,←⊂'MJH_',name,'_ShapeOld[0] = MJH_',name,'_Shape[0];'
+         r,←⊂'MJH_',name,'_ShapeOld[1] = MJH_',name,'_Shape[1];'
+         :If rt='E'
+             r,←⊂'MJH_',name,'_Shape = TD.SplitIL(ds.Extras);'
+             r,←⊆name,' = TD.UnJoin',type,'_2',rt,'(ds.Data, MJH_',name,'_Index,MJH_',name,'_Shape);'
+         :Else
+             r,←⊂'MJH_',name,'_Shape = TD.SplitIV(ds.Extras);'
+             r,←⊆name,' = TD.UnJoin',type,'_2',rt,'(ds.Data);'
+         :EndIf
+     :EndIf
+ :Else ⋄ ⎕TRAP←0 'S' ⋄ 'Invalid rank' ⋄ ∘∘∘
+ :EndSelect
+ r,←⊆'} '

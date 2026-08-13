@@ -1,0 +1,3 @@
+ r←replacetext text
+ i←⊂⍒≢¨1⊃MJHProperties
+ r←(((i⌷1⊃MJHProperties) ⎕r(⍕¨i⌷2⊃MJHProperties))⍠'Regex' 0) text

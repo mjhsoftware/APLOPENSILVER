@@ -1,0 +1,11 @@
+ r←{type}ToString ra
+ r←(∨/'"'''∊⍨1↑ra)↓ra
+ r←(-∨/'"'''∊⍨¯1↑r)↓r
+ :If 0≠≢r
+     :If 900⌶0 ⋄ type←'String'
+     :EndIf
+     type←##.Upper type
+     :If (⊂type)∊⊆'STRING'
+         r←'"',r,'"'
+     :EndIf
+ :EndIf

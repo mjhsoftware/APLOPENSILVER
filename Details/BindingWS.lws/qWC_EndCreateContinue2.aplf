@@ -1,0 +1,16 @@
+ dsdata qWC_EndCreateContinue2(ns instance class index data);type;makevisible;parent;redraw
+ data←,⊆,data
+ :If ~(⊆1⊃¨data)∊⍨⊂'Redraw'
+     parent←GetParent instance
+     :If parent≢,'#'
+        redraw←parent #.qWG'Redraw'
+     :else
+        redraw←1
+     :EndIf
+		  data,←⊂'Redraw'redraw
+ :EndIf
+ #.⎕SHADOW'index'
+ #.index←index
+ type←instance #.qWG'Type'
+ data←'MJHSoftware_KWType'type,⊆data
+ instance #.qWS data

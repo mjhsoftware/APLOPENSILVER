@@ -1,0 +1,14 @@
+ r←FullNameToCSharp name
+⍝ Converts a full name to a csharp name
+⍝ Or it recurses on a nested value for APLItem[]
+⍝ name ←→ #.xxx.yy
+⍝ r    ←→ xxx.yy
+⍝ name ←→ #
+⍝ r    ←→ qwc_Root
+⍝ anything else r ←→ name
+⍝
+r←name
+:select 2↑r
+:case '#.' ⋄ r←2↓r
+:case '# ' ⋄ r←'qwc_Root'
+:endselect

@@ -1,0 +1,8 @@
+ r←ConnectionType name;⎕IO;⎕ML
+ ⎕IO ⎕ML←1 3
+ name←⊆,name
+ :If name∊#.MJH_WS.Common.Connections
+     r←2-2|#.MJH_WS.Common.Connections⍳⊆,name
+ :Else
+     r←0      ⍝ Not known yet
+ :EndIf

@@ -1,0 +1,5 @@
+ mjh_Out ra
+ :If 0=⎕NC'mjh_OutFlg'
+ :OrIf mjh_OutFlg=1
+     ⎕←ra
+ :EndIf

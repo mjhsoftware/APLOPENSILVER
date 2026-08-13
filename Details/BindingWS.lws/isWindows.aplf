@@ -1,0 +1,5 @@
+ r←isWindows
+ ⍝ Checks if Windows version
+ ⍝
+ r←'Windows'≡7↑⎕IO⊃'.'⎕WG'APLVersion'
+ ⍝ c mjh 12Sep2010

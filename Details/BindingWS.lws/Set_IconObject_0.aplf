@@ -1,0 +1,46 @@
+ Set_IconObject_0 am;m;name;value;names;User;inst;olddata;j;MJH_ProcessList;a;ns;nosendback;i;da;instance;vd;ic
+⍝ Normal FontObject scalar Set property
+⍝ am.NewValue is either Icon instance or name of Icon file
+⍝
+ :Access Public Instance
+ (name value)←am.(Name NewValue)
+  ic←GetGuiIcon value
+ :If (⊂name)∊⊆MJH_SendData                                 ⍝ Is Name in list to update?
+ :OrIf (⊂name)∊⊆MJH_ModeX                                  ⍝ If Mode X = process always
+ :OrIf 0≠⎕NC'_',name
+     ⍎'vd←_',name
+ :OrIf ic≢vd                                               ⍝ Has it got a different value?
+     MJH_SendData~←⊂name                                   ⍝ Remove marked for update
+     SendProcessList name
+     instance←⎕THIS
+     :If 9=⎕NC'instance' ⋄ instance←instance.MJH_Instance
+     :EndIf
+     ns←NewTransferString MJH_ClassName instance name
+     :If 80=⎕DR ic
+         ns.Data←''
+     :Else
+         ns.Data←ic.Name
+     :EndIf
+     :If 0=⎕NC'MJH_NoUpdate'
+     :OrIf ~MJH_NoUpdate∊⍨⊂name
+         ⍎'_',name,'←ic'                                      ⍝ Update value
+     :Else
+         MJH_NoUpdate~←⊂name
+         :Return
+     :EndIf
+  ⍝ Index is a Global in the namespace, index into sessions
+     :Trap 2 debug 0
+         ⍎'nosendback←0=MJH_MJH_',name     ⍝ nosendback = 0 means send data to server, 1 is don't
+     :Else ⋄ nosendback←1
+     :EndTrap
+     :If 0≠⎕NC⊂'MJH_SerialNo' ⋄ ns.SerialNo←MJH_SerialNo
+     :EndIf
+     :Trap 2 debug 0
+         (MJH_Index nosendback)SendNS ns
+     :EndTrap
+     ⍎'MJH_MJH_',name,'←1'  ⍝ Set to return data sets to server
+     User←0 GetUser MJH_Index                    ⍝ Get User
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS name ic ¯1
+     :If MJH_ProcessList ⋄ ProcessList←1
+     :EndIf
+ :EndIf

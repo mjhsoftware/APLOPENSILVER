@@ -1,0 +1,6 @@
+ r←Build_CS_GUIObject
+ r←⊆'// String UnJoin'
+ r,←⊆'public static string UnJoinGUIObject_0(string s)' '{ '
+ r,←⊆'if (s == null) return "";'
+ r,←⊆'else return s;'
+ r,←⊆'} ' ''

@@ -1,0 +1,24 @@
+ UpdateDataTransfer filename;text;file;a;b
+ '* Reading ',filename
+ text←⎕NGET 1,⍨⊂filename
+ file←##.PutSpaces¨1⊃text
+ a←Build_CS_String
+ a,←Build_CS_GUIObject
+ a,←Build_CS_Num'Int32'
+ a,←Build_CS_Num'Double'
+ a,←Build_CS_Enum'Boolean.' 'Ffalse' 'Ttrue'
+ a,←Build_CS_APLItem
+ a,←Build_CS_Struct'Thickness' 'D Left' 'D Top' 'D Right' 'D Bottom'
+ a,←Build_CS_Struct'Point' 'D Y' 'D X'
+ a,←Build_CS_Struct'Size' 'D Height' 'D Width'
+ a,←Build_CS_Enum'Visibility' 'VVisible' 'CCollapsed'
+ a,←Build_CS_Enum'TextWrapping' 'NNoWrap' 'WWrap'
+ a,←Build_CS_Enum'FullAlign' 'NNone' 'TTop' 'BBottom' 'LLeft' 'RRight'
+ a,←Build_CS_Enum'HorizontalAlignment' 'SStretch' 'LLeft' 'RRight'
+ a,←Build_CS_Enum'VerticalAlignment' 'SStretch' 'TTop' 'BBottom'
+⍝ a,←Build_CS_Num'Object'
+ b←file⍳⊂'// Add Data'
+ file←((b-1)↑file),a,b↓file
+ (1⊃text)←file
+ {}text ⎕NPUT 1,⍨⊂filename
+ '* Writing amended ',filename

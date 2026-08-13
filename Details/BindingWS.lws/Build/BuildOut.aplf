@@ -1,0 +1,97 @@
+ r←iftype BuildOut(class name typ mode direct directno);flg;fnc;fna;a;c;cfile;type;rank;no;k;dirno;nm;object;sz;rt;fout;fouttypes;ext
+ ⍝ Returns the out section of databinding
+ ⍝ r ←→ fout cfile
+ ⍝
+ fouttypes←fout←cfile←0⍴⊂''
+ (type rank sz rt)←GetType typ
+ cfile,←⊂'public List<String> MJH_LoopCount = new List<String>();'
+ :Select ⍬⍴rank
+ :Case 0
+ :Case 1
+     cfile,←⊂'public int MJH_',name,'_Shape = 0;'
+     cfile,←⊂'public int MJH_',name,'_ShapeOld = -1;'
+ :Case 2
+     :If '{}'∊⍨rt
+         cfile,←⊂'public List<int> MJH_',name,'_Shape = new List<int>() {-1,-1};'
+         cfile,←⊂'public List<int> MJH_',name,'_ShapeOld = new List<int>() {-1,-1};'
+     :Else
+         cfile,←⊂'public int[] MJH_',name,'_Shape = new int[2] {-1,-1};'
+         cfile,←⊂'public int[] MJH_',name,'_ShapeOld = new int[2] {-1,-1};'
+     :EndIf
+ :EndSelect
+ cfile,←⊂'public List<int> MJH_',name,'_Index = new List<int>();'
+ fout,←⊂iftype,' ( "',name,'" == propertyName) {'
+ :If 0≠≢direct
+     direct⊆⍨←~direct∊', ',⎕UCS 9
+     :For k :In ⍳≢direct
+         dirno←⍕directno
+         nm←k⊃direct
+         nm⊆⍨←nm≠'.'
+         :If 2≠≢nm ⋄ fout,←⊂'var mjh_aa',dirno,'=APL.GetObjectByName("',(1⊃nm),'");'
+         :Else ⋄ fout,←⊂'var mjh_aa',dirno,'=APL.GetObjectByName("',(1⊃nm),'_This","',(2⊃nm),'");'
+         :EndIf
+         fout,←⊂'if (null != mjh_aa',dirno,') {'
+         fouttypes,←⊂'Type type;'
+         fout,←⊂'type=mjh_aa',dirno,'.GetType ();'
+         fout,←⊂'PropertyInfo property=type.GetProperty("',((≢nm)⊃nm),'");'
+         fout,←⊂'property.SetValue(mjh_aa',dirno,',',name,',null);'
+         fout,←⊂'} '
+     :EndFor
+ :EndIf
+ :If 'V'∊mode
+     fout,←⊂'__',name,' = false;   // Field has mode V - do not send to server'
+ :EndIf
+ :If ~'Y'∊mode
+ :OrIf ∨/'SB'∊mode   ⍝ Update Source (APL) or Both
+     fout,←⊂'if(__',name,' && _',name,'!=null) { // set by screen send to WS'
+     fout,←⊂'AllReady = (Boolean) Application.Current.Resources["AllReady"];'
+     fout,←⊂'if (AllReady) {'
+     fout,←⊂'webSocket = (CSHTML5.Extensions.WebSockets.WebSocket)Application.Current.Resources["WebSocket"];'
+     fout,←⊂'xstring.Name="',name,'";'
+     fout,←⊂'xstring.Index="";'
+     :If class≡'qwc_Root' ⋄ fout,←⊂'xstring.Instance = "qwc_Root";'
+     :Else ⋄ fout,←⊂'xstring.Instance = ((',class,') s).MJH_Instance;'
+     :EndIf
+     :if type≡'IconObject' ⋄ ext←'.File'
+   ⍝  :elseif type≡'FontObject' ⋄ ext←'.PName'
+   ⍝  :elseif type≡'TipObject' ⋄ ext←'.MJH_Instance'
+   ⍝  :elseif type≡'HintObject' ⋄ ext←'.MJH_Instance'
+      :elseif type≡'GUIObject' ⋄ ext←''
+     :else ⋄ ext←''
+     :endif
+     :Select ⍬⍴rank
+     :Case 0
+         fout,←⊂'xstring.Data=TD.Join(_',name,ext,');'
+         fout,←⊂'xstring.Extras="";'
+     :Case 1
+         :If '<>'∊⍨1↑rt~' '
+             fout,←⊂'xstring.Data = TD.Join(_',name,ext,',MJH_',name,ext,'_Shape);'
+             fout,←⊂'xstring.Extras = MJH_',name,ext,'_Shape.ToString();'
+         :ElseIf '{}'∊⍨1↑rt~' '
+             fout,←⊂'xstring.Data = TD.Join(_',name,ext,',MJH_',name,ext,'_Shape,"Enclosed");'
+             fout,←⊂'xstring.Extras = MJH_',name,ext,'_Shape.ToString();'
+         :Else
+             fout,←⊂'xstring.Data = TD.Join(_',name,ext,');'
+             fout,←⊂'xstring.Extras = MJH_',name,ext,'_Shape.ToString();'
+         :EndIf
+     :Case 2
+         :If '<>'∊⍨1↑rt~' '
+             fout,←⊂'xstring.Data = TD.Join(_',name,ext,',MJH_',name,ext,'_Shape);'
+             fout,←⊂'xstring.Extras = MJH_',name,ext,'_Shape[0].ToString() + " " + MJH_',name,ext,'_Shape[1].ToString();'
+         :ElseIf '{}'∊⍨1↑rt~' '
+             fout,←⊂'xstring.Data = TD.Join(_',name,ext,',MJH_',name,ext,'_Shape,"Enclosed");'
+             fout,←⊂'xstring.Extras = MJH_',name,ext,'_Shape[0].ToString() + " " + MJH_',name,ext,'_Shape[1].ToString();'
+         :Else
+             fout,←⊂'xstring.Data = TD.Join(_',name,ext,');'
+             fout,←⊂'xstring.Extras = MJH_',name,ext,'_Shape[0].ToString() + " " + MJH_',name,ext,'_Shape[1].ToString();'
+         :EndIf
+     :Else ⋄ 'Invalid rank' ⋄ ⎕TRAP←0 'S' ⋄ ∘∘∘
+     :EndSelect
+     fout,←⊂'d = TD.FromTransferString(xstring);'
+     fout,←⊂'webSocket.Send(d);'
+     fout,←⊂'} '
+     fout,←⊂'} '
+ :EndIf
+ fout,←⊂'__',name,' = true; // Set back to set by screen for next time, onMessage sets to false'
+ fout,←⊂'} '
+ r←fout cfile fouttypes

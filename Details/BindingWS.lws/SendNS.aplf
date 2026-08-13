@@ -1,0 +1,40 @@
+ la SendNS ns;nosendback;Index;⎕IO;t
+ ⍝ Sends the Transfer namespace to the correct connection as text
+ ⍝ index ←→ Index ←→ Index into the Common.Connections
+ ⍝ ns    ←→ Namespace that generates the text to be transmitted
+ ⍝
+ ⎕IO←1
+ (Index nosendback)←2↑la                  ⍝ nosendback = 0 means Do send, 1 = Don't
+ t←0⍴⊂''
+ :If 0=0⌈Index
+     :If #.MJH_WS.DataBind.Buffer0Flg∧~nosendback        ⍝ Buffer to send
+         #.MJH_WS.DataBind.Buffer0←#.MJH_WS.DataBind.Buffer0,ns
+         :Return
+     :ElseIf ~#.MJH_WS.DataBind.Buffer0Flg               ⍝ Send Buffered
+         t←0⍴⊂''
+         :Hold 'Buffer0'
+             t←#.MJH_WS.DataBind.Buffer0
+             #.MJH_WS.DataBind.Buffer0←⍬
+         :EndHold
+     :EndIf
+ :Else
+     :If #.MJH_WS.DataBind.BufferFlg[Index]∧~nosendback        ⍝ Buffer to send
+         (Index⊃#.MJH_WS.DataBind.Buffer)←(Index⊃#.MJH_WS.DataBind.Buffer),ns
+         :Return
+     :ElseIf ~#.MJH_WS.DataBind.BufferFlg[Index]             ⍝ Send Buffered
+         t←0⍴⊂''
+         :If 0≠≢Index⊃#.MJH_WS.DataBind.Buffer
+             :Hold 'Buffer',⍕Index
+                 t←Index⊃#.MJH_WS.DataBind.Buffer
+                 (Index⊃#.MJH_WS.DataBind.Buffer)←⍬
+             :EndHold
+         :EndIf
+     :EndIf
+ :EndIf
+ :If ~nosendback
+     t,←⊂ns
+ :EndIf
+ :If 0≠≢t
+     Index SendText(-≢'<mjh>')↓⊃,/{'<mjh>',⍨FromTransferString ⍵}¨SendLaunder t
+ :EndIf
+ ⍝ c mjh 18Jul2017

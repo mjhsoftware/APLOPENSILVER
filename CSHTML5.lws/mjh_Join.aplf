@@ -1,0 +1,18 @@
+ r←{dir}mjh_Join file;a;⎕USING
+ ⍝ Attempts to join a directory to file including necessary separators
+ ⍝ file ←→ file to be joined
+ ⍝ dir  ←→ optional directory
+ ⍝ r    ←→ full path and file
+ ⍝
+ ⎕USING←0⍴⊂''
+ :If 0=⎕NC'dir'         ⍝ If no left arg dir
+ :OrIf 0=×/⍴dir~' '     ⍝ or if dir is empty
+     r←file             ⍝ return file
+ :ElseIf 0=×/⍴file~' '  ⍝ if file empty
+     r←dir              ⍝ return dir
+ :Else                  ⍝ or
+     r←dir,'\',file     ⍝ join together
+ :EndIf
+ ((r='/')/r)←'\'        ⍝ correct separators
+ r←r/⍨~0,1↓'\\'⍷r       ⍝ remove duplicates
+ ⍝ mjh c 11Jan2013

@@ -1,0 +1,120 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="../helpproject.xsl" ?>
+<topic template="Default" lasteditedby="micha" version="2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../helpproject.xsd">
+  <title>Introduction</title>
+  <body>
+    <header>
+      <para styleclass="Heading1">Introduction</para>
+    </header>
+    <para styleclass="Normal">APLCSHTML5 is the system on which qWC and Firebrand have been developed. It is cross platform and has been designed to be as flexible as possible. </para>
+    <para styleclass="Normal">It is a generic framework which can support several modes of operation. </para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Heading2">Defintions:</para>
+    <para styleclass="Normal">A <text style="font-weight:bold;">name</text> in black indicates it is available now while a <text style="font-weight:bold; color:#f79646;">name</text> in orange indicates a planned extension.</para>
+    <para styleclass="Normal">&#32;</para>
+    <para styleclass="Normal"><table styleclass="Default" rowcount="7" colcount="2">
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text style="font-weight:bold;">workspace</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal">A <text style="font-weight:bold;">workspace</text> is an instance of the system code running as a Conga Web Sockets Server listening on a given port. It is a standard Dyalog APL workspace containing two namespace called #.MJH_WS and #.Conga. &#160;</para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text style="font-weight:bold;">client</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal">A client is the other end of the Web Socket connection (whether indirect (safe behind the firewall) through a standard Web Server like NGINX or direct where the client is fed static pages by the Web Server and the client connects directly with the workspace through the firewall using Web Sockets. The connection is not important system wise but is a consideration for security and an indirect connection is always recommended. </para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text style="font-weight:bold;">data</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal">A <text style="font-weight:bold;">data</text> instance is a complete view of the data shared beteen the <text style="font-weight:bold;">workspace</text> and the <text style="font-weight:bold;">client</text> that the web sockets connection can manipulate. A change to a data <text style="font-weight:bold;">property</text> is expected to change the GUI in the client or cause an action in the server. The <text style="font-weight:bold;">data</text> instance contains two instances, a shared one called <text style="font-weight:bold;">sdata</text> and an idividual one called <text style="font-weight:bold;">idata</text>. Others may be added if necessary, one predicted will be collaborated or <text style="font-weight:bold;">cdata.</text></para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text style="font-weight:bold;">property</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal">A <text style="font-weight:bold;">property</text> is an instance of data which has meaning, such a character vector Title or a vector of character vectors for Items, etc</para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text style="font-weight:bold;">idata</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal">A collection of properties which are not shared with other users </para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text style="font-weight:bold;">sdata</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal">A colection of properties which are shared with <text style="font-weight:bold;">ALL</text> users, one user changes these and all user&apos;s <text style="font-weight:bold;">clients</text> see the change.</para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text style="font-weight:bold; color:#f79646;">cdata</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal">Will be a collection of data properties which temporarily overlay the ones with the same name in <text style="font-weight:bold;">idata</text>, the user will be able to control who has access to overlay their own properties with these. <text style="font-weight:bold; color:#f79646;">cdata</text> allows any number of users to collaborate using the same data while retaining their original. After collaboration <text style="font-weight:bold; color:#f79646;">cdata</text> can be discarded and the user return to the original <text style="font-weight:bold;">idata</text> or <text style="font-weight:bold; color:#f79646;">cdata</text> can be merged with <text style="font-weight:bold;">idata</text> so keeping <text style="font-weight:bold; color:#f79646;">cdata</text>. </para>
+        </td>
+      </tr>
+    </table></para>
+    <para styleclass="Normal">&#32;</para>
+    <para styleclass="Normal">The modes are;</para>
+    <list id="5" type="ol" listtype="decimal" formatstring="&#37;&#48;&#58;&#115;&#46;" format-charset="DEFAULT_CHARSET" levelreset="true" legalstyle="false" startfrom="1" styleclass="Normal" style="font-family:&apos;Segoe UI&apos;; font-size:11pt; color:#000000;">
+      <list id="5" level="1" type="ol" listtype="decimal" formatstring="&#37;&#49;&#58;&#115;&#46;" format-charset="DEFAULT_CHARSET" levelreset="true" legalstyle="false" startfrom="1" styleclass="Normal" style="font-family:&apos;Segoe UI&apos;; font-size:11pt; color:#000000;">
+        <li styleclass="Normal">Individual where <text style="font-weight:bold;">data</text> is made up of <text style="font-weight:bold;">idata</text> and an empty <text style="font-weight:bold;">sdata</text> so it is truly individual and segregated so there can be many users each working in parallel with their own instance. This allows multiple users to use one or more workspaces/servers. The data remains totally independent with any one User not having access to any other. </li>
+        <li styleclass="Normal">Shared where data is made up of <text style="font-weight:bold;">sdata</text> and an empty <text style="font-weight:bold;">idata. sdata</text> is wholly shared such that there is one instance of the data available to all users. Currently this is provided by one workspace on one server.</li>
+        <li styleclass="Normal"> Hybrid where neither <text style="font-weight:bold;">idata</text> nor <text style="font-weight:bold;">sdata</text> is empty and so some data properties are in sdata and others are in idata. The design requires that the same property is the same type throughout a system. So if <text style="font-weight:bold;">property</text> date is defined to be in <text style="font-weight:bold;">idata</text> it is in <text style="font-weight:bold;">idata</text> for all instances of <text style="font-weight:bold;">data</text>.</li>
+        <li styleclass="Normal">Collaboration where an extra instance <text style="font-weight:bold; color:#f79646;">cdata</text> is added which takes precedence over <text style="font-weight:bold;">idata</text> so if the property has been added to <text style="font-weight:bold; color:#f79646;">cdata</text> then all collaborating users will see the <text style="font-weight:bold; color:#f79646;">cdata</text> &#160;version until it is either deleted from <text style="font-weight:bold; color:#f79646;">cdata</text> when the <text style="font-weight:bold;">idata</text> version becomes visible again or moved from <text style="font-weight:bold; color:#f79646;">cdata</text> to <text style="font-weight:bold;">idata</text> and the original <text style="font-weight:bold;">idata</text> version is seen again. At the end of collaboration each user can choose which version <text style="font-weight:bold;">idata</text> or <text style="font-weight:bold; color:#f79646;">cdata</text> to retain. &#160; </li>
+      </list>
+    </list>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">By storing <text style="font-weight:bold;">data</text> on a component file then all the data properties can be persisted. This can be stored by request, using a timer loop or when a disconnection is detected by the server. A returning user can decide whether to use the saved version or to start with a new one. This will also allow historical snapshots to be stored if required, again, perhaps useful after a collaboration so that it can be returned to later. &#160;</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">The design will support multiple workspaces running on multiple servers. A table will list the valid servers and port numbers. The system will be able to load balance across the workspaces/server. The mechanism allows chaining across the workspaces allowing even the shared data <text style="font-weight:bold;">sdata</text> and <text style="font-weight:bold; color:#f79646;">cdata</text> to be synchronised.</para>
+    <para styleclass="Normal">model which &#160;</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">It is designed to allow &#160;independent users running in parallel to act as if they are a single solitary user with a complete set of their own data separated and shielded from any other user&apos;s data even though they may share the same workspace on the same server (same ip, same port), independent workspaces on the same server (same ip, different ports) or a different server(different ip, different port(s)).</para>
+    <para styleclass="Normal">Under the same conditions certain data specified by the system designer can be managed by a group of users managing their own subset of data their cooperation through to some parts of the system data being shared across the system for all users. Each part of the access being controlled and maintained by the users.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">It can be used as an emulation of desktop applications moved to the cloud or as a modern interface that any web page designer would welcome. </para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">It is a Web Sockets solution between a <text style="font-weight:bold;">client</text> and a <text style="font-weight:bold;">server</text>, either locally or across any form of network, including the Internet.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">The server side is written 100% using Dyalog APL.</para>
+    <para styleclass="Normal">The client side is written in a mixture of C#, Javascript, HTML5 and CSS.</para>
+    <para styleclass="Normal">The connection is served using the Dyalog Conga application to connect the APL at the server end to a C# web socket connection at the client end.</para>
+    <para styleclass="Normal">The server static files and the dynamic JavaScript files are served up by a standard web server or by the internal web server in the Dyalog HTMLRenderer for local use.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">The server is 100% Dyalog APL, including the Web Socket connection.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">The <text style="font-weight:bold;">client</text> is C# compiled into HTML5, CSS and Javascript using a product from Userware (CSHTML5.com).</para>
+    <para styleclass="Normal">There are also embeded JavaScript calls from the C# using Interop.Javascript calls with JSON.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">Some of the controls used are native to CSHTML5, these will be referred to as <text style="font-weight:bold;">CSHTML5</text> controls.</para>
+    <para styleclass="Normal">Some of the controls used are supplied by Syncfusion and use JQuery these are referred to as the <text style="font-weight:bold;">EJ1</text> controls. </para>
+    <para styleclass="Normal">Some of the controls used are native JavaScript controls and are referred to as <text style="font-weight:bold;">JS</text> controls.</para>
+    <para styleclass="Normal">Some of the controls <text style="font-weight:bold;">WILL</text> be the new Syncfusion controls which are pure Javascript and dont use JQuery, these will be referred to as <text style="font-weight:bold;">EJ2</text> controls.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">All of the client parts are compiled and merged into code that can be run in a browser or the <text style="font-family:&apos;APL385 Unicode&apos;;">⎕WC</text> HTMLRenderer control native to all versions of Dyalog APL.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">All of the client files are served up by a standard Web Server like NGINX and the dynamic features served by the Web Socket server <text style="font-weight:bold;">workspace</text>. </para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">Currently there are two applications built on this framework.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">qWC runs with all of the data held in <text style="font-weight:bold;">idata</text> and Firebrand which keeps most of its data in <text style="font-weight:bold;">sdata</text>. </para>
+    <para styleclass="Normal">&#32;</para>
+  </body>
+</topic>

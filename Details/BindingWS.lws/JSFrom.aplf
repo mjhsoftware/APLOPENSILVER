@@ -1,0 +1,12 @@
+ r←JSFrom ra;b;a
+ :If ':'∊ra
+     r←(~ra∊'{,')⊆ra
+     a←r⍳¨':'
+     b←a↑¨r
+     r←a↓¨r
+     ((b='"')/¨b)←''''
+     r←b,¨r
+     r←'{',(¯1↓⊃,/r,¨','),'}'
+ :Else
+     r←'{}'
+ :EndIf

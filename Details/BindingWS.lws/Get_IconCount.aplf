@@ -1,0 +1,4 @@
+ r←Get_IconCount am
+⍝ Returns the number of Images in an ImageList
+ :Access Public Instance
+ r←≢Images

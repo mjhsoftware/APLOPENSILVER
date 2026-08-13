@@ -1,0 +1,50 @@
+ r←GetPosnRibbon name;sz;coord;titlesz;ratio;p;resize
+ titlesz←2↑GetTitleSize''
+ sz←GetSize Parent
+ ratio←GetSizeType _Type
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :If _Posn_Default
+         r←⌊0.5+ratio×sz-(GetSize _Name)-titlesz
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             r←_Posn
+             resize←0
+         :Else
+             r←⌊0.5+ratio×sz-(GetSize _Name)-titlesz
+             resize←1
+         :EndTrap
+     :EndIf
+     :If resize
+         p←⌽r-titlesz
+         :If p≢2↑_Margin
+             (2↑Margin)←p
+         :EndIf
+     :EndIf
+     r←0.01×⌊0.5+10000×r÷sz
+ :Case 'Pixel'
+     :If _Posn_Default
+         r←⌊0.5+ratio×sz-(GetSize _Name)-titlesz
+         resize←1
+     :Else
+         :Trap 0
+             r←_Posn
+             resize←0
+         :Else
+             r←⌊0.5+ratio×sz-(GetSize _Name)-titlesz
+             resize←1
+         :EndTrap
+     :EndIf
+     :If resize
+         p←⌽r-titlesz
+         :If p≢2↑_Margin
+             (2↑Margin)←p
+         :EndIf
+     :EndIf
+ :Else  ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',coord,'''' ⋄ ∘∘∘
+ :EndSelect

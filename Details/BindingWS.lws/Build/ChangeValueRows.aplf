@@ -1,0 +1,26 @@
+   r←ChangeValueRows f;nfile;a;i;b;c;n;⎕IO;⎕ML;m
+⍝ f ←→ File data
+⍝ r ←→ Start row, End row
+⍝      ¯1 ¯1 if ChangeValue not found
+⍝
+ ⎕IO ⎕ML←1 3
+ nfile←##.Upper¨f~¨⊂⎕UCS 9 32           ⍝ removing all tabs and spaces
+ a←'PUBLICVOIDCHANGEVALUE'
+ r←¯1 ¯1
+ :if 1=≢i←⍸,a∘≡¨(≢a)↑¨nfile
+    nfile←(i-1)↓nfile
+    b←+\≢¨nfile
+    c←⍸,⊃,/∨\¨'//'∘⍷¨nfile
+    nfile←⊃,/nfile
+    nfile[c]←'#'
+    c←⍸,'\"'⍷nfile
+    nfile[c+1]←'\'
+    c←1=2|+\nfile='"'
+    c←⍸,c∨0,¯1↓c
+    nfile[c]←'*'
+
+    m←+\(nfile='{')-nfile='}'
+    n←+/∧\0=m
+    n+←(n↓m)⍳0
+    r←i+¯2↑b⍸n
+ :Endif

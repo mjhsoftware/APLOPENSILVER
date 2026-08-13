@@ -1,0 +1,2 @@
+ LoadSystem
+⍝ {}⎕se.UCMD {dir←∊'/',¨{⍵⊆⍨~'/\'∊⍨⍵}1⊃1 ⎕NPARTS ⍵ ⋄ name←¯1↓dir~⊂'Output' ⋄ 'load ',dir,'/',name,'.dyalog -target=# -nolink'}⎕wsid ⋄ #.MJH_WS.RunQuadLX

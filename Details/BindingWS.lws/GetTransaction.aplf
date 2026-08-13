@@ -1,0 +1,2 @@
+ r←GetTransaction index
+ r←'S',⍕TransactionNumber index

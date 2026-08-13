@@ -1,0 +1,1 @@
+ PutSpaces←{a←⍵ ⋄ ((a∊⎕UCS 5 9 10)/a)←' ' ⋄ a}

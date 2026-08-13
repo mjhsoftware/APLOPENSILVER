@@ -1,0 +1,22 @@
+ r←SendLaunder ns;a;m;n
+⍝ Removes any preceeding values that have been defined in a vector of namespaces
+⍝ A non empty Action parameter acts as a delimiter
+⍝ ns ←→ Buffer to be sent to the browser, a vector of namesapces
+⍝ r  ←→ Same buffer but with preceeding namespaces with same Instance, Name removed (using any Actions as delimiters)
+⍝ Relevant content of each element of ns
+⍝ ns.Action   = Name of an action or method to be performed by the browser, empty if a data definition
+⍝ ns.Instance = Name of the instance holding the data properties
+⍝ ns.Name     = Name of the Data definition
+⍝
+ a←⍕¨+\0≠≢¨ns.Action
+ m←⌽a{⍺,⍵.Instance,'.',⍵.Name}¨ns
+ n←⌽{⍵.Class,'.',⍵.Name}¨ns
+ n←n∊#.MJH_WS.KEEP
+ m←⌽n∨(⍳≢m)=m⍳m
+ :If 0≠≢r←m/ns
+ :AndIf ∨/m←'ProcessList'∘≡¨r.Name
+     m←m\1+'1'∘∊¨(m/r).Data
+     m←(m=1)∧1⌽m=2
+     m←~m∨0,¯1↓m
+     r←m/r
+ :EndIf

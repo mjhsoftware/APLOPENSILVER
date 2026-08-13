@@ -1,0 +1,12 @@
+ r←obj mjh_LoadOperator ra;a;b
+ r←''
+ :Trap 0
+     a←1⊃⎕NGET 1,⍨⊂ra,'.aplo'
+     :If 0=1↑0⍴obj.⎕FX a
+         mjh_Out'? Operator ',ra,' not defined'
+     :Else
+         r←ra
+     :EndIf
+ :Else
+     mjh_Out'? Operator ',ra,' not defined'
+ :EndTrap

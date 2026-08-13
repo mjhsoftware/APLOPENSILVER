@@ -1,0 +1,18 @@
+ {la}mjh_SetSysVars fr;d;dir;f;r;a;io;ml;pp;root
+ :If 900⌶0 ⋄ (io ml pp)←1 3 10
+ :Else ⋄ (io ml pp)←la
+ :EndIf
+ (f root)←fr
+ :If ⎕NEXISTS f,'/.Defn'     ⍝ There is a .Defn file
+     a←,1⊃⎕NGET 1,⍨⊂f,'/.Defn'
+     a←{⍵↓⍨'-⎕'∊⍨1↑⍵}¨a
+     a←{⍵↓⍨+/∧\' '=⍵}¨a
+     a←a mjh_FixQVars root'IO'
+     a←a mjh_FixQVars root'ML'
+     a←a mjh_FixQVars root'PP'
+ :EndIf
+ :If 0≠≢d←mjh_GetDirs f
+     :For dir :In (⊂f,'/'),¨d
+         (io ml pp)mjh_SetSysVars(f,'/',dir)(root,'.',dir)
+     :EndFor
+ :EndIf

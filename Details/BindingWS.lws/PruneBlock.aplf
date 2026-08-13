@@ -1,0 +1,4 @@
+  r←names PruneBlock blk;rnam;b
+  ⍝
+ rnam←⌽names
+ b←⌽(⍳≢rnam)=rnam⍳rnam ⋄ r←↓b⌿blk

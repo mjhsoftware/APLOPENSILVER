@@ -1,0 +1,8 @@
+ r←GetCaption name
+⍝ Gets caption from qWC page
+⍝
+ :trap 0
+ r←_OrignalCaption
+:else
+r←''
+:endtrap

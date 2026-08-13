@@ -1,0 +1,3 @@
+ r←TransactionNumber index;⎕io
+ ⎕io←1
+ r←index⊃#.MJH_WS.MaxTransaction ⋄ (index⊃#.MJH_WS.MaxTransaction)+←1

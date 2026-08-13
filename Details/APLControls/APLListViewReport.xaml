@@ -1,0 +1,8 @@
+﻿<ej:ejComponent x:Class="APLControls.APLListViewReport"
+          xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+		  xmlns:ej="clr-namespace:MJHSoftware.Common;assembly=MJHSoftware.Common"
+          Width="{Binding Width}" Height="{Binding Height}" Visibility="{Binding Visibility}"  
+		  Margin="{Binding Margin}" ClipToBounds="True"
+		  HorizontalAlignment="Left" VerticalAlignment="Top" Canvas.ZIndex="{Binding ZIndex}"
+/>

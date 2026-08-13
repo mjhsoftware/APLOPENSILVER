@@ -1,0 +1,9 @@
+ index ChangeValue(Instance Name Data Index);User;cs;fn;handler;nc
+⍝ When a value changes, check if handler for variable needs to run
+⍝
+ :If 'Home'≡GetEdition
+     index CSSendData Name Instance.MJH_Instance Data Index
+ :EndIf
+ index RunHandler'#.MJH_WS.OnChangeValueQWC'(Instance Name Data Index)
+ index RunHandler'OnChangeValue'(Instance.MJH_Instance Name Data Index)
+⍝ c mjh

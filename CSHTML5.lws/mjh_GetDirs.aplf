@@ -1,0 +1,14 @@
+ names←mjh_GetDirs path;m;⎕IO;⎕ML
+ ⍝ List directories in a given directory
+ ⍝
+ (⎕IO ⎕ML)←1 3
+ ((path='/')/path)←'\'
+ :If 5≥⍴names←⎕CMD'dir ',path
+     names←0⍴⊂''
+ :Else
+     names←5↓¯2↓names
+     names/⍨←0≠{×/⍴⍵}¨names
+     m←'<'=22⊃¨names
+     names←⊃36↓¨m/names
+     names⌿⍨←names[;1]≠'.'
+ :EndIf

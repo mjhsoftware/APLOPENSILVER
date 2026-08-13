@@ -1,0 +1,28 @@
+ {r}←RunQWCEventReturn(index d);flg;res;inst;args;ind1;ind2
+⍝ Runs the Return type QWC events
+⍝ index ←→ User index
+⍝ d     ←→ Transfer String
+⍝          Args     = new data for Browser, delimited by [mjh]
+⍝          Data     = Event name
+⍝          Extras   = NoCancel, Cancel
+⍝          Instance = Instance name
+⍝
+ res←RunQWCEvent(index d)     ⍝ (1=success / 0=failure) (message event data)
+ (ind1 ind2)←⍳2
+ :If (,1)≡,ind1⊃1↑,⊆res          ⍝ Success,  yes qNQ
+ :OrIf (,0)≡,ind1⊃1↑,⊆res        ⍝ Cancel,   no  qNQ
+     :If 2=≢⊆res
+         args←2↓ind2⊃res
+         :If 0=10|⎕DR args ⋄ d.Args←args
+         :ElseIf 2=⎕NC'args' ⋄ d.Args←Join args
+         :Else ⋄ d.Args←''
+         :EndIf
+     :EndIf
+     d.Extras←(1+ind1⊃res)⊃'Cancel' 'NoCancel'
+     d.Action←'ReturnEvent'
+     2 SendNS d
+     r←1 d
+ :OrIf (,¯1)≡,ind1⊃1↑,⊆res      ⍝ Terminate qDQ
+     r←res
+ :EndIf
+⍝ c mjh 19Feb2020

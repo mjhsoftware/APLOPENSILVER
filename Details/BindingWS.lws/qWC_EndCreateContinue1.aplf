@@ -1,0 +1,11 @@
+ r←dsdata qWC_EndCreateContinue1(ns instance class index data)
+ ns.Action←'CreateContinue2'
+ :if 0≠ns.⎕nc 'Instance'
+     ns.Instance←FullNameToCSharp ns.Instance
+ :endif
+ instance←FullNameToCSharp instance
+ ns.Trans←index #.MJH_WS.SetTransactionWait'qWC_EndCreateContinue2'(ns instance class index data)
+ r←ns.Trans
+ index WaitForRender instance
+ instance RunLoaded index   ⍝⍝ Run again, first time to initalize in NewInstance, then to run ChangeValue after controls loaded and Rendered
+ #.MJH_WS.SendTextAct(index)(#.MJH_WS.FromTransferString ns)

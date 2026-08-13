@@ -1,0 +1,20 @@
+ from CopyFile to;a;fty;tty;ufrom;d;t;f;⎕ML;ty
+ ⎕ML←3
+ from←rtb from
+ ufrom←Upper from
+ :If '.XAML'≡(-≢'.XAML')↑ufrom
+ :OrIf '.CS'≡(-≢'.CS')↑ufrom
+     from replaceAll to
+ :Else
+     3 ⎕MKDIR d←1⊃1 ⎕NPARTS to
+     d(⎕NCOPY⍠('IfExists' 'Replace'))from
+     :If 0≠×/≢¨1↓t←1 ⎕NPARTS to    ⍝ Actual file
+     :AndIf (1↓t)≢1↓f←1 ⎕NPARTS from
+         ty←0 ⎕NTIE⍨(1⊃t),⊃,/1↓f
+         :If ⎕NEXISTS to
+             to ⎕NERASE to ⎕NTIE 0
+         :EndIf
+         to ⎕NRENAME ty
+         ⎕NUNTIE ty
+     :End
+ :EndIf

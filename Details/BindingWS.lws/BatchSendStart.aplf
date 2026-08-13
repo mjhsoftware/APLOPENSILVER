@@ -1,0 +1,12 @@
+r←BatchSendStart index;⎕io
+⍝ Returns 1 if BatchSend NOT already set, 0 otherwise
+⍝
+⎕io←1
+r←1
+:If 0≠index
+    r←~#.MJH_WS.DataBind.BufferFlg[index]
+    #.MJH_WS.DataBind.BufferFlg[index]←1
+:Else
+    r←~#.MJH_WS.DataBind.Buffer0Flg
+    #.MJH_WS.DataBind.Buffer0Flg←1
+:EndIf

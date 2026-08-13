@@ -1,0 +1,8 @@
+ User qWC_CreateContinue2(ns instance class index data);inst
+ ns.Action←'CreateContinue2'
+ :if 0≠ns.⎕nc 'Instance'
+     ns.Instance←FullNameToCSharp ns.Instance
+ :endif
+ instance←FullNameToCSharp instance
+ ns.Trans←index #.MJH_WS.SetTransactionWait'qWC_EndCreateContinue2'(ns instance class index data)
+ #.MJH_WS.SendTextAct(index)(#.MJH_WS.FromTransferString ns)

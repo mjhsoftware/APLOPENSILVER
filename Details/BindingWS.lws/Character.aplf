@@ -1,0 +1,6 @@
+ r←Character ra
+ ⍝ Returns 1 iff the APL data type of ra is character
+ ⍝ ra ←→ Any data
+ ⍝
+ r←0 2∊⍨10⊤⎕DR ra
+ ⍝ c mjh 15Jan2013

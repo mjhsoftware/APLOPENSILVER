@@ -1,0 +1,5 @@
+r←GetPixelRootH name
+ :Select name
+ :Case 'Height'
+     r←⎕io⊃_ScreenSize
+ :EndSelect

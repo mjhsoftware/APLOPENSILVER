@@ -1,0 +1,42 @@
+ Set_Thickness_0 am;m;name;value;User;inst;j;MJH_ProcessList;a;ns;⎕PP;nosendback;i;da;instance;vd
+⍝ Normal Thickness scalar Set property
+ :Access Public Instance
+ (name value)←am.(Name NewValue)
+ value←4↑value                                             ⍝ Point is 2 take
+ :If (⊂name)∊⊆MJH_SendData                                 ⍝ Is Name in list to update?
+ :OrIf (⊂name)∊⊆MJH_ModeX                                  ⍝ If Mode X = process always
+ :OrIf 0≠⎕NC'_',name
+     ⍎'vd←_',name
+ :OrIf value≢vd                                            ⍝ Has it got a different value?
+     MJH_SendData~←⊂name                                   ⍝ Remove marked for update
+     SendProcessList name
+     :If 0=⎕NC'MJH_NoUpdate'
+     :OrIf ~MJH_NoUpdate∊⍨⊂name
+         ⍎'_',name,'←value'                               ⍝ Update value
+     :Else
+         MJH_NoUpdate~←⊂name
+         :return
+     :EndIf
+     instance←⎕THIS
+     :If 9=⎕NC'instance' ⋄ instance←instance.MJH_Instance
+     :EndIf
+     ⍝    MJH_ClassName←'qwcButtonPush_Data'
+     ns←NewTransferString MJH_ClassName instance name
+     ⎕PP←34
+     ns.Data←LowMinus⍕value
+      ⍝ Index is a Global in the namespace, index into sessions
+     :Trap 2 debug 0
+         ⍎'nosendback←0=MJH_MJH_',name                     ⍝ nosendback = 0 means send data to server, 1 is don't
+     :Else ⋄ nosendback←1
+     :EndTrap
+     :If 0≠⎕NC⊂'MJH_SerialNo' ⋄ ns.SerialNo←MJH_SerialNo
+     :EndIf
+     :Trap 2 debug 0
+         (MJH_Index nosendback)SendNS ns
+     :EndTrap
+     ⍎'MJH_MJH_',name,'←1'                                 ⍝ Set to return data sets to server
+     User←0 GetUser MJH_Index                              ⍝ Get User
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS name value ¯1
+     :If MJH_ProcessList ⋄ ProcessList←1
+     :EndIf
+ :EndIf

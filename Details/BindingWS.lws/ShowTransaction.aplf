@@ -1,0 +1,3 @@
+ r←ShowTransaction d;⎕pp
+ ⎕pp←18
+ r←(⍕⎕TID),'<>',d{⍕⍵,¨'=',¨⍕¨⍎'⍺.(',(,⍕⍵),')'}d.⎕NL ¯2

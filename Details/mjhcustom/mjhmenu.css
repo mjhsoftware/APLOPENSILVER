@@ -1,0 +1,44 @@
+.e-menu-wrapper {
+	width: 100%			!important;
+	line-height: 24px 	!important;
+	height: auto   		!important;
+}
+
+.e-icons{
+	line-height: 24px 	!important;
+}
+
+.e-menu-item{
+	line-height: 24px 	!important;
+	height: 24px		!important;
+}
+
+.e-menu-wrapper.e-ul {
+	display: flex 			!important;
+	flex-direction: column 	!important;
+	width: 100%				!important;
+	min-width: 20px  		!important;
+}
+
+.e-menu-wrapper.e-popup.e-menu-popup {
+	display: flex 			!important;
+	flex-direction: column 	!important;
+	width: auto				!important;
+	min-width: 20px  		!important;
+}
+
+.e-ul.e-menu-parent {
+	display: flex 			!important;	
+	flex-direction: column 	!important;
+	width: 100%				!important;
+	min-width: 20px  		!important;
+}
+
+.e-separator {
+	height: 1px		!important;
+	margin: 0px 	!important;
+	color: black 	!important;
+}
+ul.e-menu {
+	width:100% 		!important
+}

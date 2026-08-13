@@ -1,0 +1,42 @@
+ index SizeChangedDo(inst parent new old);ratio;n;i;names;ins;p;oldsize;newsize
+ ⍝ inst ←→ Instance as object not Name
+ ⍝
+ index RunHandler'OnSizeChanged'(inst old new)
+ :If 'Prop'≡inst.Coord
+ :AndIf 0≠inst.⎕NC⊂'Children'
+ :AndIf 1∨.≠ratio←⊃÷/new old
+     :For i :In ⍳≢names←inst.Children
+         n←(≢n)⊃n←'.'(≠⊆⊢)i⊃names
+         ins←⍎'parent.',n
+         :If ∧/'Coord' 'Size'∊ins.⎕NL ¯2
+             p←0⍴⊂''
+             :If ins.Type≡'Image'
+                 ins.MJH_Pixel←ins.MJH_Pixel,⊂'Points'
+                 ins.Points←ins.Points×[2]ratio
+                 ins.MJH_Pixel←ins.MJH_Pixel~⊂'Points'
+                 p,←⊂'Points'
+             :ElseIf ins.Type≡'Text'
+                 ins.MJH_Pixel←ins.MJH_Pixel,⊂'Points'
+                 ins.Points←ins.Points×[2]ratio
+                 ins.MJH_Pixel←ins.MJH_Pixel~⊂'Points'
+                 p,←⊂'Points'
+             :Else
+                 ins.MJH_Pixel←ins.MJH_Pixel,⊂'Posn'
+                 ins.Posn←ins.Posn×ratio
+                 p,←⊂'Posn'
+                 ins.MJH_Pixel←ins.MJH_Pixel~⊂'Posn'
+             :EndIf
+             ins.MJH_Pixel←ins.MJH_Pixel,⊂'Size'
+             oldsize←ins.Size
+             newsize←oldsize×ratio
+             ins.(Size MJH_Size)←newsize oldsize
+             ins.MJH_Pixel←ins.MJH_Pixel~⊂'Size'
+             p,←⊂'Size'
+             :If (⊂'State')∊ins.PropList
+                 p,←⊂'State'
+             :EndIf
+             ins._Refresh p
+         :EndIf
+         index SizeChangedDo ins ins new old
+     :EndFor
+ :EndIf

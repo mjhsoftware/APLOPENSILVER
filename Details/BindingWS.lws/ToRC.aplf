@@ -1,0 +1,15 @@
+ r←ToRC ra;⎕IO;sz;a
+⍝ Converts letters:num to row and column
+⍝ ra  ←→ A1     AZ4
+⍝ r   ←→ (1 1)  (  )
+⍝
+ ⎕IO←1
+ ⍝  :If Simple ra
+ :If Simple ra
+     sz←(-2⌈⍴⍴ra)↑1 1,⍴ra
+     r←↓((×/¯1↓sz),¯1↑sz)⍴ra
+ :EndIf
+ a←r~¨⊂' ',⎕A
+ r←r~¨⊂' ','0123456789'
+ r←26⊥⎕A⍳Upper¨r   ⍝ Upper
+⍝ c mjh 8/Mar/19

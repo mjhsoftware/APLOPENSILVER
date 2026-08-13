@@ -1,0 +1,8 @@
+ r←GetPropChildren name;n
+ r←0⍴⊂''
+ :if 'Prop'≡name #.qWG 'Coord'
+    n←name #.qWG 'Children'
+    :if 0≠≢n
+        r←n,⊆⊃,/GetPropChildren¨n
+    :EndIf
+ :EndIf

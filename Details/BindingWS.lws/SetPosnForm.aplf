@@ -1,0 +1,64 @@
+ r←SetPosnForm(name value);sz;coord;pos;titlesz;p;m
+ titlesz←2↑GetTitleSize''
+ :If MJH_Pixel∊⍨⊂name ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ m←⍬ ⍬≢¨value
+ :Select coord
+ :Case 'Prop'
+     sz←GetSize Parent
+     :Select ⍬⍴State
+     :Case 0  ⍝  Normal
+         :If ∧/m
+             r←⌊0.5+0.01×value×sz           ⍝ Posn
+         :Else
+             r←PosnPixel
+             (m/r)←m/⌊0.5+0.01×value×sz     ⍝ Posn
+         :EndIf
+         _LastPosn←r                        ⍝ Old Posn for State
+         _Posn←r
+     :Case 1 ⍝ Minimized (Don't record LastPosn)
+         r←⌊0.5+0.01×value×sz
+     :Case 2  ⍝ Maximize
+         r←titlesz
+         _Posn←r
+     :Case 3      ⍝ Full Page max
+         r←titlesz
+         _Posn←r
+     :Case 4      ⍝ Full page
+         r←0 0
+         _Posn←r
+     :EndSelect
+ :Case 'Pixel'
+     :Select ⍬⍴State
+     :Case 0  ⍝ Normal
+         :If ∧/m
+             r←⌊0.5+value     ⍝ Posn
+         :Else
+             r←PosnPixel
+             (m/r)←m/⌊0.5+value
+         :EndIf
+         _LastPosn←r
+         _Posn←r
+     :Case 1  ⍝ Minimized (Don't record LastPosn)
+         r←⌊0.5+value
+     :Case 2  ⍝ Maximize
+         r←titlesz
+         _Posn←r
+     :Case 3     ⍝ Full Page
+         r←titlesz
+         _Posn←r
+     :Case 4
+         r←0 0
+         _Posn←r
+     :EndSelect
+ :Else  ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',coord,'''' ⋄ ∘∘∘
+ :EndSelect
+ :If ~MJH_NoUpdateDefault∊⍨⊂name
+     _Posn_Default←0
+ :EndIf
+ p←⌽r-titlesz
+ :If p≢2↑_Margin
+     (2↑Margin)←p
+ :EndIf

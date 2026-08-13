@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="../helpproject.xsl" ?>
+<topic template="Default" lasteditedby="micha" version="2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../helpproject.xsd">
+  <title>Class structures_2</title>
+  <body>
+    <header>
+      <para styleclass="Heading1">qWC</para>
+    </header>
+    <para styleclass="Normal">qWC is an application built using APLCSHTML5. It uses all of the facilities and adds an extra concept, a trio of instances collectively called the <text style="font-weight:bold;">qwc</text> instance.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">A <text style="font-weight:bold;">qwc</text> instance consists of three instances, <text style="font-weight:bold;">Main</text>, <text style="font-weight:bold;">Data</text> and <text style="font-weight:bold;">Display</text>. These four instances will be referred to by <text style="font-weight:bold;">qwc</text>, <text style="font-weight:bold;">Main</text>, <text style="font-weight:bold;">Data</text> and <text style="font-weight:bold;">Display</text>. A single qWC control instance is an instance of <text style="font-weight:bold;">qwc</text>. The qwc Control will be referred to as <text style="font-weight:bold;">Control</text>. </para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Main</text> is the instance containing the logic for the control.</para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Data</text> is the instance containing the data properties and the mechanism for the Data Binding.</para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Display</text> is the instance that inherits from <text style="font-weight:bold;">CSHTML5</text>, <text style="font-weight:bold;">EJ1</text>, <text style="font-weight:bold;">JS</text> and soon <text style="font-weight:bold;">EJ2</text> as per the Introduction. </para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">We shall use the qWC control Grid as an example but all qWC controls have the same structure, just different content. Though most of the content is standard and pre-built by the APLCSHTML5 compiler system on which its built.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">The <text style="font-weight:bold;">qwc</text> trio is built by qWC such that qWC &apos;<text style="font-weight:bold;">Control</text>&apos; (eg: &apos;f.g&apos; qWC &apos;Grid&apos;) first first creates a <text style="font-weight:bold;">Main</text> instance called qwcControl (eg: qwcGrid). </para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">The <text style="font-weight:bold;">Main</text> constructor creates the two other instances <text style="font-weight:bold;">Data</text> and <text style="font-weight:bold;">Display</text> of the trio. </para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Data</text> gets its name from the name of <text style="font-weight:bold;">Main</text> with the suffix _Data as in qwcControl_Data (eg: qwcGrid_Data).</para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Display</text> does not get a name but its instance is assigned to the property <text style="font-weight:bold;">MJH_Self</text> in <text style="font-weight:bold;">Data</text>. </para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Data</text> is assigned to the DataContext property of <text style="font-weight:bold;">Display</text> so enabling the Data Binding process.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Main</text> is instantiated from a class built automatically from a standard template incorporating the files qwcControl_Insert.txt and qwcControl_Object.cs.</para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Data</text> is instantiated from a class built automatically from a standard template incorporating the file qwcDataBinding.txt and related files for the class.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">The process of building the instances (<text style="font-weight:bold;">Main</text>, <text style="font-weight:bold;">Data</text> and <text style="font-weight:bold;">Display</text>) in <text style="font-weight:bold;">qwc</text> is covered in more detail under each files description. &#160; &#160; &#160;</para>
+  </body>
+</topic>

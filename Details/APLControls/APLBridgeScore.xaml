@@ -1,0 +1,627 @@
+﻿<Border x:Class="APLControls.APLBridgeScore" 
+		xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+		HorizontalAlignment="Left" VerticalAlignment="Top" 
+		ClipToBounds="True"  Margin="{Binding Margin}" Canvas.ZIndex="{Binding ZIndex}"
+		Background="{Binding BCol,Converter={StaticResource APLColorConverter}}" >
+	<StackPanel Orientation="{Binding Orientation}" Height="{Binding Height}" Width="{Binding Width}">
+		<Grid  Height="{Binding CWidth}" Width="{Binding CWidth}" ClipToBounds="True"  >
+			<Grid.RowDefinitions>
+				<RowDefinition ></RowDefinition>
+				<RowDefinition ></RowDefinition>
+				<RowDefinition ></RowDefinition>
+			</Grid.RowDefinitions>
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition></ColumnDefinition>
+				<ColumnDefinition></ColumnDefinition>
+				<ColumnDefinition></ColumnDefinition>
+			</Grid.ColumnDefinitions>
+			<Button HorizontalAlignment="Left" VerticalAlignment="Top"
+					Background="{Binding NorthBCol,Converter={StaticResource APLColorConverter}}" 
+					Foreground="{Binding NorthFCol,Converter={StaticResource APLColorConverter}}" 
+					Height="{Binding BWidth}" Width="{Binding BWidth}" 
+					Margin="{Binding NorthMargin}" RenderTransformOrigin="0,0" >
+				<Button.RenderTransform >
+					<RotateTransform Angle="45" />
+				</Button.RenderTransform>
+			</Button>
+			<Button HorizontalAlignment="Left" VerticalAlignment="Top"
+					Background="{Binding EastBCol,Converter={StaticResource APLColorConverter}}" 
+					Foreground="{Binding EastFCol,Converter={StaticResource APLColorConverter}}" Height="{Binding BWidth}" Width="{Binding BWidth}" 
+					Margin="{Binding EastMargin}" RenderTransformOrigin="0,0" >
+				<Button.RenderTransform>
+					<RotateTransform Angle="45" />
+				</Button.RenderTransform>
+			</Button>
+			<Button HorizontalAlignment="Left" VerticalAlignment="Top"
+					Background="{Binding SouthBCol,Converter={StaticResource APLColorConverter}}" 
+					Foreground="{Binding SouthFCol,Converter={StaticResource APLColorConverter}}" 
+					Height="{Binding BWidth}" Width="{Binding BWidth}" 
+					Margin="{Binding SouthMargin}" RenderTransformOrigin="0,0" >
+				<Button.RenderTransform>
+					<RotateTransform Angle="45" />
+				</Button.RenderTransform>
+			</Button>	
+			<Button HorizontalAlignment="Left" VerticalAlignment="Top"
+					Background="{Binding WestBCol,Converter={StaticResource APLColorConverter}}" 
+					Foreground="{Binding WestFCol,Converter={StaticResource APLColorConverter}}" 
+					Height="{Binding BWidth}" Width="{Binding BWidth}" 
+					Margin="{Binding WestMargin}" RenderTransformOrigin="0,0" >
+				<Button.RenderTransform>
+					<RotateTransform Angle="45" />
+				</Button.RenderTransform>
+			</Button>
+			<TextBlock 	Grid.Row="1" Grid.Column="0"   Text="{Binding WestText}" FontSize="{Binding LargeFontSize}" 
+						HorizontalAlignment="Center" VerticalAlignment="Center" 
+						Background="{Binding WestBCol,Converter={StaticResource APLColorConverter}}"
+						Foreground="{Binding WestFCol,Converter={StaticResource APLColorConverter}}" /> 
+			<TextBlock 	Grid.Row="0" Grid.Column="1"  Text="{Binding NorthText}" FontSize="{Binding LargeFontSize}"
+			       		HorizontalAlignment="Center" VerticalAlignment="Center"
+						Background="{Binding NorthBCol,Converter={StaticResource APLColorConverter}}"
+						Foreground="{Binding NorthFCol,Converter={StaticResource APLColorConverter}}" />  
+			<TextBlock 	Grid.Row="1" Grid.Column="2"  Text="{Binding EastText}" FontSize="{Binding LargeFontSize}"
+						HorizontalAlignment="Center" VerticalAlignment="Center"  
+						Background="{Binding EastBCol,Converter={StaticResource APLColorConverter}}"
+						Foreground="{Binding EastFCol,Converter={StaticResource APLColorConverter}}" />
+		    <TextBlock  Grid.Row="2" Grid.Column="1"  Text="{Binding SouthText}" FontSize="{Binding LargeFontSize}"
+						HorizontalAlignment="Center" VerticalAlignment="Center" 
+						Background="{Binding SouthBCol,Converter={StaticResource APLColorConverter}}"
+						Foreground="{Binding SouthFCol,Converter={StaticResource APLColorConverter}}" /> 			
+			<Canvas  Width="0" Height="0" ClipToBounds="False" HorizontalAlignment="Left" VerticalAlignment="Top" >
+                <Line X1="0" Y1="0" X2="{Binding CWidth}" Y2="{Binding CWidth}" Stroke="Black" StrokeThickness="2" />
+                <Line X2="0" Y2="{Binding CWidth}" X1="{Binding CWidth}" Y1="0" Stroke="Black" StrokeThickness="2" />
+			</Canvas>
+	    </Grid>
+		<Grid Width="{Binding CWidth}" >
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+			</Grid.RowDefinitions>
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition></ColumnDefinition>
+				<ColumnDefinition></ColumnDefinition>
+			</Grid.ColumnDefinitions>
+				
+			<Border Grid.Row="0" Grid.Column="0" BorderThickness="0,0,1,0" BorderBrush="Black" >
+				<TextBlock 	Text="{Binding WeTotalAbove}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right"  />
+			</Border>
+			<Border Grid.Row="0" Grid.Column="1" BorderThickness="0,0,0,0" BorderBrush="Black" >
+				<TextBlock Text="{Binding TheyTotalAbove}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+					   HorizontalAlignment="Right" HorizontalContentAlignment="Right"  />
+			</Border>
+			
+			<Border Grid.Row="1" Grid.Column="0" BorderThickness="0,0,1,0" BorderBrush="Black" >
+				<TextBlock 	FontWeight="Bold" Text="We" HorizontalAlignment="Right" FontSize="{Binding FontSize}" 
+							Padding="0,0,20,0" TextAlignment="Right" />
+			</Border>
+			<Border Grid.Row="1" Grid.Column="1" BorderThickness="0,0,0,0" BorderBrush="Black" >				
+				<TextBlock  FontWeight="Bold" Text="They" HorizontalAlignment="Right" FontSize="{Binding FontSize}" 
+							TextAlignment="Right" Padding="0,0,20,0" />
+			</Border>
+			
+			<Border Grid.Row="2" Grid.Column="0" BorderThickness="0,0,1,1" BorderBrush="Black" >		
+				<TextBlock 	Text="{Binding WeAboveT}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right" />
+			</Border>
+			<Border Grid.Row="2" Grid.Column="1" BorderThickness="0,0,0,1" BorderBrush="Black" >		
+				<TextBlock 	Text="{Binding TheyAboveT}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right"  />
+			</Border>
+			
+			<Border Grid.Row="3" Grid.Column="0" BorderThickness="{Binding WeBorder1}" BorderBrush="Black" >		
+				<TextBlock 	Text="{Binding WeBelow1}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right" Height="{Binding Height1}"
+							TextWrapping="Wrap"/>
+			</Border>
+			<Border Grid.Row="3" Grid.Column="1" BorderThickness="{Binding TheyBorder1}" BorderBrush="Black" >		
+				<TextBlock 	Text="{Binding TheyBelow1}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right" Height="{Binding Height1}" 
+							TextWrapping="Wrap" />
+			</Border>
+	
+			<Border Grid.Row="4" Grid.Column="0" BorderThickness="{Binding WeBorder2}" BorderBrush="Black" >		
+				<TextBlock 	Text="{Binding WeBelow2}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right" Height="{Binding Height2}"
+							TextWrapping="Wrap"/>
+			</Border>
+			<Border Grid.Row="4" Grid.Column="1" BorderThickness="{Binding TheyBorder2}" BorderBrush="Black" >		
+				<TextBlock 	Text="{Binding TheyBelow2}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right" Height="{Binding Height2}"
+							TextWrapping="Wrap"/>
+			</Border>
+			
+			<Border Grid.Row="5" Grid.Column="0" BorderThickness="{Binding WeBorder3}" BorderBrush="Black" >		
+				<TextBlock 	Text="{Binding WeBelow3}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right" Height="{Binding Height3}"
+							TextWrapping="Wrap" />
+			</Border>
+			
+			<Border Grid.Row="5" Grid.Column="1" BorderThickness="{Binding TheyBorder3}" BorderBrush="Black" >		
+				<TextBlock 	Text="{Binding TheyBelow3}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right" Height="{Binding Height3}" />
+			</Border>
+			
+			<Border Grid.Row="6" Grid.Column="0" BorderThickness="{Binding WeBorder4}" BorderBrush="Black" >		
+				<TextBlock 	Text="{Binding WeBelow4}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right" Height="{Binding Height4}"/>
+			</Border>
+			<Border Grid.Row="6" Grid.Column="1" BorderThickness="{Binding TheyBorder4}" BorderBrush="Black" >		
+				<TextBlock 	Text="{Binding TheyBelow4}" TextAlignment="Right" Padding="0,0,20,0" FontSize="{Binding FontSize}"
+							HorizontalAlignment="Right"  HorizontalContentAlignment="Right" Height="{Binding Height4}"/>
+			</Border>
+		</Grid>
+
+		<StackPanel HorizontalAlignment="Center"  Orientation="Horizontal">
+			<TextBlock 	Text="{Binding BidSuitText}" FontSize="{Binding LargeFontSize}" TextAlignment="Left" HorizontalAlignment="Left" 
+						Foreground="{Binding BidSuitFCol,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}" />
+			<TextBlock 	Text="{Binding BidDoubleText}" FontSize="{Binding LargeFontSize}" HorizontalAlignment="Left" TextAlignment="Left"
+						Foreground="{Binding BidDoubleFCol,Converter={StaticResource APLColorConverter}}"  
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"  />
+			<TextBlock 	Text="{Binding BidExclaimText}" FontSize="{Binding LargeFontSize}" HorizontalAlignment="Right"  TextAlignment="Right" 
+						Foreground="{Binding BidExclaimFCol,Converter={StaticResource APLColorConverter}}"  
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}" />
+			<TextBlock 	Text="{Binding BidPlayer}" FontSize="{Binding LargeFontSize}" HorizontalAlignment="Right"  TextAlignment="Right" 
+						Foreground="{Binding BidPlayerFCol,Converter={StaticResource APLColorConverter}}"  
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}" />
+		</StackPanel>		  
+		
+		<Grid Width="{Binding CWidth}">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+				<RowDefinition Height="Auto"></RowDefinition>
+			</Grid.RowDefinitions>
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition ></ColumnDefinition>
+				<ColumnDefinition ></ColumnDefinition>
+				<ColumnDefinition ></ColumnDefinition>
+				<ColumnDefinition ></ColumnDefinition>
+			</Grid.ColumnDefinitions>
+			<Border Grid.Row="0" Grid.Column="0" BorderThickness="0,1,0,1" BorderBrush="Black" >
+				<TextBlock 	Text="N" FontSize="{Binding FontSize}" HorizontalAlignment="Left" />
+			</Border>
+			<Border Grid.Row="0" Grid.Column="1" BorderThickness="0,1,0,1" BorderBrush="Black" >
+				<TextBlock 	Text="E" FontSize="{Binding FontSize}" HorizontalAlignment="Left" />
+			</Border>
+			<Border Grid.Row="0" Grid.Column="2" BorderThickness="0,1,0,1" BorderBrush="Black" >
+				<TextBlock 	Text="S" FontSize="{Binding FontSize}" HorizontalAlignment="Left" />
+			</Border>
+			<Border Grid.Row="0" Grid.Column="3" BorderThickness="0,1,0,1" BorderBrush="Black" >
+				<TextBlock 	Text="W" FontSize="{Binding FontSize}" HorizontalAlignment="Left" />		
+			</Border>
+			
+			<TextBlock 	Grid.Row="1" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB0}" 
+						Height="{Binding HeightB0}" 
+						Foreground="{Binding FColB0,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="1" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB1}" 
+						Height="{Binding HeightB1}"
+						Foreground="{Binding FColB1,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="1" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB2}" 
+						Height="{Binding HeightB2}" 
+						Foreground="{Binding FColB2,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="1" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB3}" 
+						Height="{Binding HeightB3}" 
+						Foreground="{Binding FColB3,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="2" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB4}" 
+						Height="{Binding HeightB4}"
+						Foreground="{Binding FColB4,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="2" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB5}" 
+						Height="{Binding HeightB5}" 
+						Foreground="{Binding FColB5,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="2" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB6}" 
+						Height="{Binding HeightB6}" 
+						Foreground="{Binding FColB6,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="2" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB7}" 
+						Height="{Binding HeightB7}"
+						Foreground="{Binding FColB7,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="3" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB8}" 
+						Height="{Binding HeightB8}" 
+						Foreground="{Binding FColB8,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="3" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB9}" 
+						Height="{Binding HeightB9}" 
+						Foreground="{Binding FColB9,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+
+			<TextBlock 	Grid.Row="3" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB10}" 
+						Height="{Binding HeightB10}" 
+						Foreground="{Binding FColB10,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="3" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB11}" 
+						Height="{Binding HeightB11}"
+						Foreground="{Binding FColB11,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="4" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB12}" 
+						Height="{Binding HeightB12}" 
+						Foreground="{Binding FColB12,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="4" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB13}" 
+						Height="{Binding HeightB13}" 
+						Foreground="{Binding FColB13,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="4" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB14}" 
+						Height="{Binding HeightB14}"
+						Foreground="{Binding FColB14,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="4" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB15}" 
+						Height="{Binding HeightB15}" 
+						Foreground="{Binding FColB15,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock Grid.Row="5" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB16}" 
+						Height="{Binding HeightB16}" 
+						Foreground="{Binding FColB16,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="5" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB17}" 
+						Height="{Binding HeightB17}"
+						Foreground="{Binding FColB17,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="5" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB18}" 
+						Height="{Binding HeightB18}" 
+						Foreground="{Binding FColB18,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="5" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB19}" 
+						Height="{Binding HeightB19}" 
+						Foreground="{Binding FColB19,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+
+			<TextBlock 	Grid.Row="6" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB20}" 
+						Height="{Binding HeightB20}" 
+						Foreground="{Binding FColB20,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="6" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB21}" 
+						Height="{Binding HeightB21}"
+						Foreground="{Binding FColB21,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="6" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB22}" 
+						Height="{Binding HeightB22}" 
+						Foreground="{Binding FColB22,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="6" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB23}" 
+						Height="{Binding HeightB23}" 
+						Foreground="{Binding FColB23,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="7" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB24}" 
+						Height="{Binding HeightB24}"
+						Foreground="{Binding FColB24,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="7" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB25}" 
+						Height="{Binding HeightB25}" 
+						Foreground="{Binding FColB25,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="7" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB26}" 
+						Height="{Binding HeightB26}" 
+						Foreground="{Binding FColB26,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="7" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB27}" 
+						Height="{Binding HeightB27}"
+						Foreground="{Binding FColB27,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="8" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB28}" 
+						Height="{Binding HeightB28}" 
+						Foreground="{Binding FColB28,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="8" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB29}" 
+						Height="{Binding HeightB29}" 
+						Foreground="{Binding FColB29,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+
+			<TextBlock 	Grid.Row="8" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB30}" 
+						Height="{Binding HeightB30}" 
+						Foreground="{Binding FColB30,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="8" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB31}" 
+						Height="{Binding HeightB31}"
+						Foreground="{Binding FColB31,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="9" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB32}" 
+						Height="{Binding HeightB32}" 
+						Foreground="{Binding FColB32,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="9" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB33}" 
+						Height="{Binding HeightB33}" 
+						Foreground="{Binding FColB33,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="9" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB34}" 
+						Height="{Binding HeightB34}"
+						Foreground="{Binding FColB34,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="9" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB35}" 
+						Height="{Binding HeightB35}" 
+						Foreground="{Binding FColB35,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="10" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB36}" 
+						Height="{Binding HeightB36}" 
+						Foreground="{Binding FColB36,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="10" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB37}" 
+						Height="{Binding HeightB37}"
+						Foreground="{Binding FColB37,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="10" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB38}" 
+						Height="{Binding HeightB38}" 
+						Foreground="{Binding FColB38,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="10" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB39}" 
+						Height="{Binding HeightB39}" 
+						Foreground="{Binding FColB39,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+
+			<TextBlock 	Grid.Row="11" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB40}" 
+						Height="{Binding HeightB40}" 
+						Foreground="{Binding FColB40,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="11" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB41}" 
+						Height="{Binding HeightB41}"
+						Foreground="{Binding FColB41,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="11" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB42}" 
+						Height="{Binding HeightB42}" 
+						Foreground="{Binding FColB42,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="11" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB43}" 
+						Height="{Binding HeightB43}" 
+						Foreground="{Binding FColB43,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="12" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB44}" 
+						Height="{Binding HeightB44}"
+						Foreground="{Binding FColB44,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="12" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB45}" 
+						Height="{Binding HeightB45}" 
+						Foreground="{Binding FColB45,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="12" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB46}" 
+						Height="{Binding HeightB46}" 
+						Foreground="{Binding FColB46,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="12" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB47}" 
+						Height="{Binding HeightB47}"
+						Foreground="{Binding FColB47,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="13" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB48}" 
+						Height="{Binding HeightB48}" 
+						Foreground="{Binding FColB48,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="13" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB49}" 
+						Height="{Binding HeightB49}" 
+						Foreground="{Binding FColB49,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+
+			<TextBlock 	Grid.Row="13" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB50}" 
+						Height="{Binding HeightB50}" 
+						Foreground="{Binding FColB50,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="13" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB51}" 
+						Height="{Binding HeightB51}"
+						Foreground="{Binding FColB51,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="14" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB52}" 
+						Height="{Binding HeightB52}" 
+						Foreground="{Binding FColB52,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="14" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB53}" 
+						Height="{Binding HeightB53}" 
+						Foreground="{Binding FColB53,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="14" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB54}" 
+						Height="{Binding HeightB54}"
+						Foreground="{Binding FColB54,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="14" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB55}" 
+						Height="{Binding HeightB55}" 
+						Foreground="{Binding FColB55,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="15" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB56}" 
+						Height="{Binding HeightB56}" 
+						Foreground="{Binding FColB56,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="15" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB57}" 
+						Height="{Binding HeightB57}"
+						Foreground="{Binding FColB57,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="15" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB58}" 
+						Height="{Binding HeightB58}" 
+						Foreground="{Binding FColB58,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="15" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB59}" 
+						Height="{Binding HeightB59}" 
+						Foreground="{Binding FColB59,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+
+			<TextBlock 	Grid.Row="16" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB60}" 
+						Height="{Binding HeightB60}" 
+						Foreground="{Binding FColB60,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="16" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB61}" 
+						Height="{Binding HeightB61}"
+						Foreground="{Binding FColB61,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="16" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB62}" 
+						Height="{Binding HeightB62}" 
+						Foreground="{Binding FColB62,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="16" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB63}" 
+						Height="{Binding HeightB63}" 
+						Foreground="{Binding FColB63,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="17" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB64}" 
+						Height="{Binding HeightB64}"
+						Foreground="{Binding FColB64,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="17" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB65}" 
+						Height="{Binding HeightB65}" 
+						Foreground="{Binding FColB65,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="17" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB66}" 
+						Height="{Binding HeightB66}" 
+						Foreground="{Binding FColB66,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="17" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB67}" 
+						Height="{Binding HeightB67}"
+						Foreground="{Binding FColB67,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="18" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB68}" 
+						Height="{Binding HeightB68}" 
+						Foreground="{Binding FColB68,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="18" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB69}" 
+						Height="{Binding HeightB69}" 
+						Foreground="{Binding FColB69,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+
+			<TextBlock 	Grid.Row="18" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB70}" 
+						Height="{Binding HeightB70}" 
+						Foreground="{Binding FColB70,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="18" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB71}" 
+						Height="{Binding HeightB71}"
+						Foreground="{Binding FColB71,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="19" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB72}" 
+						Height="{Binding HeightB72}" 
+						Foreground="{Binding FColB72,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="19" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB73}" 
+						Height="{Binding HeightB73}" 
+						Foreground="{Binding FColB73,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="19" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB74}" 
+						Height="{Binding HeightB74}"
+						Foreground="{Binding FColB74,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="19" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB75}" 
+						Height="{Binding HeightB75}" 
+						Foreground="{Binding FColB75,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="20" Grid.Column="0" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB76}" 
+						Height="{Binding HeightB76}" 
+						Foreground="{Binding FColB76,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="20" Grid.Column="1" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB77}" 
+						Height="{Binding HeightB77}"
+						Foreground="{Binding FColB77,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="20" Grid.Column="2" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB78}" 
+						Height="{Binding HeightB78}" 
+						Foreground="{Binding FColB78,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+			<TextBlock 	Grid.Row="20" Grid.Column="3" FontSize="{Binding SmallFontSize}" HorizontalAlignment="Left" 
+						Text="{Binding TextB79}" 
+						Height="{Binding HeightB79}" 
+						Foreground="{Binding FColB79,Converter={StaticResource APLColorConverter}}" 
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"/>
+												
+		</Grid>
+	</StackPanel>	
+</Border>

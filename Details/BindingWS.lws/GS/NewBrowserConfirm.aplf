@@ -1,0 +1,11 @@
+ NewBrowserConfirm msgn;ns
+⍝ Confirms the browser connection in Databind.Users[;1]
+⍝ sends a command message to GS so GS can record the command connection associated with this browser
+⍝
+ ##.DataBind.Users[msgn.qin;1]←msgn.qid
+
+ ns←⎕NS''
+ ns.type←'CC'
+ ns.qid←msgn.qid
+
+ #.GlobalServer.Send'C2'ns

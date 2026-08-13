@@ -1,0 +1,18 @@
+ r←{la}SetSizeExtendX(name value);sz;coord
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop' ⋄ r←⌊0.5+0.01×value×2⊃_Size
+ :Case 'Pixel' ⋄ r←⌊0.5+value
+ :EndSelect
+ :If 900⌶0
+  ⍝  ⍎'_',name,'←r'
+ :Else
+     :If 2≠⎕NC'_',la
+ ⍝       ⍎'_',name,'←r'
+     :Else
+         ⎕TRAP←0 'S' ⋄ ∘∘∘
+     ⍝   ⍎'_',la,'←r'
+     :EndIf
+ :EndIf

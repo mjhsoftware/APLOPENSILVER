@@ -1,0 +1,34 @@
+ PutFns name;tn;wss;wstype;ind;ins;g;nf;cr;h;names;k;ns;⎕io;⎕ml;APLVer;Upper
+ ⍝
+ ⎕io ⎕ml←1 3
+ ns←1⊃⎕RSI
+ :if 19≤⊃(//) ⎕vfi APLVer/⍨2>+\APLVer←2⊃'#' ⎕WG 'APLVersion'
+     Upper←{1 ⎕c ⍵}
+ :else ⋄ Upper←{1(819⌶)⍵}
+ :endif
+ tn←0 ⎕NCREATE⍨ns.BaseDir,name,'\Working\',name,'\WSF.mjh'
+ tn,←0 ⎕NCREATE⍨ns.BaseDir,name,'\Working\',name,'\WSC.mjh'
+ wss←#.MJH_WS #.MJH_WS
+ wstype←{1⊃¯1↑2⊃1 ⎕NPARTS ⍵}¨↓⎕NNAMES[⎕NNUMS⍳tn;]
+ :For ind :In ⍳≢wss
+     ins←ind⊃wss
+     :If 'F'=Upper ind⊃wstype
+         g←ins.⎕CR¨(ins.⎕NL-3)~⊂'GetFns'
+     :Else
+         g←0⍴⊂''
+         :For k :In ⍳≢names←ins.⎕NL-9.4   ⍝ Classes
+             g,←⊂{⎕ML←1 ⋄ ↑⍵}⎕SRC ins.⍎k⊃names
+         :EndFor
+     :EndIf
+     (cr nf)←⎕UCS 1 2+⌈/⎕UCS ⎕AV
+     g,¨←cr
+     g←,¨g
+     g,¨←nf
+     g←⊃,/g
+     g←nf,g,cr
+     g←⎕UCS g
+     h←?(5×⍴g)⍴⍴⎕AV
+     h[5×⍳⍴g]←⌽g
+     (⎕UCS h)⎕NAPPEND(ind⊃tn),160
+ :EndFor
+ ⎕NUNTIE tn

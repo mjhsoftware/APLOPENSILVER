@@ -1,0 +1,67 @@
+ r←SetSizePixel(name value);p;tsz;type;m
+ :Select type←GetType MJH_Instance
+ :Case 'MJH_MinForm'
+     r←Height,Width
+ :CaseList 'Form' 'SubForm'
+     :If ∧/m←⍬ ⍬≢¨value
+         r←⌊0.5+value
+     :Else
+         r←SizePixel
+         (m/r)←m/⌊0.5+value
+     :EndIf
+     _Size←r
+     :If _State=0 ⋄ _LastSize←r ⋄ _LastPosn←PosnPixel
+     :EndIf
+     :If ~MJH_NoUpdateDefault∊⍨⊂name
+         _MJH_Size←r
+     :EndIf
+     tsz←2↑GetTitleSize''
+     :If (r+tsz)≢_Height,_Width
+         (Height Width)←r+tsz      ⍝+2↑_MenuHeight
+         (ClientHeight ClientWidth)←r   ⍝-2↑_MenuHeight
+         MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'_Size ¯1
+     :EndIf
+ :Case 'StatusBar'
+     :If ∧/m←⍬ ⍬≢¨value
+         r←⌊0.5+value
+     :Else
+         r←SizePixel
+         (m/r)←⌊0.5+m/value
+     :EndIf
+     _Size←r
+     :If MJH_NoUpdateDefault∊⍨⊂name
+         _MJH_Size←r
+     :EndIf
+ :Case 'ProgressBar'
+     :If ∧/m←⍬ ⍬≢¨value
+         r←⌊0.5+value
+     :Else
+         r←SizePixel
+         (m/r)←⌊0.5+m/value
+     :EndIf
+     _Size←r
+     :If MJH_NoUpdateDefault∊⍨⊂name
+         _MJH_Size←r
+     :EndIf
+     tsz←0 0
+     :If (r+tsz)≢_Height,_Width
+         (Height Width)←sz+tsz
+         MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'_Size ¯1
+     :EndIf
+ :Else
+     :If ∧/m←⍬ ⍬≢¨value
+         r←⌊0.5+value
+     :Else
+         r←SizePixel
+         (m/r)←⌊0.5+m/value
+     :EndIf
+     _Size←r
+     :If ~MJH_NoUpdateDefault∊⍨⊂name
+         _MJH_Size←r
+     :EndIf
+     tsz←0 0
+     :If (r+tsz)≢_Height,_Width
+         (Height Width)←r+tsz
+         MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'_Size ¯1
+     :EndIf
+ :EndSelect

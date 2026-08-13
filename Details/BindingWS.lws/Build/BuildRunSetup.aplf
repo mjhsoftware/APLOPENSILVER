@@ -1,0 +1,125 @@
+ BuildRunSetup(instances flds instancevals);fn;i;m;j;mode;t;value;default;inst;class;fna;allt;fnb;ind;find;k
+ ⍝ Builds the RunSetupShared, RunLoadedShared, RunSetup and RunSetupLate functions from the DataBinding.txt files
+ ⍝ RunSetupShared  = Creates a new instance of any Shared class instances (not classes) from DataBinding.txt
+ ⍝ RunLoadedShared = Initializes the shared Instances by refreshing every property
+ ⍝ RunSetup        = Creates a new instance of any Multi (Individual) class instances (not classes) from DataBinding.txt
+ ⍝                   Including two system ones, WSInternals and qwc_Root
+ ⍝                   WSInternal contains data about the Web Socket connection
+ ⍝                   qwc_Root contains data about the root also known as # or .
+ ⍝ RunSetupLate    = Sets up the Hidden instances which start with MJH_, the minimized form is an example
+ ⍝ instances ←→ <instance><DataClass><IMode>
+ ⍝
+ inst class mode←↓[1]instances[;1 2 3]
+ fna←⊆'RunSetupShared;ns;Parent;Name'
+ fna,←⊆':If 0=≢#.MJH_WS.DataBind.Binding0'
+ fna,←⊆'ns←⎕NS '''''
+ :For t :In allt←⍸∨/¨'S'∊¨mode
+     fna,←⊆'ns.',(t⊃inst),'←⎕new MJH_Class_',(t⊃class),'(''',(t⊃inst),''' 0)'
+     fna,←⊂'Parent Name←(ns.',(t⊃inst),') GetValue ''MJH_Parent'' ''MJH_Instance'''
+     :If 0≠≢ind←⍸instancevals[;1]∊⊆inst[t]
+         fna,←⊆'ns.',(t⊃inst),'._RefreshSet ',⍕,'''',¨instancevals[ind;2],¨''''
+         find←instances[;1]⍳⊆inst[t]
+         find←⍸(flds[;1]∊⊆instances[find;2])∧~'V'∊¨flds[;5]
+         k←flds[find;2]⍳instancevals[ind;2]
+         find←find[k]
+         :For i :In ⍳≢ind
+             fna,←⊆'ns.',(t⊃inst),'.',instancevals[i⊃ind;2],'←',GetValue(flds[i⊃find;3]),instancevals[i⊃ind;3]
+         :EndFor
+     :EndIf
+ :EndFor
+ fna,←⊆'#.MJH_WS.DataBind.Binding0←,⊂ns'
+ fna,←⊆':EndIf'
+ 'RunSetupShared'CheckDefined #.MJH_WS.⎕FX fna
+ '* #.MJH_WS.RunSetupShared defined'
+
+ fnb←⊆'RunLoadedShared;ns'
+ :If 0≠≢allt
+     fnb,←⊆'ns←1⊃#.MJH_WS.DataBind.Binding0'
+     fnb,←⊂'(⊆',(⍕'''',¨inst[allt],¨''''),') RunLoaded 0'
+ :Else
+     fnb,←⊂'⍝ No Shared instances to be loaded'
+ :EndIf
+ 'RunLoadedShared'CheckDefined #.MJH_WS.⎕FX fnb
+ '* #.MJH_WS.RunLoadedShared defined'
+
+ fn←⊆'RunSetup index;ns;⎕IO;⎕ML;User;hns;Parent;Name;redraw'
+ fn,←⊆'⍝ ' '⎕IO ⎕ML←1 3'
+ fn,←⊆'ns←index⊃#.MJH_WS.DataBind.Binding'
+ fn,←⊆'hns←index⊃#.MJH_WS.DataBind.Hidden'
+ :For t :In allt←⍸(∨/¨'M'∊¨mode)∧~∨/¨'L'∊¨mode ⍝ Early
+     :If 'MJH_'≡4↑t⊃inst
+         fn,←⊆'hns.',(t⊃inst),'←⎕new MJH_Class_',(t⊃class),'(''',(t⊃inst),''' index)'
+         fn,←⊂'Parent Name←(hns.',(t⊃inst),') GetValue ''MJH_Parent'' ''MJH_Instance'''
+         :If 0≠≢ind←⍸instancevals[;1]∊⊆inst[t]
+             fna,←⊆'hns.',(t⊃inst),'._RefreshSet ',⍕,'''',¨instancevals[ind;2],¨''''
+             find←instances[;1]⍳⊆inst[t]
+             find←⍸(flds[;1]∊⊆instances[find;2])∧~'V'∊¨flds[;5]
+             k←flds[find;2]⍳instancevals[ind;2]
+             find←find[k]
+             :For i :In ⍳≢ind
+                 fna,←⊆'hns.',(t⊃inst),'.',instancevals[i⊃ind;2],'←',GetValue(flds[i⊃find;3]),instancevals[i⊃ind;3]
+             :EndFor
+         :EndIf
+     :Else
+         fn,←⊆'ns.',(t⊃inst),'←⎕new MJH_Class_',(t⊃class),'(''',(t⊃inst),''' index)'
+         fn,←⊂'Parent Name←(ns.',(t⊃inst),') GetValue ''MJH_Parent'' ''MJH_Instance'''
+         :If 0≠≢ind←⍸instancevals[;1]∊⊆inst[t]
+             fna,←⊆'ns.',(t⊃inst),'._RefreshSet ',⍕,'''',¨instancevals[ind;2],¨''''
+             fna,←⊂'notpresent←BatchSendStart MJH_Index'
+             find←instances[;1]⍳⊆inst[t]
+             find←⍸(flds[;1]∊⊆instances[find;2])∧~'V'∊¨flds[;5]
+             k←flds[find;2]⍳instancevals[ind;2]
+             find←find[k]
+             :For i :In ⍳≢ind
+                 fna,←⊆'ns.',(t⊃inst),'.',instancevals[i⊃ind;2],'←',GetValue(flds[i⊃find;3]),instancevals[i⊃ind;3]
+             :EndFor
+             fna,←⊂'notpresent BatchSendEnd MJH_Index 1 ⍝(',(t⊃inst),' #.qWG ''Redraw'')'
+         :EndIf
+     :EndIf
+ :EndFor
+ fn,←⊆'#.MJH_WS.DataBind.Binding[index]←,⊂ns'
+ fn,←⊆'#.MJH_WS.DataBind.Hidden[index]←,⊂hns'
+ :If 0≠≢allt
+     fn,←⊂'(⊆',(⍕'''',¨inst[allt],¨''''),') RunLoaded index'
+ :EndIf
+ fn,←⊆'ns←#.MJH_WS.NewTransferString'''''
+ fn,←⊆'ns.Action←''EndRunLoaded'''
+ fn,←⊆'ns.Instance←''qwc_Root'''
+ fn,←⊆'ns.Class←''qwc_Root'''
+ fn,←⊆'ns.Trans←index #.MJH_WS.SetTransaction'''''
+ fn,←⊆'index #.MJH_WS.SendNS ns'
+ 'RunSetup'CheckDefined #.MJH_WS.⎕FX fn
+
+ fn←⊆'RunSetupLate index;ns;⎕IO;⎕ML;User;names;m;hns;Parent;Name'
+ fn,←⊆'⍝ ' '⎕IO ⎕ML←1 3'
+ fn,←⊆'ns←0 #.MJH_WS.GetUser index'
+ :For t :In allt←⍸(∨/¨'M'∊¨mode)∧∨/¨'L'∊¨mode ⍝ Early
+     fn,←⊆'ns.',(t⊃inst),'←⎕new MJH_Class_',(t⊃class),'(''',(t⊃inst),''' index)'
+     fn,←⊂'Parent Name←(ns.',(t⊃inst),') GetValue ''MJH_Parent'' ''MJH_Instance'''
+     :If 0≠≢ind←⍸instancevals[;1]∊⊆inst[t]
+         fn,←⊆'ns.',(t⊃inst),'._RefreshSet ',⍕,'''',¨instancevals[ind;2],¨''''
+         find←instances[;1]⍳⊆inst[t]
+         find←⍸(flds[;1]∊⊆instances[find;2])∧~'V'∊¨flds[;5]
+         k←flds[find;2]⍳instancevals[ind;2]
+         find←find[k]
+         :For i :In ⍳≢ind
+             fn,←⊂∊'ns.',(t⊃inst),'.',instancevals[i⊃ind;2],'←',GetValue(flds[i⊃find;3]),instancevals[i⊃ind;3]
+         :EndFor
+     :EndIf
+ :EndFor
+ fn,←⊂'names←ns.⎕nl -9.1 9.2'
+ fn,←⊆':If ∨/m←''MJH_''∘≡¨4↑¨names'
+ fn,←⊆'hns←index⊃#.MJH_WS.DataBind.Hidden'
+ fn,←⊆'⍎''hns.('',(⍕⊆m/names),'')←ns.('',(⍕⊆m/names),'')'''
+ fn,←⊆'#.MJH_WS.DataBind.Hidden[index]←⊂hns'
+ fn,←⊆':EndIf'
+ fn,←⊆'m←~m'
+ fn,←⊆':If ∨/m'
+ fn,←⊆'hns←index⊃#.MJH_WS.DataBind.Binding'
+ fn,←⊆'⍎''hns.('',(⍕⊆m/names),'')←ns.('',(⍕⊆m/names),'')'''
+ fn,←⊆'#.MJH_WS.DataBind.Binding[index]←⊂hns'
+ fn,←⊆':EndIf'
+ :If 0≠≢allt
+     fn,←⊂'(⊆',(⍕'''',¨inst[allt],¨''''),') RunLoaded index'
+ :EndIf
+ 'RunSetupLate'CheckDefined #.MJH_WS.⎕FX fn

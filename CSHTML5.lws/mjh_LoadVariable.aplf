@@ -1,0 +1,15 @@
+ r←obj mjh_LoadVariable ra;a
+ ⍝ r ←→ Name of variable defined
+ ⍝
+ r←''
+ :Trap 0
+     a←1⊃⎕NGET 1,⍨⊂ra,'.apla'
+     :Trap 0
+         r←ra↓⍨+/∨\⌽ra∊'/\'
+         ⍎'obj.',r,'←',⊃,/a
+     :Else
+         mjh_Out r←'? Variable ',ra,' not defined'
+     :EndTrap
+ :Else
+     mjh_Out r←'? Variable ',ra,' not defined'
+ :EndTrap

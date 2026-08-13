@@ -1,0 +1,53 @@
+﻿<Grid 	x:Class="APLControls.APLGroup"
+		xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+		Visibility="{Binding Visibility}" Height="{Binding Height}" Width="{Binding Width}" 
+        Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"   
+		ClipToBounds="True"  Canvas.ZIndex="{Binding ZIndex}" 
+		>
+		
+	<Border BorderThickness="{Binding BorderThickness}" BorderBrush="{Binding BorderCol,Converter={StaticResource APLColorConverter}}" 
+	      CornerRadius="{Binding CornerRadius}" ClipToBounds="False" Margin="{Binding BorderMargin}" 
+	  	  HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+	<TextBlock	Margin="{Binding TopMargin}" Padding="{Binding TopPadding}" ClipToBounds="False" 
+				Text="{Binding TopCaption}" Canvas.ZIndex="{Binding ZIndex,Converter={StaticResource MathIConverter},ConverterParameter=(@VALUE+1)}" 
+				Background="{Binding TopBCol,Converter={StaticResource APLColorConverter}}"
+				Foreground="{Binding TopFCol,Converter={StaticResource APLColorConverter}}"
+				VerticalAlignment="Top" HorizontalAlignment="Left"  
+				FontSize="{Binding FontSize}" FontWeight="{Binding FontWeight}">
+		<TextBlock.RenderTransform>
+			<RotateTransform Angle="{Binding TopAngle}"/>
+		</TextBlock.RenderTransform>
+	</TextBlock>
+	<TextBlock	Margin="{Binding BottomMargin}" Padding="{Binding BottomPadding}" ClipToBounds="False" 
+				Text="{Binding BottomCaption}" Canvas.ZIndex="{Binding ZIndex,Converter={StaticResource MathIConverter},ConverterParameter=(@VALUE+1)}" 
+				Background="{Binding BottomBCol,Converter={StaticResource APLColorConverter}}"
+				Foreground="{Binding BottomFCol,Converter={StaticResource APLColorConverter}}"
+				VerticalAlignment="Top" HorizontalAlignment="Left"  
+				FontSize="{Binding FontSize}" FontWeight="{Binding FontWeight}" >
+		<TextBlock.RenderTransform>
+			<RotateTransform Angle="{Binding BottomAngle}"/>
+		</TextBlock.RenderTransform>
+	</TextBlock>
+	<TextBlock	Margin="{Binding LeftMargin}" Padding="{Binding LeftPadding}" ClipToBounds="False" 
+				Text="{Binding LeftCaption}" Canvas.ZIndex="{Binding ZIndex,Converter={StaticResource MathIConverter},ConverterParameter=(@VALUE+1)}" 	
+				Background="{Binding LeftBCol,Converter={StaticResource APLColorConverter}}"
+				Foreground="{Binding LeftFCol,Converter={StaticResource APLColorConverter}}"
+				VerticalAlignment="Top" HorizontalAlignment="Left"   
+				FontSize="{Binding FontSize}" FontWeight="{Binding FontWeight}" > 
+		<TextBlock.RenderTransform>
+			<RotateTransform Angle="{Binding LeftAngle}"/>
+		</TextBlock.RenderTransform>
+	</TextBlock>
+	<TextBlock	Margin="{Binding RightMargin}" Padding="{Binding RightPadding}" ClipToBounds="False" 
+				Text="{Binding RightCaption}" Canvas.ZIndex="{Binding ZIndex,Converter={StaticResource MathIConverter},ConverterParameter=(@VALUE+1)}" 
+				Background="{Binding RightBCol,Converter={StaticResource APLColorConverter}}"
+				Foreground="{Binding RightFCol,Converter={StaticResource APLColorConverter}}"
+				VerticalAlignment="Top" HorizontalAlignment="Left"   
+				FontSize="{Binding FontSize}" FontWeight="{Binding FontWeight}">			
+		<TextBlock.RenderTransform>
+			<RotateTransform Angle="{Binding RightAngle}"/>
+		</TextBlock.RenderTransform>
+	</TextBlock>
+	<Grid ClipToBounds="True"  />
+</Grid>

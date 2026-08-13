@@ -1,0 +1,7 @@
+ r←GetView name
+ :trap 0
+  r←_View
+
+:Else
+  r←'List'
+:Endtrap

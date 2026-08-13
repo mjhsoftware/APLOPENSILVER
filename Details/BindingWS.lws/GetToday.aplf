@@ -1,0 +1,2 @@
+ r←GetToday name
+ r←DateToIDN 3↑⎕ts

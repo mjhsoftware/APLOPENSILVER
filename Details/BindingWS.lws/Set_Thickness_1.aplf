@@ -1,0 +1,56 @@
+ Set_Thickness_1 am;m;name;value;User;inst;olddata;j;MJH_ProcessList;a;ns;⎕PP;nosendback;i;da;instance;vd;ind;mi;sh
+⍝ Normal Integer scalar Set property
+ :Access Public Instance
+ (ind1 ind2 ind3)←⍳3
+ (name value)←am.(Name NewValue)
+ sh←⍴value ⋄ sh←(×/¯1↓sh),1⌈¯1↑sh ⋄ a←⌈0.25×ind2⊃sh ⋄ sh[ind2]←4 ⋄ sh[1]×←a
+ value←sh⍴value←(×/sh)↑,value
+ :If (⊂am.Name)∊⊆MJH_SendData                                ⍝ Is Name in list to update?
+ :OrIf (⊂am.Name)∊⊆MJH_ModeX                                 ⍝ If Mode X = process always
+     mi←1 ⋄ ind←¯1
+ :Else
+     :If 0=⎕NC'_',name ⋄ ind←¯1 ⋄ mi←1
+     :Else
+         ⍎'vd←_',name
+         :If (⍴value)≢⍴vd ⋄ ind←¯1 ⋄ mi←1
+         :ElseIf ∨/mi←∨/value≠vd ⋄ ind←⍸mi ⋄ mi←4/mi   ⍝ Thickness is 4 wide
+         :Else ⋄ mi←0 ⋄ ind←⍬
+         :EndIf
+     :EndIf
+     :If ∧/mi ⋄ mi←1 ⋄ ind←¯1
+     :EndIf
+ :EndIf
+ :If ∨/mi
+     MJH_SendData~←⊂name                                   ⍝ Remove marked for update
+     SendProcessList name
+     :if 0=⎕nc 'MJH_NoUpdate'
+	 :orif ~MJH_NoUpdate∊⍨⊂name
+	     ⍎'_',name,'←value'                               ⍝ Update value
+     :else ⋄ MJH_NoUpdate~←⊂name 	
+	 :endif
+     instance←⎕THIS
+     :If 9=⎕NC'instance' ⋄ instance←instance.MJH_Instance
+     :EndIf
+     ⍝    MJH_ClassName←'qwcButtonPush_Data'
+     ns←NewTransferString MJH_ClassName instance name
+     value←,value
+     ⎕PP←34
+     ns.Data←LowMinus⍕mi/value
+     ns.Index←AdjToIO ind                     ⍝ Indices ⎕io 0 for C#
+     ns.Extras←⍕1↑sh                                    ⍝ Shape  # of Thickness'
+ ⍝ Index is a Global in the namespace, index into sessions
+     :Trap 2debug 0
+         ⍎'nosendback←0=MJH_MJH_',name                     ⍝ nosendback = 0 means send data to server, 1 is don't
+     :Else ⋄ nosendback←1
+     :EndTrap
+     :If 0≠⎕NC⊂'MJH_SerialNo' ⋄ ns.SerialNo←MJH_SerialNo
+     :EndIf
+     :Trap 2 debug 0
+         (MJH_Index nosendback)SendNS ns
+     :EndTrap
+     ⍎'MJH_MJH_',name,'←1'                                 ⍝ Set to return data sets to server
+     User←0 GetUser MJH_Index                              ⍝ Get User
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS name value ind
+     :If MJH_ProcessList ⋄ ProcessList←1
+     :EndIf
+ :EndIf

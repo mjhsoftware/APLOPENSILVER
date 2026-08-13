@@ -1,0 +1,21 @@
+ {mjh_User}←{mjh_index} MaintainUser mjh_obj;mjh_ns;mjh_i;mjh_index
+ :if 0=⎕nc 'mjh_index'
+    mjh_index←#.qConnectionId
+ :endif
+:if 'Home'≡GetEdition
+    :Hold 'Binding',⍕mjh_index
+         mjh_User←0 GetUser mjh_index
+         mjh_obj←'.' (≠⊆⊢)mjh_obj
+         mjh_ns←''                       ⍝ 'qwc_Root'
+         :for mjh_i :in ⍳≢mjh_obj
+            mjh_ns,←((0≠≢mjh_ns)/'.'),mjh_i⊃mjh_obj
+            mjh_ns↓⍨←2×'#.'≡2↑mjh_ns
+            :if 0=mjh_User.⎕nc mjh_ns
+                ⍎'mjh_User.',mjh_ns,'←⎕ns '''''
+            :endif
+        :endfor
+        DataBind.Binding[mjh_index-⎕io=0]←⊂mjh_User
+    :EndHold
+:else
+    mjh_User←0 GetUser mjh_index
+:endif

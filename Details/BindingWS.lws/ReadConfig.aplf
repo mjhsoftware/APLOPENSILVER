@@ -1,0 +1,11 @@
+ r←ReadConfig ra;a;sf
+      :If 0=×/⍴ra
+          :Trap 0
+              sf←⎕SE.input.c.SourceFile
+              r←⎕JSON⍠'Dialect' 'JSON5'⊢1⊃⎕NGET sf,'.dcfg'
+          :Else
+              r←⎕NS''
+          :EndTrap
+      :Else
+          r←⎕JSON⍠'Dialect' 'JSON5'⊢1⊃⎕NGET ra,'.dcfg'
+      :EndIf

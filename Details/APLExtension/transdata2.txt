@@ -1,0 +1,2320 @@
+		// Join String
+		// Rank 0
+		public static string Join(String s)
+		{
+			// Result is string representation to send to APL
+			if (s == null) return "";
+			else return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(String[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(String[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				string ind = "";
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (string s in sv) result += s + delims2;
+				}
+				else
+				{
+					for (int i = 0; i < index.Count; i++)
+					{
+						result += Join((String)sv[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != ind.Length) ind = ind.Substring(0, ind.Length - 1);
+				}
+				if (0 != result.Length) result = result.Substring(0, result.Length - delims2.Length);
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<string> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<string> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					if (sl.Count < shape[0]) ind = "-3";
+
+					int i;
+					for (i = 0; i < sl.Count; i++) result += Join(sl[i]) + delims2;
+					if (0 != i) result = result.Substring(0, result.Length - delims2.Length);
+				}
+				else
+				{
+					ind = "";
+					int i;
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((String)sl[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims2.Length);
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(String[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(String[,] sa, List<int> index)
+		{
+			if (sa == null) return "";
+			else
+			{
+				string result = "";
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+						{
+							result += sa[i, j].ToString() + delims2;
+						}
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length);
+						result += delims6;
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+
+					string ind = "";
+					int i;
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						result += Join((String)sa[row, col]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+				return result;
+			}
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<string>> sv, int[] shape)
+		{
+			return Join(sv, new List<int>(), shape, "");
+		}
+
+		public static string Join(List<List<string>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, "");
+		}
+
+		public static string Join(List<List<string>> sv, List<int> index, int[] shape, string def)
+		{
+			if (sv == null) return "";
+			else
+			{
+				string result = "";
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<string> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++) result += Join(sl[j]) + delims2;
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((String)sv[row][col]) + delims2;
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+				}
+				result = ind + delims6 + result;
+				return result;
+			}
+		}
+
+		// Join Double 
+		// Rank 0
+		public static string Join(Double s)
+		{
+			// Result is string representation to send to APL
+			if (s == null) return "";
+			else return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(Double[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(Double[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				string ind = "";
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (Double s in sv) result += s.ToString() + " ";
+				}
+				else
+				{
+					for (int i = 0; i < index.Count; i++)
+					{
+						result += ((Double)sv[index[i]]).ToString() + " ";
+						ind += index[i].ToString() + " ";
+					}
+				}
+				if (0 != result.Length) result = result.Substring(0, result.Length - 1);
+				if (0 != ind.Length) ind = ind.Substring(0, ind.Length - 1);
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<Double> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<Double> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					int i;
+					if (sl.Count < shape[0]) ind = "-3";
+					for (i = 0; i < sl.Count; i++) result += ((Double)sl[i]).ToString() + " ";
+					if (0 != i) result = result.Substring(0, result.Length - 1);
+				}
+				else
+				{
+					ind = "";
+					for (int i = 0; i < index.Count; i++)
+					{
+						result += ((Double)sl[index[i]]).ToString() + " ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != result.Length) result = result.Substring(0, result.Length - 1);
+					if (0 != ind.Length) ind = ind.Substring(0, ind.Length - 1);
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(Double[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(Double[,] sa, List<int> index)
+		{
+			string result = "";
+			if (sa != null)
+			{
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+						{
+							result += sa[i, j].ToString() + " ";
+						}
+						if (0 != j) result = result.Substring(0, result.Length - 1);
+						result += delims6;
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+					string ind = "";
+					int i;
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						result += Join((Double)sa[row, col]) + " ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - 1);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<Double>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, 0);
+		}
+
+		public static String Join(List<List<Double>> sv, List<int> index, int[] shape, Double def)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<Double> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++) result += Join(sl[j]) + " ";
+						if (0 != j) result = result.Substring(0, result.Length - 1) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					ind = "";
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((Double)sv[row][col]) + " ";
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - 1);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+
+		// Join Int32
+		// Rank 0
+		public static string Join(Int32 s)
+		{
+			// Result is string representation to send to APL
+			if (s == null) return "";
+			else return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(Int32[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(Int32[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv == null) return "";
+			else
+			{
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (Int32 s in sv) result += s + " ";
+				}
+				else
+				{
+					string ind = "";
+					for (int i = 0; i < index.Count; i++)
+					{
+						result += Join((Int32)sv[index[i]]) + " ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != result.Length) result = result.Substring(0, result.Length - 1);
+					if (0 != ind.Length) ind = ind.Substring(0, ind.Length - 1);
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<Int32> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<Int32> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					int i;
+					if (sl.Count < shape[0]) ind = "-3";
+					for (i = 0; i < sl.Count; i++) result += Join(sl[i]) + " ";
+					if (0 != i) result = result.Substring(0, result.Length - 1);
+				}
+				else
+				{
+					ind = "";
+					for (int i = 0; i < index.Count; i++)
+					{
+						result += Join((Int32)sl[index[i]]) + " ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != result.Length) result = result.Substring(0, result.Length - 1);
+					if (0 != ind.Length) ind = ind.Substring(0, ind.Length - 1);
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(Int32[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(Int32[,] sa, List<int> index)
+		{
+			if (sa == null) return "";
+			else
+			{
+				string result = "";
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+						{
+							result += sa[i, j].ToString() + " ";
+						}
+						if (0 != j) result = result.Substring(0, result.Length - 1);
+						result += delims6;
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						result += Join((Int32)sa[row, col]) + " ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - 1);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+				return result;
+			}
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<Int32>> sv, int[] shape)
+		{
+			return Join(sv, new List<int>(), shape, 0);
+		}
+		public static string Join(List<List<Int32>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, 0);
+		}
+
+		public static String Join(List<List<Int32>> sv, List<int> index, int[] shape, Int32 def)
+		{
+			string result = "";
+			if (sv == null) return "";
+			else
+			{
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<Int32> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++) result += Join(sl[j]) + " ";
+						if (0 != j) result = result.Substring(0, result.Length - 1) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					ind = "";
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((Int32)sv[row][col]) + " ";
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - 1);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+		// Join Boolean
+		// Rank 0
+		public static string Join(Boolean s)
+		{
+			// Result is string representation to send to APL
+			if (s == null) return "";
+			else return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(Boolean[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(Boolean[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv == null) return "";
+			else
+			{
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (Boolean s in sv)
+						if (s) result += "1 ";
+						else result += "0 ";
+				} else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						if ((Boolean)sv[index[i]]) result += "1 ";
+						else result += "0 ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i) result = result.Substring(0, result.Length - 1);
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<Boolean> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<Boolean> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					int i;
+					if (sl.Count < shape[0]) ind = "-3";
+					for (i = 0; i < sl.Count; i++)
+						if ((Boolean)sl[i]) result += "1 ";
+						else result += "0 ";
+					if (0 != i) result = result.Substring(0, result.Length - 1);
+				}
+				else
+				{
+					int i;
+					ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						if ((Boolean)sl[index[i]]) result += "1 ";
+						else result += "0 ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - 1);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(Boolean[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(Boolean[,] sa, List<int> index)
+		{
+			string result = "";
+			if (sa != null)
+			{
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+						{
+							if ((Boolean)sa[i, j]) result += "1 ";
+							else result += "0 ";
+						}
+						if (0 != j) result = result.Substring(0, result.Length - 1);
+						result += delims6;
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						if ((Boolean)sa[row, col]) result += "1 ";
+						else result += "0 ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - 1);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<Boolean>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, false);
+		}
+
+		public static String Join(List<List<Boolean>> sv, List<int> index, int[] shape, Boolean def)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				int i, j;
+				string ind = "";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<Boolean> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++)
+							if ((Boolean)sl[j]) result += "1 ";
+							else result += "0 ";
+						if (0 != j) result = result.Substring(0, result.Length - 1) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					ind = "";
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							if ((Boolean)sv[row][col]) result += "1 ";
+							else result += "0 ";
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - 1);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+		// Join APLItem 
+		// Rank 0
+		public static string Join(APLItem s)
+		{
+			// Result is string representation to send to APL
+			if (s == null) return "";
+			else return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(APLItem[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(APLItem[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (APLItem s in sv) result += s + delims2;
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((APLItem)sv[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims2.Length);
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<APLItem> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<APLItem> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					int i;
+					if (sl.Count < shape[0]) ind = "-3";
+					for (i = 0; i < sl.Count; i++) result += Join(sl[i]) + delims2;
+					if (0 != i) result = result.Substring(0, result.Length - delims2.Length);
+				}
+				else
+				{
+					ind = "";
+					for (int i = 0; i < index.Count; i++)
+					{
+						result += Join((APLItem)sl[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != result.Length) result = result.Substring(0, result.Length - delims2.Length);
+					if (0 != ind.Length) ind = ind.Substring(0, ind.Length - 1);
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(APLItem[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(APLItem[,] sa, List<int> index)
+		{
+			if (sa == null) return "";
+			else
+			{
+				string result = "";
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+						{
+							result += sa[i, j].ToString() + delims2;
+						}
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length);
+						result += delims6;
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						result += Join((APLItem)sa[row, col]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+				return result;
+			}
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<APLItem>> sv, int[] shape)
+		{
+			return Join(sv, new List<int>(), shape, new APLItem(""));
+		}
+		public static string Join(List<List<APLItem>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, new APLItem(""));
+		}
+
+		public static String Join(List<List<APLItem>> sv, List<int> index, int[] shape, APLItem def)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<APLItem> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++) result += Join(sl[j]) + delims2;
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					ind = "";
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((APLItem)sv[row][col]) + delims2;
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+
+		// Join Point 
+		// Rank 0
+		public static string Join(Point s)
+		{
+			// Result is string representation to send to APL
+			if (s == null) return "";
+			else return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(Point[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(Point[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (Point s in sv) result += s.X.ToString() + " " + s.Y.ToString() + " ";
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						Point s = (Point)sv[index[i]];
+						result += s.X.ToString() + " " + s.Y.ToString() + " ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - 1);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<Point> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<Point> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					int i;
+					if (sl.Count < shape[0]) ind = "-3";
+					for (i = 0; i < sl.Count; i++)
+					{
+						Point s = (Point)sl[i];
+						result += s.X.ToString() + " " + s.Y.ToString() + " ";
+					}
+					if (0 != i) result = result.Substring(0, result.Length - 1);
+				}
+				else
+				{
+					int i;
+					ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						Point s = (Point)sl[index[i]];
+						result += s.X.ToString() + " " + s.Y.ToString() + " ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims2.Length);
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(Point[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(Point[,] sa, List<int> index)
+		{
+			if (sa == null) return "";
+			else
+			{
+				string result = "";
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+						{
+							Point s = (Point)sa[i, j];
+							result += s.X.ToString() + " " + s.Y.ToString() + " ";
+						}
+						if (0 != j)
+						{
+							Point s = (Point)sa[i, j];
+							result += s.X.ToString() + " " + s.Y.ToString() + " ";
+						}
+						result += delims6;
+
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						Point s = (Point)sa[row, col];
+						result += s.X.ToString() + " " + s.Y.ToString() + " ";
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - 1);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+				return result;
+			}
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<Point>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, new Point(0, 0));
+		}
+
+		public static String Join(List<List<Point>> sv, List<int> index, int[] shape, Point def)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<Point> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++)
+						{
+							Point s = (Point)sl[j];
+							result += s.X.ToString() + " " + s.Y.ToString() + " ";
+						}
+						if (0 != j) result = result.Substring(0, result.Length - 1) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					ind = "";
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((Point)sv[row][col]) + delims2;
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - 1);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+
+
+		// Join Visibility
+		// Rank 0
+		public static string Join(Visibility s)
+		{
+			// Result is string representation to send to APL
+			// Hidden is Not supported by CSHTML5 yet (use Opacity=0)
+			if (s == Visibility.Visible) return "V";
+			else return "C";
+		}
+		public static Visibility SplitVisibility(string vis)
+		{
+			Visibility result;
+			if (vis.Length == 0) result = Visibility.Visible;
+			else if (vis[0] == 'V') result = Visibility.Visible;
+			else result = Visibility.Collapsed;
+			return result;
+		}
+		public static Visibility SplitVisibility(char vis)
+		{
+			Visibility result;
+			if (vis == 'V') result = Visibility.Visible;
+			else result = Visibility.Collapsed;
+			return result;
+		}
+		// Join String Rank 1 Array 
+		public static string Join(Visibility[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(Visibility[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (Visibility s in sv) result += Join(s);
+				}
+				else
+				{
+					int i; string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((Visibility)sv[index[i]]);                                   // Not supported by CSHTML5 yet (use Opacity=0)
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<Visibility> sl, int shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<Visibility> sl, List<int> index, int shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					int i;
+					if (sl.Count < shape) ind = "-3 " + shape.ToString();
+					for (i = 0; i < sl.Count; i++) result += Join((Visibility)sl[i]);
+				}
+				else
+				{
+					int i;
+					ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((Visibility)sl[index[i]]);
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(Visibility[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(Visibility[,] sa, List<int> index)
+		{
+			string result = "";
+			if (sa == null) return "";
+			else
+			{
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(1);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+							result += Join((Visibility)sa[i, j]);
+					}
+				}
+				else
+				{
+					int i, j;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						result += Join((Visibility)sa[row, col]);
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<Visibility>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, Visibility.Visible);
+		}
+
+		public static String Join(List<List<Visibility>> sv, List<int> index, int[] shape, Visibility def)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<Visibility> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++)
+							result +=Join((Visibility)sv[i][j]);
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					ind = "";
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((Visibility)sv[row][col]);
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+
+		// Join TextWrapping
+		// Rank 0
+		public static string Join(TextWrapping s)
+		{
+			// Result is string representation to send to APL
+			return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(TextWrapping[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(TextWrapping[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (TextWrapping s in sv) result += s + delims2;
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((TextWrapping)sv[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<TextWrapping> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<TextWrapping> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				int i;
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					if (sl.Count < shape[0]) ind = "-3";
+					for (i = 0; i < sl.Count; i++) result += Join(sl[i]) + delims2;
+					if (0 != i) result = result.Substring(0, result.Length - delims2.Length);
+				}
+				else
+				{
+					ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((TextWrapping)sl[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(TextWrapping[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(TextWrapping[,] sa, List<int> index)
+		{
+			string result = "";
+			if (sa != null)
+			{
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+						{
+							result += sa[i, j].ToString() + delims2;
+						}
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length);
+						result += delims6;
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						result += Join((TextWrapping)sa[row, col]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<TextWrapping>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, TextWrapping.NoWrap);
+		}
+
+		public static String Join(List<List<TextWrapping>> sv, List<int> index, int[] shape, TextWrapping def)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<TextWrapping> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++) result += Join(sl[j]) + delims2;
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					ind = "";
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((TextWrapping)sv[row][col]) + delims2;
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+
+		// Join HorizontalAlignment
+		// Rank 0
+		public static string Join(HorizontalAlignment s)
+		{
+			// Result is string representation to send to APL
+			if (s == null) return "";
+			else return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(HorizontalAlignment[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(HorizontalAlignment[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (HorizontalAlignment s in sv) result += s + delims2;
+					if (0 != sv.Length) result = result.Substring(0, result.Length - delims2.Length);
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((HorizontalAlignment)sv[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<HorizontalAlignment> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<HorizontalAlignment> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				int i;
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					if (sl.Count < shape[0]) ind = "-3";
+					for (i = 0; i < sl.Count; i++) result += Join(sl[i]) + delims2;
+					if (0 != i) result = result.Substring(0, result.Length - delims2.Length);
+				}
+				else
+				{
+					ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((HorizontalAlignment)sl[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != result.Length) result = result.Substring(0, result.Length - delims2.Length);
+					if (0 != ind.Length) ind = ind.Substring(0, ind.Length - 1);
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(HorizontalAlignment[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(HorizontalAlignment[,] sa, List<int> index)
+		{
+			string result = "";
+			if (sa != null)
+			{
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+						{
+							result += sa[i, j].ToString() + delims2;
+						}
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length);
+						result += delims6;
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						result += Join((HorizontalAlignment)sa[row, col]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<HorizontalAlignment>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, HorizontalAlignment.Left);
+		}
+
+		public static String Join(List<List<HorizontalAlignment>> sv, List<int> index, int[] shape, HorizontalAlignment def)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<HorizontalAlignment> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++) result += Join(sl[j]) + delims2;
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((Double)sv[row][col]) + delims2;
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+		// Join VerticalAlignment
+		// Rank 0
+		public static string Join(VerticalAlignment s)
+		{
+			// Result is string representation to send to APL
+			if (s == null) return "";
+			else return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(VerticalAlignment[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(VerticalAlignment[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (VerticalAlignment s in sv) result += s + delims2;
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((VerticalAlignment)sv[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<VerticalAlignment> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<VerticalAlignment> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					int i;
+					if (sl.Count < shape[0]) ind = "-3";
+					for (i = 0; i < sl.Count; i++) result += Join(sl[i]) + delims2;
+					if (0 != i) result = result.Substring(0, result.Length - delims2.Length);
+				}
+				else
+				{
+					int i;
+					ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((VerticalAlignment)sl[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(VerticalAlignment[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(VerticalAlignment[,] sa, List<int> index)
+		{
+			if (sa == null) return "";
+			else
+			{
+				string result = "";
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+							result += sa[i, j].ToString() + delims2;
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length);
+						result += delims6;
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						result += Join((VerticalAlignment)sa[row, col]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+				return result;
+			}
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<VerticalAlignment>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, VerticalAlignment.Top);
+		}
+
+		public static String Join(List<List<VerticalAlignment>> sv, List<int> index, int[] shape, VerticalAlignment def)
+		{
+			string result = "";
+			if (sv == null) return "";
+			else
+			{
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<VerticalAlignment> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++) result += Join(sl[j]) + delims2;
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					ind = "";
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((VerticalAlignment)sv[row][col]) + delims2;
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+				}
+				result = ind + delims6 + result;
+				return result;
+			}
+		}
+
+		// Join Thickness
+		// Rank 0
+		public static string Join(Thickness s)
+		{
+			// Result is string representation to send to APL
+			if (s == null) return "";
+			else return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(Thickness[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(Thickness[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (Thickness s in sv) result += s + delims2;
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((Thickness)sv[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<Thickness> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<Thickness> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					int i;
+					if (sl.Count < shape[0]) ind = "-3";
+					for (i = 0; i < sl.Count; i++) result += Join(sl[i]) + delims2;
+					if (0 != i) result = result.Substring(0, result.Length - delims2.Length);
+				}
+				else
+				{
+					int i;
+					ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((Thickness)sl[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(Thickness[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(Thickness[,] sa, List<int> index)
+		{
+			string result = "";
+			if (sa == null) return "";
+			else
+			{
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+						{
+							result += sa[i, j].ToString() + delims2;
+						}
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length);
+						result += delims6;
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						result += Join((Thickness)sa[row, col]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<Thickness>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, new Thickness(0, 0, 0, 0));
+		}
+
+		public static String Join(List<List<Thickness>> sv, List<int> index, int[] shape, Thickness def)
+		{
+			if (sv == null) return "";
+			else
+			{
+				string result = "";
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<Thickness> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++) result += Join(sl[j]) + delims2;
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					ind = "";
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((Thickness)sv[row][col]) + delims2;
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+				}
+				result = ind + delims6 + result;
+				return result;
+			}
+		}
+
+		// Join Object
+		// Rank 0
+		public static string Join(Object s)
+		{
+			// Result is string representation to send to APL
+			if (s == null) return "";
+			else return s.ToString();
+		}
+
+		// Join String Rank 1 Array 
+		public static string Join(Object[] sv)
+		{
+			return Join(sv, new List<int>());
+		}
+		public static string Join(Object[] sv, List<int> index)
+		{
+			string result = "";
+			if (sv != null)
+			{
+				if (index.Count == 0 || index[0] < 0)
+				{
+					result += "-1" + delims6;
+					foreach (Object s in sv) result += s + delims2;
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((Object)sv[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+		// Join Rank 1 List
+		public static string Join(List<Object> sl, int[] shape)
+		{
+			return Join(sl, new List<int>(), shape);
+		}
+
+		public static string Join(List<Object> sl, List<int> index, int[] shape)
+		{
+			string result = "";
+			if (sl != null)
+			{
+				int i;
+				string ind = "-1";
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace data
+				{
+					if (sl.Count < shape[0]) ind = "-3";
+					for (i = 0; i < sl.Count; i++) result += Join(sl[i]) + delims2;
+					if (0 != i) result = result.Substring(0, result.Length - delims2.Length);
+				}
+				else
+				{
+					ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						result += Join((Object)sl[index[i]]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != result.Length) result = result.Substring(0, result.Length - delims2.Length);
+					if (0 != ind.Length) ind = ind.Substring(0, ind.Length - 1);
+				}
+				result = ind + delims6 + result;
+			}
+			return result;
+		}
+		// Join Rank 2 Array
+		public static string Join(Object[,] sa)
+		{
+			return Join(sa, new List<int>());
+		}
+
+		public static string Join(Object[,] sa, List<int> index)
+		{
+			string result = "";
+			if (sa != null)
+			{
+				int rows = sa.GetLength(0);
+				int cols = sa.GetLength(0);
+				if (index.Count == 0) index = new List<Int32>() { -1 };
+				if (index.Count > (int)(sa.Length / 2)) index = new List<Int32>() { -1 };
+				if (index[0] == -1)
+				{
+					int i, j;
+					result += "-1" + delims6;
+					for (i = 0; i < rows; i++)
+					{
+						for (j = 0; j < cols; j++)
+							result += sa[i, j].ToString() + delims2;
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length);
+						result += delims6;
+					}
+					if (0 != i) result = result.Substring(0, result.Length - delims6.Length);
+				}
+				else
+				{
+					int i;
+					string ind = "";
+					for (i = 0; i < index.Count; i++)
+					{
+						int row = (int)Math.Floor((double)index[i] / cols);
+						int col = index[i] - (row * cols);
+						result += Join((Object)sa[row, col]) + delims2;
+						ind += index[i].ToString() + " ";
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+					result = ind + delims6 + result;
+				}
+			}
+			return result;
+		}
+
+		// Join Rank 2 List
+		public static string Join(List<List<Object>> sv, List<int> index, int[] shape)
+		{
+			return Join(sv, index, shape, "");
+		}
+
+		public static String Join(List<List<Object>> sv, List<int> index, int[] shape, Object def)
+		{
+			if (sv == null) return "";
+			else
+			{
+				string result = "";
+				string ind = "";
+				int i, j;
+				if (index.Count == 0) index.Add(-1);
+				if (index[0] < 0)     // Replace
+				{
+					if (sv.Count < shape[0]) index[0] = -3;
+					for (i = 0; i < sv.Count; i++)
+					{
+						List<Object> sl = sv[i];
+						if (sl.Count < shape[1]) index[0] = -3;
+						for (j = 0; j < sl.Count; j++) result += Join(sl[j]) + delims2;
+						if (0 != j) result = result.Substring(0, result.Length - delims2.Length) + delims6;
+						ind += sl.Count.ToString() + " ";
+					}
+					if (0 != i) ind = ind.Substring(0, ind.Length - 1);
+					if (index[0] == -1) ind = "-1";
+					else ind = index[0].ToString() + " " + ind;
+				}
+				else
+				{
+					ind = "";
+					int row, col;
+					for (i = 0; i < index.Count; i++)
+					{
+						row = (int)Math.Floor((double)index[i] / shape[1]);
+						col = index[i] - row * shape[1];
+						if (row < sv.Count && col < sv[row].Count)
+						{
+							result += Join((Object)sv[row][col]) + delims2;
+							ind += index[i].ToString() + " ";
+						}
+						else
+						{
+							result += def + delims6;
+							ind += index[i].ToString() + " ";
+						}
+					}
+					if (0 != i)
+					{
+						result = result.Substring(0, result.Length - delims2.Length);
+						ind = ind.Substring(0, ind.Length - 1);
+					}
+				}
+				result = ind + delims6 + result;
+				return result;
+			}
+		}

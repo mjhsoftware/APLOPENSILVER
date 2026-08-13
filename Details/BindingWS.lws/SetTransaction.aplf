@@ -1,0 +1,10 @@
+ trans←{index}SetTransaction ra
+ ⍝ Appends a transaction to process
+ :If 900⌶0 ⋄ index←Index
+ :EndIf
+ trans←GetTransaction index
+ :If 0≠×/⍴ra
+    :Hold 'Transactions',⍕index
+        (index⊃#.MJH_WS.Transactions)⍪←(6↑(trans''),ra,2⍴⊂''),⊂0
+    :EndHold
+ :EndIf

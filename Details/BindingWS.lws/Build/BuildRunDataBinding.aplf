@@ -1,0 +1,152 @@
+ BuildRunDataBinding(instances fields attvars sndrcv);fn;ty;i;t;k;sz;fna;class;fnb;a;type;flg;j;msi;action;fm;var;type;att;no;fnc;f;b;d;c;di;rank;m
+ ⍝ instances ←→ instance class mode
+ ⍝
+ class←∪instances[;2],fields[;1]
+ :For k :In ⍳≢class                                                      ⍝ Loop through each class
+     fna←⊂'RunDataBinding_',(k⊃class),' (inst var d ind shape);m;shp;i;d1;v;delims' ⍝ Create RunBinding for class
+     fna,←⊂'⍝ inst ←→ instance'
+     fna,←⊂'⍝ var   ←→ property name'
+     fna,←⊂'⍝ d     ←→ as data string'
+     fna,←⊂'⍝ ind   ←→ Indices (into ravelled data being processed)'
+     fna,←⊂'⍝          string of numbers, delimited by space (⎕io 0)'
+     fna,←⊂'⍝          '''' means all data, same as -1'
+     fna,←⊂'⍝          -1 means all data'
+     fna,←⊂'⍝          -2 refresh data (simulate assignment)'
+     fna,←⊂'⍝ '
+     fna,←⊂':Select var'                                                 ⍝ Select property
+     m←fields[;1]∊⊂k⊃class                                               ⍝ Select fields from the class
+     m∧←~'V'∊¨fields[;5]                                                 ⍝ V Mode
+     m∧←~'MJH∆'∘≡¨4↑¨fields[;2]                                          ⍝ Fields not starting MJH∆
+     :For i :In ⍸m                                                       ⍝ Loop through each fieeld
+         (var ty att)←fields[i;2 3 5]                                    ⍝ Name Type Mode
+         fna,←⊂':Case ''',var,''''                                       ⍝ Each property name
+         :If 'C'∊att ⋄ fna,←⊂'MJH_SendData,←⊆''',var,''''                ⍝ If constant, mark as bypass Read Only
+         :EndIf
+         (type rank sz no)←GetType{⎕ML←3 ⋄ ∊⍵}ty                         ⍝ Type Rank Size
+         fnc←0⍴⊂''
+         (a c)←rank BuildType type no                                    ⍝ a=fna, c=fnc
+         fna,←a
+         fnc,←c
+         :For msi :In ⍸sndrcv[;⍳3]∧.≡class[k],(⊂'Receive'),⊂var          ⍝ sndrcv ←→  class 'Receive' 'Property Name' action
+             action←∊sndrcv[msi;4]
+             action←action replace(∊sndrcv[msi;3])(,'d')
+             action←'d←',action
+             action←(1+''''=action)/action
+             fna,←⊂action
+         :EndFor
+         m←attvars[;1]∊fields[i;1]                                       ⍝ Class
+         m∧←attvars[;2]∊fields[i;2]                                      ⍝ Fields
+         :For j :In ⍸m
+             :Select ##.Upper∊attvars[j;3]                               ⍝ Type of attribute
+             :Case 'ADJUST'                                              ⍝ Adjust value by an amount
+                 fna,←⊂'d←(⍴',(∊attvars[j;4]),')⍴d'                      ⍝ Reshape value to match
+                 fna,←⊂'d-←',∊attvars[j;4]                               ⍝ Subtract value given
+             :Case 'ROTATE'                                              ⍝ Rotate values
+                 :If 0≠rank                                              ⍝ If not a single value
+                     fna,←⊂'d←(⍴d)⍴⌽((⌊.5×≢d),2)⍴d'                      ⍝ rotating the data
+                 :Else ⋄ fna,←⊂'d←⌽2↑d     ⍝ Switches to APL Size = Height Width'
+                 :EndIf
+             :EndSelect
+         :EndFor
+         :If (''''=1↑f←4⊃fields[i;])∧'D'∊5⊃fields[i;]                    ⍝ If starting with ' and Derived
+             f←1↓(2⊃⍸f='''')↑f                                           ⍝ Pixel values field
+             f~←' '''
+             :If 0≠≢f ⋄ var←f
+             :EndIf
+             :If ~∧/var∊'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_ '
+                 var←2⊃fields[i;]                                        ⍝ Property name
+             :EndIf
+         :EndIf
+         :If 0=rank
+             fna,←⊆'inst.MJH_Pixel←inst.MJH_Pixel,⊂''',var,''''          ⍝ work in Pixels if necessary
+             fna,←⊂':If d≢,inst.',var                                    ⍝ compare new data with old data
+             fna,←⊂'inst.MJH_MJH_',var,'←0'                              ⍝ To setup non-return to server if RunDataBinding'
+             fna,←⊆'inst.',var,'←d'
+             fna,←⊂'inst.MJH_MJH_',var,'←1'                              ⍝ To set return to server if RunDataBinding'
+             fna,←⊂':EndIf'
+             fna,←⊆'inst.MJH_Pixel←inst.MJH_Pixel~⊂''',var,''''
+         :Else
+             fna,←⊂':If 0=≢ind'
+             fna,←⊂':OrIf ¯1∊ind'
+             fna,←⊆'inst.MJH_Pixel←inst.MJH_Pixel,⊂''',var,''''
+             fna,←⊂':If d≢,inst.',var
+             fna,←⊂'inst.MJH_MJH_',var,'←0'                              ⍝ To setup non-return to server if RunDataBinding'
+             :If 1<rank
+                 fna,←⊂':If 0=≢shape'
+                 fna,←⊆'⎕trap←0 ''S'' ⋄ ∘∘∘'
+                 fna,←⊂'shape←⍴inst.',var
+                 fna,←⊂':Else'
+                 fna,←⊂':if 0=10|⎕dr shape'
+                 fna,←⊆'shape←⊃(//) ⎕vfi shape' 'd1←shape↑d1'
+                 fna,←⊆':endif'
+                 fna,←⊂':EndIf'
+                 fna,←⊂'inst.',var,'←shape⍴d'
+             :Else
+                 fna,←⊂'inst.',var,'←d'
+             :EndIf
+             fna,←⊂'inst.MJH_MJH_',var,'←1'                              ⍝ To set return to server if RunDataBinding'
+             fna,←⊂':EndIf'
+             fna,←⊆'inst.MJH_Pixel←inst.MJH_Pixel~⊂''',var,''''
+             fna,←⊂':Else'
+             :If 1=rank                                                  ⍝ vector
+                 fna,←⊂'ind←1+ind'
+                 fna,←⊆'inst.MJH_Pixel←inst.MJH_Pixel,⊂''',var,''''
+                 fna,←⊂'d1←inst.',var
+                 fna,←⊂'shape←⌈/0,ind,≢d1'
+                 fna,←⊂'d1←shape↑d1'
+                 fna,←⊂':If ∨/d≢¨d1[ind]'
+                 fna,←⊂'inst.MJH_MJH_',var,'←0'                          ⍝ To setup non-return to server if RunDataBinding'
+                 fna,←⊂'d1[ind]←d'
+                 fna,←⊂'inst.',var,'←d1 ⍝ Assign data to Binding namespace'
+                 fna,←⊂'inst.MJH_MJH_',var,'←1'                          ⍝ To set return to server if RunDataBinding'
+                 fna,←⊂':EndIf'
+                 fna,←⊆'inst.MJH_Pixel←inst.MJH_Pixel~⊂''',var,''''
+             :Else                                                       ⍝ Matrix
+                 fna,←⊆'inst.MJH_Pixel←inst.MJH_Pixel,⊂''',var,''''
+                 fna,←⊂'d1←inst.',var
+                 fna,←⊂':If 0=≢shape'
+                 fna,←⊂'shape←⍴inst.',var
+                 fna,←⊂':Else'
+                 fna,←⊂':if 0=10|⎕dr shape'
+                 fna,←⊆'shape←⊃(//) ⎕vfi shape' 'd1←shape↑d1'
+                 fna,←⊆':endif'
+                 fna,←⊂':EndIf'
+                 fna,←⊂'ind←↓[1]shape{⎕io←0 ⋄ 1+⍺⊤,⍵}ind'
+                 fna,←⊂':If ∨/d≢¨d1[ind]'
+                 fna,←⊂'d1[ind]←d'
+                 fna,←⊂'inst.MJH_MJH_',var,'←0'                          ⍝ To setup non-return to server if RunDataBinding'
+                 fna,←⊂'inst.',var,'←d1'
+                 fna,←⊂'inst.MJH_MJH_',var,'←1'                          ⍝ To Unset non-return to server if RunDataBinding'
+                 fna,←⊂':EndIf'
+                 fna,←⊆'inst.MJH_Pixel←inst.MJH_Pixel~⊂''',var,''''
+             :EndIf
+             fna,←⊂':EndIf'
+         :EndIf
+         fna,←fnc                                                        ⍝ From BuildType
+     :EndFor
+     fna,←⊂':EndSelect'
+     fna,←⊂'inst.MJH_MJH_',var,'←1'                                      ⍝ Catch All To set return to server if RunDataBinding'
+     f←'RunDataBinding_',k⊃class
+     :If 3000>≢fna
+         f CheckDefined #.MJH_WS.⎕FX fna
+     :Else                                                               ⍝ Split large fns
+         a←(Upper(≢':SELECT ')↑¨fna)⍳⊂':SELECT '
+         a←a↑fna
+         (1⊃a),←';MJH_VarSelected'
+         fna←(≢a)↓fna
+         b←(Upper(≢':ENDSELECT ')↑¨fna)⍳⊂':ENDSELECT '
+         b←(b-1)↓fna
+         fna←(-≢b)↓fna
+         c←⍸(Upper(≢':CASE ')↑¨fna)∊⊂':CASE '
+         d←fna[c]⍳¨'⋄'
+         fna[c]←(d↑¨fna[c]),¨'⋄',¨(⊂'MJH_VarSelected←1'),¨'⋄',¨d↓¨fna[c]
+         d←⌈c÷3000
+         d←c[d⍳∪d]
+         d←(d-1),≢fna
+         :For di :In ⍳¯1+≢d
+             (f,⍕di)CheckDefined #.MJH_WS.⎕FX(⊂f,⍕di),(1↓a),fna[d[di]+⍳|-/d[di,di+1]],⊂':EndSelect'
+         :EndFor
+         f CheckDefined #.MJH_WS.⎕FX(a[1],⊂'MJH_VarSelected←0'),,(⊂':If MJH_VarSelecter≠1'),(f∘,¨⍕¨⍳¯1+≢d),[1.5]⊂':EndIf'
+     :EndIf
+ :EndFor
+⍝ c mjh 18May2017

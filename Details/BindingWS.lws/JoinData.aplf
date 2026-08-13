@@ -1,0 +1,7 @@
+ r←{delims}JoinData array;⎕ML
+ ⎕ML←3
+ :If 900⌶0 ⋄ delims←'[mjh]'
+ :EndIf
+ r←⊆array
+ r,¨←⊂delims
+ r←(-≢delims)↓∊r

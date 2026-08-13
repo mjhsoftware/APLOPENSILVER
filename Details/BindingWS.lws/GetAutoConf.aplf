@@ -1,0 +1,8 @@
+ r←GetAutoConf name
+⍝ Gets Align for given Menu or MenuItem
+⍝
+ :Trap 0
+     r←_AutoConf
+ :Else
+     r←3
+ :EndTrap

@@ -1,0 +1,57 @@
+ Set_E_Struct_2 am;m;name;value;names;User;inst;n;olddata;j;MJH_ProcessList;a;ns;⎕PP;nosendback;i;da;instance;index;vd;mi;ind
+⍝ Normal Integer scalar Set property
+ 'To Do'⎕SIGNAL 11
+ :Access Public Instance
+ :If n←(⊂am.Name)∊⊆MJH_SendData                      ⍝ Is Name in list to update?
+ :OrIf (⊂am.Name)∊⊆MJH_ModeX                         ⍝ If Mode X = process always
+     (name value)←am.(Name NewValue)
+     ⍎'vd←_',name
+     :If ∨/mi←value≢¨vd                              ⍝ Has it got a different value?
+         MJH_SendData~←⊂name                         ⍝ Remove marked for update
+         SendProcessList name
+         :If 0=⎕NC'MJH_NoUpdate'
+         :OrIf ~MJH_NoUpdate∊⍨⊂name
+             ⍎'_',name,'←value'`                           ⍝ Update value
+         :Else
+             MJH_NoUpdate~←⊂name
+             :Return
+         :EndIf
+         User←0 GetUser MJH_Index                    ⍝ Get User
+         names←User.⎕NL-9.1 9.2 ⋄ ⎕SHADOW names     ⍝ Shadow class data
+         ⍎(⍕names),'←User.(',(⍕names),')'            ⍝ asign class names as data
+         inst←⎕THIS                                  ⍝ inst←User.⍎MJH_Instance     ⍝ set inst
+         index←MJH_Index
+         instance←⎕THIS
+⍝ Sends data to browser
+⍝ instance ←→ Name of the instance
+⍝ name     ←→ Property name
+⍝ value    ←→ Data for property (ravelled)
+⍝ ind      ←→ Indices being updated, ¯1 if all
+⍝ shape    ←→ full size to which indices into ravelled apply
+         ⎕PP←34
+         instance←⎕THIS
+         :If 9=⎕NC'instance' ⋄ instance←instance.MJH_Instance
+         :EndIf
+         ns←NewTransferString MJH_ClassName instance name
+         ns.Extras←⍕(1⊃⍴value),(⌈/⍴¨value),⍴¨value        ⍝ rows, max width, actual width(s)
+         value←,value
+         ns.Data←⍕value
+         :If Numeric value ⋄ ((ns.Data='¯')/ns.Data)←'-'
+         :Else ⋄ 'Should be integer <',(,⍕value),'>'⎕SIGNAL 11
+         :EndIf
+ ⍝ Index is a Global in the namespace, index into sessions
+         :Trap 2 debug 0
+             ⍎'nosendback←0=MJH_MJH_',name     ⍝ nosendback = 0 means send data to server, 1 is don't
+         :Else ⋄ nosendback←1
+         :EndTrap
+         :If 0≠⎕NC⊂'MJH_SerialNo' ⋄ ns.SerialNo←MJH_SerialNo
+         :EndIf
+         :Trap 2 debug 0
+             (index nosendback)SendNS ns
+         :EndTrap
+         ⍎'MJH_MJH_',name,'←1'  ⍝ Set to return data sets to server
+         MJH_Index #.MJH_WS.ChangeValue ⎕THIS name value ¯1
+         :If MJH_ProcessList ⋄ ProcessList←1
+         :EndIf
+     :EndIf
+ :EndIf

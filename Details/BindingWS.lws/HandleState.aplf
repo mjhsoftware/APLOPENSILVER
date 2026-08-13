@@ -1,0 +1,93 @@
+ User HandleState inst;minst;minvis;vis;sz;titlesz;notpreset;index;mjh_a;mjh_b
+ ⍝
+ :If 2=⎕NC'inst' ⋄ inst←⍎'User.',inst
+ :EndIf
+ :If 0≠≢minst←inst.MinForm
+     minst↓⍨←2×'#.'≡2↑minst
+     :If 2=⎕NC'minst' ⋄ ⍎'minst←User.',minst
+     :EndIf
+     :If 2=⎕NC'inst' ⋄ ⍎'inst←User.',inst
+     :EndIf
+     vis←'Visible'≡inst.Visibility
+     minvis←'Visible'≡minst.Visibility
+     notpreset←#.MJH_WS.BatchSendStart index←User._Index
+     :Select ⍬⍴inst.State
+     :Case 0  ⍝ Normal
+         :If inst.InFullScreenMode=1
+             inst.InFullScreenMode←0
+ ⍝            User.qwc_Root.MJH_SendData←User.qwc_Root.MJH_SendData,⊂'ScreenSize' ⋄ User.qwc_Root.ScreenSize←User.qwc_Root.BrowserScreenSize ⋄ User.qwc_Root.MJH_SendData←User.qwc_Root.MJH_SendData~⊂'ScreenSize'
+         :EndIf
+         inst.(MaxResIcon Dragable)←inst.MaxRes 1
+         inst.MinResIcon←inst.MinResIcon
+         inst.FullScreenIcon←inst.FullScreenIcon
+         :If minvis∨~vis
+             minst.Visibility←'Collapsed'
+             inst.Visibility←'Visible'
+         :EndIf
+         inst.(PosnPixel SizePixel)←inst.(LastPosn LastSize)
+     :Case 1  ⍝ Minimized
+         :If inst.InFullScreenMode=1
+             inst.InFullScreenMode←0
+ ⍝            User.qwc_Root.MJH_SendData←User.qwc_Root.MJH_SendData,⊂'ScreenSize' ⋄ User.qwc_Root.ScreenSize←User.qwc_Root.BrowserScreenSize ⋄ User.qwc_Root.MJH_SendData←User.qwc_Root.MJH_SendData~⊂'ScreenSize'
+         :EndIf
+         :If vis∨~minvis
+             minst.Visibility←'Visible'
+             inst.Visibility←'Collapsed'
+         :EndIf
+     :Case 2  ⍝ Maximize
+         :If inst.InFullScreenMode=1
+             inst.InFullScreenMode←0
+  ⍝           User.qwc_Root.MJH_SendData←User.qwc_Root.MJH_SendData,⊂'ScreenSize' ⋄ User.qwc_Root.ScreenSize←User.qwc_Root.BrowserScreenSize ⋄ User.qwc_Root.MJH_SendData←User.qwc_Root.MJH_SendData~⊂'ScreenSize'
+         :EndIf
+         inst.(MaxResIcon Dragable)←inst.RestoreRes 0
+         inst.MinResIcon←inst.MinResIcon
+         inst.FullScreenIcon←inst.FullScreenIcon
+         :If minvis∨~vis
+             minst.Visibility←'Collapsed'
+             inst.Visibility←'Visible'
+         :EndIf
+         sz←User.qwc_Root.ScreenSize
+         titlesz←2↑GetTitleSize inst
+         inst.(PosnPixel SizePixel)←titlesz sz
+     :Case 3  ⍝ Full Page (in browser) without Title Bar
+         :If ~inst.LastState∊3 4
+             inst.InFullScreenMode←1
+             User.qwc_Root.MJH_SendData←User.qwc_Root.MJH_SendData,⊂'ScreenSize' ⋄ User.qwc_Root.ScreenSize←User.qwc_Root.FullScreenSize ⋄ User.qwc_Root.MJH_SendData←User.qwc_Root.MJH_SendData~⊂'ScreenSize'
+             :If minvis∨~vis
+                 minst.Visibility←'Collapsed'
+                 inst.Visibility←'Visible'
+             :EndIf
+         :EndIf
+         titlesz←2↑GetTitleSize inst
+         sz←User.qwc_Root.ScreenSize          ⍝ (FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+         inst.Dragable←0
+         inst.(PosnPixel SizePixel)←titlesz sz
+     :Case 4  ⍝ Full screen / Video mode without Title Bar
+         :If ~inst.LastState∊3 4
+             inst.InFullScreenMode←1
+             User.qwc_Root.MJH_SendData←User.qwc_Root.MJH_SendData,⊂'ScreenSize' ⋄ User.qwc_Root.ScreenSize←User.qwc_Root.FullScreenSize ⋄ User.qwc_Root.MJH_SendData←User.qwc_Root.MJH_SendData~⊂'ScreenSize'
+             :If minvis∨~vis
+                 minst.Visibility←'Collapsed'
+                 inst.Visibility←'Visible'
+             :EndIf
+         :EndIf
+         titlesz←2↑GetTitleSize inst
+         sz←titlesz+User.qwc_Root.FullScreenSize       ⍝ (FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+         inst.Dragable←0
+         inst.(PosnPixel SizePixel)←(0 0) sz
+     :EndSelect
+  ⍝   :If 0≠#.MJH_WS.⎕NC'ComboSimpleInstances'
+  ⍝       mjh_a←inst.MJH_Instance
+  ⍝       :For mjh_b :In #.MJH_WS.ComboSimpleInstances/⍨mjh_a∘≡¨(≢mjh_a)↑¨#.MJH_WS.ComboSimpleInstances
+  ⍝           :Trap 0
+  ⍝               mjh_b #.qWS'AllowClose'(inst.State≠0)
+  ⍝           :EndTrap
+  ⍝       :EndFor
+  ⍝   :EndIf
+     inst.(HorizontalAlignment VerticalAlignment)←'Left' 'Top'
+     inst.LastState←⍬⍴inst.State
+     :If ~inst.LastState∊3 4
+         inst.FullScreenReturn←inst.LastState
+     :EndIf
+     notpreset #.MJH_WS.BatchSendEnd index(inst.Redraw≠0)
+ :EndIf

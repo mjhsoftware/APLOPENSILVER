@@ -1,0 +1,15 @@
+ r←GetCS_Fn name;cs;fn
+ ⍝ Returns the calling namespace reference and function name 
+ ⍝ name ←→ Name to be analysed
+ ⍝ r    ←→ cs fn
+ ⍝         cs = Calling namespace reference
+ ⍝         fn = Function name
+ ⍝  
+ fn←'.'(≠⊆⊢),name       ⍝ removes leading spaces/trailing and splits name on .
+ cs←1↓⊃,/'.',¨¯1↓fn     ⍝ Extracts namespace 
+ fn←⊃⊢/fn               ⍝ Extracts function name
+ :If 0=≢cs ⋄ cs←#       ⍝ If calling space is empty, set to #
+ :Else ⋄ cs←⍎cs         ⍝ or get reference
+ :EndIf
+ r←cs fn
+ ⍝ c mjh 29Jun20

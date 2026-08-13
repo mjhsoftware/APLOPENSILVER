@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<map xmlns:xsi="http://www.w3.org/2001/XInclude" defaulttopic="Introduction">
+  <topicref type="topic" id="439808210168553" build="ALL" modified="2020-05-29T20:36:28.686Z" icon="0" href="Introduction">
+    <caption translate="true">Introduction</caption>
+  </topicref>
+  <topicref type="topic" id="439808847108683" build="ALL" modified="2020-06-01T10:04:59.564Z" icon="0" href="Chapter-2">
+    <caption translate="true">Common Data Structures</caption>
+    <topicref type="topic" id="439807792335486" build="ALL" modified="2020-05-29T20:36:29.366Z" icon="0" href="Overview">
+      <caption translate="true">Overview</caption>
+    </topicref>
+    <topicref type="topic" id="439806553778477" build="ALL" modified="2020-05-29T20:36:29.503Z" icon="0" href="Sub-chapter-2_1">
+      <caption translate="true">Sub chapter 2.1</caption>
+      <topicref type="topic" id="439809332859547" build="ALL" modified="2020-05-29T20:36:29.641Z" icon="0" href="New-topic">
+        <caption translate="true">New topic</caption>
+      </topicref>
+    </topicref>
+  </topicref>
+  <topicref type="topic" id="439829416808792" build="ALL" modified="2020-05-31T22:25:14.976Z" icon="0" href="Chapter-2_2">
+    <caption translate="true">qWC</caption>
+    <topicref type="topic" id="439830081149612" build="ALL" modified="2020-05-29T20:36:29.366Z" icon="0" href="Overview_2">
+      <caption translate="true">Overview (2)</caption>
+    </topicref>
+    <topicref type="topic" id="439829760079204" build="ALL" modified="2020-05-29T20:36:29.503Z" icon="0" href="Sub-chapter-2_1_2">
+      <caption translate="true">Sub chapter 2.1 (2)</caption>
+      <topicref type="topic" id="439828621826781" build="ALL" modified="2020-05-29T20:36:29.641Z" icon="0" href="New-topic_2">
+        <caption translate="true">New topic (2)</caption>
+      </topicref>
+    </topicref>
+  </topicref>
+  <topicref type="topic" id="439831330840013" build="ALL" modified="2020-05-31T22:26:00.657Z" icon="0" href="Chapter-2_2_2">
+    <caption translate="true">Firebrand</caption>
+    <topicref type="topic" id="439830839449325" build="ALL" modified="2020-05-29T20:36:29.366Z" icon="0" href="Overview_2_2">
+      <caption translate="true">Overview (2) (2)</caption>
+    </topicref>
+    <topicref type="topic" id="439828976233630" build="ALL" modified="2020-05-29T20:36:29.503Z" icon="0" href="Sub-chapter-2_1_2_2">
+      <caption translate="true">Sub chapter 2.1 (2) (2)</caption>
+      <topicref type="topic" id="439827935748149" build="ALL" modified="2020-05-29T20:36:29.641Z" icon="0" href="New-topic_2_2">
+        <caption translate="true">New topic (2) (2)</caption>
+      </topicref>
+    </topicref>
+  </topicref>
+</map>

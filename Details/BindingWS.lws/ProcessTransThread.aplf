@@ -1,0 +1,8 @@
+ {r}←Index ProcessTransThread d;handler;transactions
+ ⍝ Runs the Transactions for the Connections
+ ⍝
+ ⍝
+ r←Index ProcessTrans d
+ DataBind.Threads←DataBind.Threads×~DataBind.Threads∊⎕TID
+ DataBind.Threads←DataBind.Threads×DataBind.Threads∊⎕TNUMS
+ SetTPut QTPut

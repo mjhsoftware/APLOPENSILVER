@@ -1,0 +1,150 @@
+ Res←KeyWords UP;⎕IO;⎕ML;evn;kw;TempUP;Firstk;TProp;PropL;MisProp;UPProp;PropLUP;FirstkUP;TData;EvLi;EData;kwtemp;ed;TempEData;eno;ConData;PropType;m;NOTSUPPORTEDKW;UserPropL;KWNotS;UnSBol;txt;EventL;EventLUP;i;edata;iskwtype;evs;FinData;mue;mevs
+⍝ New Keywords function with loop
+ ⎕IO ⎕ML←1
+ TempUP←,⊆UP
+ ⍝ --- Checking for MJH tags
+ ⍝ has already gone through keywords
+ :If 'MJHSoftware_KWComplete'≡1⊃TempUP
+     Res←1↓UP
+     :Return
+ :EndIf
+
+⍝ Checking for internal types
+ iskwtype←0
+ :If 'MJHSoftware_KWType'≡1⊃TempUP       ⍝ :If does the first element have MJHtag
+     PropType←2⊃TempUP                   ⍝zzz
+     :If 'MJH_'≡Upper 4↑PropType   ⍝ Prefixed with MJH_ eg MJH_MinForm for minimised forms
+         Res←2↓TempUP
+         :Return
+     :EndIf
+
+     :If 1≡≡3⊃TempUP,3⍴⊂''                       ⍝ qws 'Event' 'select' 'cb1'
+         TempUP←(⊂'Type'PropType),⊂2↓TempUP
+     :Else                                       ⍝ qws ('Event' 'Select' 'cb1')
+         TempUP←(⊂'Type'PropType),2↓TempUP
+     :EndIf
+
+     iskwtype←1
+     UP←2↓UP
+ :Else ⋄ PropType←''
+ :EndIf
+
+ ⍝ If no rha to qWC/G/S
+ :If 0=≢UP
+     Res←0⍴⊂2⍴⊂''
+     :Return
+ :EndIf
+
+ PropL←0⍴⊂''
+
+ ⍝ For simple CV eg qWC 'Form'   qWS 'MouseUp' 'CallBack'
+
+ :If 0=10|⎕DR txt←1⊃TempUP
+     :If 0≠≢PropType
+         PropL←GetPropList PropType
+         PropL,←GetHPropList PropType
+         PropL,←'Redraw' 'Visibility'
+         :If ~(⊂Upper txt)∊Upper PropL
+             694 ⎕SIGNAL⍨'kw01 Invalid Argument to qWS for Type ',PropType
+         :Else
+             TempUP←,⊂TempUP
+         :EndIf
+
+     :EndIf
+ :EndIf
+
+ ⍝ --- Ensure 'Type' is the first keyword
+
+ :If 0=≢PropType
+     Firstk←⊆⊃TempUP
+     FirstkUP←Upper Firstk
+     :If (⊃FirstkUP)≢'TYPE'
+         PropType←GetTypeName⊃Firstk
+         TempUP[1]←⊂'Type'PropType
+     :Else                               ⍝  Putting back the correct capitalisation
+         :If 2≡|≡TempUP[1]               ⍝  qWC 'Type' 'Form'
+             PropType←GetTypeName⊃1↓⊃TempUP
+             TempUP←,⊂'Type'PropType
+         :Else                           ⍝ qWC ('Type' 'Form')('otherstuff' ...)
+             PropType←GetTypeName⊃1↓⊃TempUP[1]
+             TempUP[1]←⊂'Type'Proptype
+         :EndIf
+     :EndIf
+ :EndIf
+
+ :If 0=≢PropL
+     PropL←GetPropList PropType
+     ('kw03 Invalid Type ''',PropType,'''')⎕SIGNAL 694/⍨0=≢PropL
+     PropL,←GetHPropList PropType
+     PropL,←'Redraw' 'Visibility'     ⍝ Added automtically
+ :EndIf
+ EvLi←(GetImpliedEvents PropType),GetEventList PropType
+ EvLi,←'on'∘,¨EvLi
+ PropLUP←Upper PropL
+ EventLUP←Upper EvLi
+
+  ⍝ --- Main 'For' Loop
+  ⍝ Loop to check each element (excluding the first) of TempUP has a keyword as its first element
+  ⍝ if it does not then it adds the next keyword from the PropList
+
+ UserPropL←⍬
+ :If 1≠⍴TempUP
+     :For kw :In ⍳1-⍨⍴TempUP         ⍝ zzz Looks at 2nd to last elements of TempUP
+
+         TProp←⊆TempUP[kw+1]
+         UPProp←Upper⍕¨1↑⊆⊃TProp       ⍝
+         :If ∨/~UPProp∊PropLUP       ⍝ ∨/ added 24/11/20 CH to account for matrix
+         :OrIf 2=≡TProp              ⍝ For 'Form' 'Size' where Size is the caption
+             MisProp←PropL[1+⍸PropL∊⊃TempUP[kw]]
+             TempUP[kw+1]←⊂MisProp,TProp
+         :Else
+             TData←1↓⊃TProp
+             MisProp←1↑⊃TProp
+             TempUP[kw+1]←⊂PropL[PropLUP⍳UPProp],TData
+         :EndIf
+         kwtemp←⊃TempUP[kw+1]
+         :If 2<⍴kwtemp
+             TempUP[kw+1]←⊂(1↑kwtemp),⊂1↓kwtemp
+         :EndIf
+
+     ⍝ --- Event Special Case
+         :If 'Event'≡⊃MisProp
+
+             EData←,⊃1↓⊃TempUP[kw+1]
+             evs←⊆1⊃EData
+             FinData←⊂'Event'
+             :If ∧/evs∊EvLi
+                 FinData,←⊂(⊂¨evs),¨⊂1↓EData
+             :Else
+                 evn←0⍴⊂''
+                 :For mue :In ⍳⍴EData
+                     edata←mue⊃EData
+                     mevs←⊆1⊃,edata
+                     :If ∧/mevs∊EvLi
+                         evn,←(⊂¨mevs),¨⊂1↓edata
+                     :Else
+                         694 ⎕SIGNAL⍨'kw04 Invalid Event'
+                     :EndIf
+                 :EndFor
+                 FinData,←⊂evn
+             :EndIf
+             TempUP[kw+1]←⊂FinData
+         :EndIf
+
+     ⍝ --- constructs the list of keywords UserPropL
+         UserPropL,←MisProp
+     :EndFor
+
+ :Else ⋄ UserPropL←1↑⊃TempUP
+ :EndIf
+
+ ⍝ --- Check keywords are supported by qWC
+ KWNotS←GetNSProps PropType
+ UnSBol←UserPropL∊KWNotS
+ ('kw04 Unsupported properties ',1↓⊃,/',',¨UnSBol/UserPropL)⎕SIGNAL 694/⍨∨/UnSBol
+
+ :If iskwtype=1
+     TempUP←1↓TempUP
+ :EndIf
+
+ Res←TempUP

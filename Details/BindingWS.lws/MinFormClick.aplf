@@ -1,0 +1,5 @@
+ MinFormClick ra;⎕IO;instance
+ ⍝
+ instance←1⊃ra
+ instance↓⍨←¯4×'_MJH'≡¯4↑instance
+ instance #.qWS'State' 0

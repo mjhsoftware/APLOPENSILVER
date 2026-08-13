@@ -1,0 +1,24 @@
+ r←{delims}SplitData string;m;flg;a
+ :If 900⌶0 ⋄ delims←'[mjh]'
+ :EndIf
+ :If 0=≢string ⋄ r←0⍴⊂''
+ :ElseIf ∨/m←delims⍷string←,string
+	:If flg←delims≡'{mjh}'
+		flg←∨/'[mjh]'⍷string
+	:EndIf
+    (1↑m)←1  ⍝ Allows for empty to stay empty
+	a←delims≢(≢delims)↑string
+	r←string⊆⍨+\m
+	(a↓r)←(≢delims)↓¨a↓r
+	:If flg
+		r←SplitData¨r
+	:EndIf
+ :ElseIf '{'∊string
+     :Trap 2 debug 0
+        r←⎕JSON string
+     :else
+        r←string
+     :EndTrap
+ :Else
+    r←string
+ :EndIf

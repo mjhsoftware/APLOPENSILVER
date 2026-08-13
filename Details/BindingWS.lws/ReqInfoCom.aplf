@@ -1,0 +1,16 @@
+r←lha ReqInfoCom rha;msg;ind;mtr;shape
+⍝ sends a request to server for information
+⍝ rha is the type of information request i.e a request for ID a boolean of any matrices and the shape of any matrices (or 0 if no matrices)
+⍝ lha is any additional information needed for request, i.e the ID or Username
+⍝ holds using a tget
+⍝ returns answer sent by central server, stored in the 2nd row of CMH_TansRes
+
+msg←⎕ns ''
+msg.ref←WaitsNew 1            ⍝ generate token number for tput/tget
+msg.type←'RI'
+msg.action←rha
+msg.data←lha
+GS.TransRes⍪←msg.ref  ''
+#.GlobalServer.Send 'C2' msg
+1000 TGet msg.ref  ⍝ waits here for result to come back from target qWC server
+ind←GS.TransRes[;1]⍳⊆msg.ref ⋄ r←↑GS.TransRes[ind;2] ⋄ GS.TransRes⌿⍨←~GS.TransRes[;1]∊⊆msg.ref ⋄ WaitsReplace msg.ref

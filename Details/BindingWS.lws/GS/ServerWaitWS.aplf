@@ -1,0 +1,39 @@
+ ServerWaitWS rha;rc;msgns
+ SetNoInterupt 1
+ :While Stop=0
+     rc←#.GlobalServer.Wait'C1' 1000000
+
+     :Select 1⊃rc
+     :Case 0
+         :Select 3⊃rc
+         :Case 'Error'
+             ⎕TRAP←0 'S' ⋄ ∘∘∘
+         :Case 'Timeout'
+
+         :Case 'WSReceive'
+             ⍝ add check that it is JSON
+             msgns←⎕JSON 1⊃4⊃rc
+             :Select msgns.type
+             :Case 'NB'
+                 NewBrowserConfirm msgns
+             :Case 'SU'
+                 SetUserConfirm msgns
+             :Case 'CR'
+                 #.GlobalServer.Send'C2'msgns
+             :Case 'IF'
+                 InfoRet msgns
+             :Case 'qFor'
+                 #.MJH_WS.qForRequest msgns
+             :Else
+                 ⎕TRAP←0 'S' ⋄ ∘∘∘
+             :EndSelect
+         :Case 'WSUpgrade'
+
+         :Else
+             ⎕TRAP←0 'S' ⋄ ∘∘∘
+         :EndSelect
+     :Case 100 ⍝ timeout
+     :Else
+         ⎕TRAP←0 'S' ⋄ ∘∘∘
+     :EndSelect
+ :EndWhile

@@ -1,0 +1,8 @@
+ r←qDelim
+ ⍝
+ r←1⊃'.'⎕WG'APLVersion'
+ :Select ∊(r≠'-')⊆r
+ :Case 'Linux' ⋄ r←'/'
+ :Case 'Windows' ⋄ r←'\'
+ :Else ⋄ r←'/'
+ :EndSelect

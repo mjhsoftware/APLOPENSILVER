@@ -1,0 +1,25 @@
+ r←{type}mjh_Case ra;lc;uc;⎕USING;⎕ML;⎕IO
+ ⎕IO←1 ⋄ ⎕ML←3
+ :If 0=⎕NC'type' ⋄ type←'U'
+ :EndIf
+ :Trap 0
+     ⎕USING←'' 'System'
+     r←⎕NEW String(⊂,ra)
+     :Select ↑type
+     :CaseList 'Uu'
+         r←(⍴ra)⍴r.ToUpper ⍬
+     :Else
+         r←(⍴ra)⍴r.ToLower ⍬
+     :EndSelect
+ :Else
+     lc←'_ ∆abcdefghijklmnopqrstuvwxyz 0.0123456789'
+     uc←'_ ∆ABCDEFGHIJKLMNOPQRSTUVWXYZ 0.0123456789'
+     uc,←'⍙ÁÂÃÇÈÊËÌÍÎÏÐÒÓÔÕÙÚÛÝþÀÄÅÆÉÑÖØÜß'
+     lc,←'⍙áâãçèêëìíîïðòóôõùúûÝþàäåæéñöøüß'
+     :Select ↑type
+     :CaseList 'Uu'
+         r←(uc,ra)[(lc,ra)⍳ra]
+     :Else
+         r←(lc,ra)[(uc,ra)⍳ra]
+     :EndSelect
+ :EndTrap

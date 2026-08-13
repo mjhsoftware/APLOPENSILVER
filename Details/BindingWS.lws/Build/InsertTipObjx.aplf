@@ -1,0 +1,17 @@
+InsertTipObjx
+f←1⊃full←⎕NGET 1,⍨⊂bd,nm,'/Working/DataBinding/',file
+     nfile←##.Upper¨f~¨⊂2↑⎕AV[10]
+     a←'//INSERTTIP'
+     :If 0≠≢i←⍸,a∘≡¨(≢a)↑¨nfile
+         j←⍸¨'//CHGINIT' '//CHGFALSE' '//CHGTRUE'{⍺∘≡¨(≢⍺)↑¨⍵}¨⊂nfile
+         j,←,i
+         a←InsertHint
+         :For n :In ⍒j
+             f←((n⊃j)↑f),(n⊃a),(n⊃j)↓f
+         :EndFor
+         (1⊃full)←f
+         full ⎕NPUT 1,⍨⊂bd,nm,'/Working/DataBinding/',file
+     :EndIf
+
+     f←1⊃full←⎕NGET 1,⍨⊂bd,nm,'/Working/DataBinding/',file
+     nfile←##.Upper¨f~¨⊂2↑⎕AV[10]

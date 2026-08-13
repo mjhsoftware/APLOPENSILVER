@@ -1,0 +1,7 @@
+r←GetPixelRoot name
+ :Select name
+ :Case 'SizePixel'
+     r←_ScreenSize
+ :Case 'PosnPixel'
+     r←0 0
+ :EndSelect

@@ -1,0 +1,7 @@
+ r←cfg GetConfig ra;name;def
+ (name def)←2↑(⊆ra),⊂''
+ :Trap 0
+     r←cfg.⍎name
+ :Else
+     r←def
+ :EndTrap

@@ -1,0 +1,7 @@
+ r←Get_Normal am;User
+⍝ Get APL only properties
+ :Access Public Instance
+ r←⍎'_',am.Name
+ :If (⊂am.Name)∊MJH_IOFlds
+     r-←⎕IO=0
+ :EndIf

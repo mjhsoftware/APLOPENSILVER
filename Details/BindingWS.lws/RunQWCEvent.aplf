@@ -1,0 +1,199 @@
+ {r}←RunQWCEvent(id d);a;inst;fn;resp;hd;run;cs;ret;at;names;evmsg;User;nr;m;MJH_Index;ind1;ind2;retmsg;rc;msg;ind;indexio;dqdata;ind3;ind4;ind5;ind6;evmsgtype;ref;mjh_User
+⍝ Runs each qwc Event
+⍝ id ←→ User Index
+⍝ d  ←→ TransferString namespace
+⍝       or Event Message
+⍝       d.Data     = Event name
+⍝       d.Instance = Instance name (left arg of qWC)
+⍝ r  ←→ Success EvMsg
+⍝       Success ←→ 1 (success) or 0 (cancel)
+⍝                  ¯1 if ⎕dq has callback Action of 1 instead of a character vector
+⍝       EvMsg   ←→ New Event Message or '' if none
+⍝
+ r←1
+ (ind1 ind2 ind3 ind4 ind5 ind6)←⍳6
+ #.MJH_WS.⎕SHADOW'MJH_HandlerIndex'
+ #.MJH_WS.MJH_HandlerIndex←⍬⍴id
+ indexio←id-⎕IO=0
+ User←0 GetUser id
+ :If 9=⎕NC'd'                                       ⍝ Namespace so need to prepare the event message
+     :If 3=⎕NC fn←d.Data,'_Pre'                     ⍝ Purpose of _Pre is to generate event message
+         ⍎'r evmsg←',fn,' d'                        ⍝ Returns success/failure and event message
+     :Else ⋄ evmsg←d.(Instance Data)                ⍝ No _Pre function use default event message
+     :EndIf
+ :Else ⋄ evmsg←d                                    ⍝ If vector use the vector
+ :EndIf
+ hd←''                                              ⍝ Set empty event handler
+ :If (,1)≡,r                                        ⍝ Check for User event handlers if _Pre not cancel
+     inst←ind1⊃evmsg                                ⍝ Get Instance name or reference
+     :If 9≠⎕NC'inst'
+         inst←FullNameToCSharp inst
+         :If 9≠User.⎕NC inst ⋄ :Return
+         :EndIf
+         inst←⍎'User.',inst                         ⍝ Obtain reference of instance
+     :EndIf
+     :If evmsg[ind2]∊inst.⎕NL-2                     ⍝ True event
+         :If 0≠≢hd←⍎'inst.',ind2⊃evmsg              ⍝ Event handler
+         :AndIf '.'≠¯1↑hd
+             evmsg[ind1]←⊂inst.MJH_Instance         ⍝ Object name
+             run←1                                  ⍝ Run User Event Handler
+         :ElseIf 0≠≢hd←⍎'inst.on',ind2⊃evmsg        ⍝ Event handler from "on"
+         :AndIf '.'≠¯1↑hd
+             evmsg[ind1]←inst                       ⍝ Instance into evmsg
+             run←1                                  ⍝ Run User event handler
+         :Else ⋄ run←0 ⋄ hd←''                      ⍝ No User event handler to run
+         :EndIf
+     :ElseIf ∨/m←evmsg[ind2]∊⍨1⊃¨inst.Event         ⍝ Implied event like Select
+         run←0≠≢hd←⊃m/2⊃¨inst.Event
+         :If '.'=¯1↑hd ⋄ run←0 ⋄ hd←''
+         :EndIf
+     :Else ⋄ run←0
+     :EndIf
+     :If run                                        ⍝ Run User callback
+         hd←,⊆hd
+         r←1                                        ⍝ Set default to run standard processing
+         :Select ,ind1⊃1↑hd
+         :Case ,0 ⋄ r←1                             ⍝ Perform standard processing
+         :Case ,1 ⋄ r←¯1 evmsg                      ⍝ Exit ⎕DQ with event message
+             :If 'Home'≡GetEdition
+                 msg←⎕NS''
+                 :If 80=⎕DR ⎕IO⊃evmsg
+                     evmsgtype←'String'
+                 :Else
+                     evmsgtype←'NS'
+                     (⎕IO⊃evmsg)←(⎕IO⊃evmsg).MJH_Instance
+                 :EndIf
+                 msg.(type r evmsg evmsgtype)←'eve'r evmsg evmsgtype
+                 msg.ConnectionId←#.qConnectionId-⎕IO=0
+                 retmsg←Serialize msg
+                 rc←MJH_CSWS.Send(CSConnection msg.ConnectionId)(retmsg 1 2)
+             :Else
+                 :Hold 'DataDQ',⍕indexio
+                     dqdata←indexio⊃#.MJH_WS.DataBind.DQ
+                     :If 0<≢dqdata
+                         dqdata[ind1;ind5]←⊂evmsg
+                         dqdata[ind1;ind6]←1                    ⍝ Set for not timeout on TGet
+                         (indexio⊃#.MJH_WS.DataBind.DQ)←dqdata
+                         SetTPut{⎕ML←3 ⋄ ↑⍵}dqdata[ind1;ind4]
+                     :EndIf
+                 :EndHold
+             :EndIf
+             :Return
+         :CaseList ,¯1 ⋄ r←0                        ⍝ Cancel default processing
+         :Else
+             :If 'Home'≡GetEdition
+             :AndIf '#.MJH_WS.'≢9↑ind1⊃1↑hd
+                 msg←⎕NS''
+                 msg.tpn←WaitsNew 1
+                 CSTransRes⍪←msg.tpn''             ⍝ TGet reference, Data returned
+                 :If 80=⎕DR ⎕IO⊃evmsg
+                     evmsgtype←'String'
+                 :Else
+                     evmsgtype←'NS'
+                     (⎕IO⊃evmsg)←(⎕IO⊃evmsg).MJH_Instance
+                 :EndIf
+                 msg.(type hd evmsg r evmsgtype)←'eve'hd evmsg r evmsgtype
+                 msg.ConnectionId←#.qConnectionId-⎕IO=0
+                 retmsg←Serialize msg
+                 rc←MJH_CSWS.Send(CSConnection msg.ConnectionId)(retmsg 1 2)
+                 :If 0≠ind1⊃rc
+                     ⎕←'? [RunQWCEvent] ER not 0'
+                     ⎕←(⊂'[RunQWCEvent]'),⊆rc
+                     ∘∘∘
+                 :EndIf
+                 TGet msg.tpn
+                 :If (1+1↑⍴CSTransRes)≠ind←CSTransRes[;ind1]⍳msg.tpn ⋄ r←ind2⊃CSTransRes[ind;] ⋄ CSTransRes⌿⍨←~CSTransRes[;ind1]∊msg.tpn ⍝ ⋄ for threading
+                 :EndIf
+                 WaitsReplace msg.tpn
+                 :If 0≠msg.⎕NC'evmsgtype'
+                 :AndIf 'NS'≡msg.evmsgtype
+                     mjh_User←0 #.MJH_WS.GetUser #.qConnectionId
+                     (ind1⊃evmsg)←⍎'mjh_User.',(2×'#.'≡2↑ind1⊃evmsg)↓ind1⊃evmsg
+                 :EndIf                                                                    ⍝ Dyadic and Ambivalent
+             :Else
+                 (cs fn)←GetCS_Fn ind1⊃1↑hd
+                 :If ~∨/'⍎&'∊fn                     ⍝ Need to check User Handlers
+                     :If 3=cs.⎕NC fn                ⍝ Check callback function exists
+                         :If 0≠≢names←User.⎕NL-9.1 9.2 ⍝ Get instance names in User
+                             cs.⎕SHADOW names       ⍝ Shadow these names
+                             names←⍕names           ⍝ set name list
+                             ⍎'cs.(',names,')←User.(',names,')' ⍝ Assign instances from names
+                         :EndIf
+                         at←cs.⎕AT fn               ⍝ Get function signature
+                         ret←(1=|ind1 ind1⊃at)/'r←' ⍝ Check signature result
+                         :Select ind1 ind2⊃at       ⍝ Valence check
+                         :Case 0                    ⍝ Niladic
+                             ⍎ret,'cs.',fn
+                         :Case 1                    ⍝ Monadic
+                             ⍎ret,'(cs.',fn,') evmsg'
+                         :CaseList 2 ¯2             ⍝ Dyadic and Ambivalent
+                             :If 2≤≢hd              ⍝ If two elements in hd
+                                 ⍎ret,'(ind2⊃hd) (cs.',fn,') evmsg' ⍝ Use with left argument
+                             :Else                  ⍝ otherwise
+                                 ⍎ret,'(cs.',fn,') evmsg' ⍝ run the function monadically
+                             :EndIf
+                         :EndSelect
+                     :EndIf
+                 :EndIf
+             :EndIf
+         :EndSelect
+     :EndIf
+ :EndIf
+
+  ⍝ Result is event message or 1 or 0 - let event message go back to recurse
+ :If (,1)≡,ind1⊃,⊆r                                 ⍝ If result is 1 xxx      ⍝ Ver18 1≡⍥,1⊃,r
+ :OrIf (,0)≡,ind1⊃,⊆r                               ⍝ or 0 xxx                        (,1)≡,1⊃,r
+     :If 2>≢r                                       ⍝ If no xxx
+         r←r,⊂evmsg                                 ⍝ Append original event message as 2nd element
+     :EndIf
+ :Else
+     r←1 r                                          ⍝ Event message from function
+ :EndIf
+⍝ Standard processing
+ :If 'MsgBtn'≡6↑2⊃evmsg
+     ref←(1⊃evmsg)#.qWG'Reference'
+     :If ref≠0
+         :Hold 'DataDQ',⍕indexio
+             dqdata←indexio⊃#.MJH_WS.DataBind.DQ
+             :If (1↑⍴dqdata)≥ind←dqdata[;ind4]⍳ref
+                 dqdata[ind;ind5]←⊂evmsg
+                 dqdata[ind;ind6]←1                    ⍝ Set for not timeout on TGet
+                 (indexio⊃#.MJH_WS.DataBind.DQ)←dqdata
+             :EndIf
+         :EndHold
+         SetTPut{⎕ML←3 ⋄ ↑⍵}dqdata[ind1;ind4]
+     :EndIf
+ :EndIf
+ nr←ind2⊃r                                          ⍝ Get event message prior to standard processing
+ nr↑⍨←⌈/2,≢¨evmsg nr                                ⍝ Make new and old same length
+ evmsg←(≢nr)↑evmsg
+ :If ≡/2↑¨nr evmsg                                  ⍝ Check start of new and old event message same
+     m←nr≢¨evmsg                                    ⍝ Check changes to parameters
+     (m/evmsg)←m/nr                                 ⍝ Update with new ones
+ :EndIf
+ r[ind2]←⊂evmsg                                     ⍝ Update inputs for standard processing
+ MJH_Index←id                                       ⍝ For Use in Post processing
+ :If 3=⎕NC fn←(ind2⊃evmsg),'_Post'                  ⍝ Check _Post function exists
+     at←⎕AT fn                                      ⍝ Check signature
+     ret←(1=|ind1 ind1⊃at)/'r←'                     ⍝ Check whether a result
+     ⍎ret,fn,' r'                                   ⍝ Run standard processing
+ :EndIf
+ :If 0≠≢hd
+     :If '⍎'=1↑ind1⊃hd                              ⍝ After standard processing
+         (cs fn)←GetCS_Fn 1↓ind1⊃hd
+         :If 1=≢hd
+             ⍎'(cs.',fn,')evmsg'
+         :Else
+             ⍎'(ind2⊃hd)(cs.',fn,')evmsg'
+         :EndIf
+     :EndIf
+     :If '&'=¯1↑ind1⊃hd
+         (cs fn)←GetCS_Fn ¯1↓ind1⊃hd
+         :If 1=≢hd
+             ⍎'{}(cs.',fn,')&evmsg'
+         :Else
+             ⍎'{}(ind2⊃hd)(cs.',fn,')&evmsg'
+         :EndIf
+     :EndIf
+ :EndIf
+ ⍝ c mjh 28Feb2018

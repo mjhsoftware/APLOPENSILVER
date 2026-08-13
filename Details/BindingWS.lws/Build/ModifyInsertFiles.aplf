@@ -1,0 +1,42 @@
+ ModifyInsertFiles larg;bd;nm;files;file;full;nfile;a;i;⎕IO;f;b;c;type;basedon;mousecode;filenos;apltype;dtype
+ ⍝ abc
+ ⎕IO←1
+ basedon←5⊃larg
+ bd←##.Build.MJHProperties⊃⍨2,(1⊃##.Build.MJHProperties)⍳⊂'MJHBaseDir'
+ nm←##.Build.MJHProperties⊃⍨2,(1⊃##.Build.MJHProperties)⍳⊂'MJHName'
+ filenos←⍸,'qwc'∘≡¨3↑¨basedon[;2]
+ files←(⊂bd,nm,'/Working/DataBinding/'),¨basedon[;2],¨⊂'.cs'
+ :For file :In filenos
+     dtype←1⊃basedon[file;]
+     type←2⊃basedon[file;]
+     apltype←3⊃basedon[file;]
+     f←1⊃full←⎕NGET 1,⍨files[file]
+     nfile←##.Upper¨f~¨⊂⎕ucs 9 32
+     a←'PUBLICVOIDINIT'
+     c←'PUBLICVOIDPOSTINIT'
+     :If 0≠≢i←⍸,(a∘≡¨(≢a)↑¨nfile)∨c∘≡¨(≢c)↑¨nfile
+         i←1⊃i
+         i+←'{'=1↑(i+1)⊃nfile
+         c←⊆apltype,' afm = (',apltype,') instance.MJH_Self;'
+	        c,←⊆'contentrootinstance = instance;'
+         f←((i+1)↑f),c,(i+1)↓f
+     :else
+        a←'PUBLICVOID'
+        c←'VOID'
+        i←1⊃⍸,(a∘≡¨(≢a)↑¨nfile)∨c∘≡¨(≢c)↑¨nfile
+        c←⊆'public void PostInit(string ns, ',dtype,' instance, TransferString ds)'
+        c,←⊆'{ '
+	       c,←⊆apltype,' afm = (',apltype,') instance.MJH_Self;'
+	       c,←⊆'contentrootinstance = instance;'
+        c,←⊆'} '
+         f←((i-1)↑f),c,(i-1)↓f
+     :EndIf
+      a←'PUBLICPARTIALCLASS'
+     :If 0≠≢i←⍸,a∘≡¨(≢a)↑¨nfile
+        i+←'{'=1↑(i+1)⊃nfile
+        c←⊆'private ',dtype,' contentrootinstance;'
+        f←((i+1)↑f),c,(i+1)↓f
+     :endif
+     (1⊃full)←f
+     full ⎕NPUT 1,⍨files[file]
+:endfor

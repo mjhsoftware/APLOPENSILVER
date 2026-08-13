@@ -1,0 +1,41 @@
+ r←{delims}ToTransferString string;a;m;names;nnames;i;data;nsnames;nsn;⎕pp
+ ⍝ Converts from the message string to the message ns
+ ⍝ Class    ←→ Class name
+ ⍝ Instance ←→ Instance Name
+ ⍝ Name     ←→ Name of data item
+ ⍝ Type     ←→ Type of data (String Int32 etc)
+ ⍝ Data     ←→ Data value(s)
+ ⍝ Index    ←→ Index of Data into full array
+ ⍝             Indices        = Update into full data already existing (buffering/modifications)
+ ⍝             -1             = Recreate from full data in Data
+ ⍝             -2             = Recreate with data delimited by row end (delims6)cand columns (delims)
+ ⍝             -3,row lengths = Recreate with data where eac
+ ⍝ Args     ←→
+ ⍝ Extras   ←→ Shape of data, rank greater than 0
+ ⍝ Trans    ←→ Transaction number Cno or Sno
+ ⍝ Action   ←→ Action required,
+ ⍝             ''       = Update
+ ⍝             'Create' = Create object (qWC)
+ ⍝ SerialNo ←→ Serial number of object
+ ⍝
+ ⎕pp←18
+ nsnames←'Class' 'Instance' 'Name' 'Type' 'Data' 'Index' 'Args' 'Extras' 'Trans' 'Action' 'SerialNo'
+ nsn←'Cl' 'Is' 'Na' 'Ty' 'Da' 'In' 'Ar' 'Ex' 'Tr' 'Ac' 'Se'
+ :If 900⌶0 ⋄ delims←'!mjh!'
+ :EndIf
+ a←⊆delims Split string
+ names←2↑¨a
+ data←2↓¨a
+ r←NewTransferString''
+ :if ∨/m←(names∊nsn)∧0≠≢¨data
+    names←nsnames[nsn⍳m/names]
+    data←m/data
+    data←(1+data='''')/¨data
+    :If (≢names)≥a←names⍳⊂'Data'
+        (a⊃data)←,a⊃data
+    :EndIf
+    ⍎'r.(',(⍕names),')←',⍕'''',¨'''',¨⍨data
+    :if r.Instance≡'qwc_Root' ⋄ r.Instance←,'#'
+    :else ⋄ r.Instance←'#.',r.Instance
+    :endif
+ :EndIf

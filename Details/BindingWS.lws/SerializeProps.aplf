@@ -1,0 +1,26 @@
+ ra←SerializeProps ra;⎕IO;inds;i;name;⎕trap
+ ⎕trap←0 'S'
+ :If ⍬≡⍴ra    ⍝ Simple scalar
+     :If 326=⎕DR ra
+         :Trap 0
+             name←ra.MJH_Instance
+             ra←'MJH_GUI'name
+         :EndTrap
+     :EndIf
+ :Else
+     inds←⍸,{0::0 ⋄ 2=≢⍵:326=⎕DR 2⊃,⍵ ⋄ 0}¨ra
+     :For i :In inds
+         :Trap 0
+             name←(2⊃i⊃ra).MJH_Instance
+             (2⊃i⊃ra)←'MJH_GUI'name
+         :EndTrap
+     :EndFor
+
+     inds←⍸,{326=⎕DR ⍵ ⋄ 0}¨ra
+     :For i :In inds
+         :Trap 0
+             name←(i⊃ra).MJH_Instance
+             (i⊃ra)←'MJH_GUI'name
+         :EndTrap
+     :EndFor
+ :EndIf

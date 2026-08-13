@@ -1,0 +1,9 @@
+ r←buffer mjh_FixQVars(root name);m;k;a;n
+ name←name↓⍨'⎕'=1↑name
+ r←buffer
+ m←(Upper(≢name)↑¨buffer)≡¨⊂n←Upper name
+ :If 0≠+/m
+     k←⍬⍴¯1↑⍸m
+     ⍎(Lower name),'←',root,'.⎕',n,'←',{⍵↓⍨+/∧\⍵∊' ='}(≢n)↓k⊃r
+     r⌿⍨←~m
+ :EndIf

@@ -1,0 +1,8 @@
+ r←{size}ToNumArray ra
+ :If 0≠≢r←ra~'"'''
+     r⊆⍨←~r∊'''" '
+     :If 900⌶0 ⋄ size←≢r
+     :EndIf
+     r←size↑r,(0⌈size-≢r)⍴⊂'0'
+     r←¯1↓⊃,/r,¨','
+ :EndIf

@@ -1,0 +1,12 @@
+ r←GetSizeRoot name;sz;coord
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     r←_Size←100 100
+ :Case 'Pixel'
+      r←_Size←_ScreenSize
+ :Else  ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',coord,'''' ⋄ ∘∘∘
+ :EndSelect

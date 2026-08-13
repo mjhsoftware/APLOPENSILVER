@@ -1,0 +1,69 @@
+ Process index;li;nqi;transactions;wli;i;mi;m;puts;rem;ind2;ind1;no;indexio
+ ⍝ Process each transaction in the queue when appropiate
+ ⍝ index ←→ Index of User Instance
+ ⍝ Any transaction returning from client will affect the status of its queue entry
+ ⍝ Queue definition:
+ ⍝ [;1] = Transaction Id
+ ⍝ [;2] = Status of Transaction
+ ⍝        wait        = Blocks all following queue entries until its processed,
+ ⍝        wprocess    = same as process but coninues to block.
+ ⍝        wprocessing = same as processing still continues to block.
+ ⍝        wprocessed  = Same as processed but still contines to block
+ ⍝                      Processes can be chained together as result of command is set as new transaction id
+ ⍝                      If no transaction in column 5 the transaction status is set to remove
+ ⍝                      If a valid Transaction Id is in column 5 - that transaction status is set to Wait
+ ⍝                      Current transaction status set to remove
+ ⍝
+ ⍝        lock        = Does not block other locks but waits until completed before running associated command,
+ ⍝        process     = Ready to run associated task
+ ⍝        processing  = Processing associated task
+ ⍝        processed   = Associated task completed.
+ ⍝                      It will repeat lock process on new Transaction Id if a new Transaction Id is returned from the task
+ ⍝                      Processes can be chained using column 5 to hold next transaction to wait on
+ ⍝
+ ⍝        nqlock      = Processes NQ mesages, locks until result has returned
+ ⍝        nqprocess   = Ready to process associated command
+ ⍝        nqprocessed = Associated command processed and namespace contains result
+ ⍝                      Processes CANNOT be chained using column 5, these processes are intended for short quick commands
+ ⍝
+ ⍝        remove      = transaction processing finished and transaction record can be ignored and/or removed
+ ⍝ It is intended that the
+ ⍝ Wait Transactions are waited for by WaitTrans
+ ⍝ Lock Transaction clear tehmselves on completion
+ ⍝ NQ Transactions wait for nqprocessed and then read the namespace and are then cleared by Unlock (within qNQ and _NQ)
+ ⍝
+ ⍝ [;3] = Command name
+ ⍝ [;4] = Right argument to Command
+ ⍝ [;5] = Contains the result of Command - the new transaction id
+ ⍝ [;6] = Left argumnent to Command (Data field from returning transaction)
+ ⍝ [;7] = TGET used to wait for transaction etc, inserted by waiting function on first loop
+ ⍝
+ indexio←index-⎕IO=0
+ (ind1 ind2)←⍳2
+ :Hold 'Transactions',⍕index
+     transactions←indexio⊃Transactions
+     m←transactions[;ind2]∊⊂'remove'
+     no←{⎕ml←3 ⋄⊃⍵},/m/transactions[;7-⎕io=0]
+     transactions⌿⍨←~m
+
+     wli←∧\~transactions[;ind2]∊⊆'wait'                                          ⍝ Mark those AT or after "wait" as non-executable for now
+     wli∧←∧\~¯1↓¯1⌽0,⍨transactions[;ind2]∊⊆'wprocess' 'wprocessing' 'wprocessed' ⍝ Mark those after a wait, allows processing of the wait
+
+     mi←wli∧transactions[;ind2]∊⊆'process'
+     transactions[⍸mi;ind2]←⊂'processing'
+     li←mi
+     mi←wli∧transactions[;ind2]∊⊆'wprocess'
+     transactions[⍸mi;ind2]←⊂'wprocessing'                                       ⍝ Mark those wait transactions ready for process before "nowait"
+     li∨←mi
+     nqi←transactions[;ind2]∊⊆'nqprocess'                                        ⍝ Mark the nqlock transactions ready to process within "nowait" range
+     transactions[⍸nqi;ind2]←⊂'nqprocessing'                                     ⍝ Set nqprocessing
+     (indexio⊃Transactions)←transactions
+ :EndHold
+ WaitsReplace no
+ :For i :In ⍸nqi
+     index ProcessQLockTrans transactions[i;]
+ :EndFor
+ :For i :In ⍸li
+     index ProcessLockTrans transactions[i;]
+ :EndFor
+ SetTPut QTPut

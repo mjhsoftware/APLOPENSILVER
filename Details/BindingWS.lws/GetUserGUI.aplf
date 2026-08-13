@@ -1,0 +1,7 @@
+ gui←GetUserGUI gui;⎕io;⎕ml
+ ⎕io ⎕ml←1 3
+ :if 326=⎕dr gui
+ :andif 2=≢gui
+ :andif 'MJH_GUI'≡1⊃gui
+     gui←(2⊃gui) #.MJH_WS.GetUserValue #.qConnectionId
+:endif

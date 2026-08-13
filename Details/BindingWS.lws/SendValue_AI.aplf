@@ -1,0 +1,38 @@
+ r←{svasenc}SendValue_AI value;a;delims2;delims3;⎕PP
+⍝ Converts the value to an APLItem and then to a string
+⍝ Or it recurses on a nested value for APLItem[]
+⍝ {svasenc} ←→ If given and 1 then treat SV as enclosed
+⍝
+ ⎕PP←18
+ r←''
+ :If 0≠≢value
+     delims2←'[mjh]' ⍝ Between data items (use " " if all numbers)
+     delims3←'{mjh}' ⍝ Between source data
+     :If 900⌶0 ⋄ svasenc←0
+     :EndIf
+     :Select 10|⎕DR value
+     :Case 0 ⋄ r←'S ',value    ⍝ String
+     :Case 1
+         :If 1=≢value ⋄ r←'B ',⍕value  ⍝ Boolean
+         :Else ⋄ r←'BV ',⍕value          ⍝ Boolean[]
+         :EndIf
+     :Case 3
+         :If 1=≢value ⋄ r←'I ',⍕value    ⍝ Integer
+         :Else ⋄ r←'IV ',⍕value          ⍝ Integer[]
+         :EndIf
+         ((r='¯')/r)←'-'
+     :Case 5
+         :If 1=≢value ⋄ r←'D ',⍕value    ⍝ Real
+         :Else ⋄ r←'DV ',⍕value          ⍝ Real[]
+         :EndIf
+         ((r='¯')/r)←'-'
+     :Case 6 ⍝ Enlosed [] or SV
+         :If ~svasenc
+         :AndIf 0=10|⎕DR{⎕ML←1 ⋄ ↑⍵}value  ⍝ String[] type of first or prototype
+             r←'SV ',(≢delims3)↓⊃,/delims3∘,¨value
+         :Else ⍝ []
+             r←SendValue_AI¨value
+             r←(≢delims2)↓⊃,/delims2∘,¨r
+         :EndIf
+     :EndSelect
+ :EndIf

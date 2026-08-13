@@ -1,0 +1,20 @@
+r←BuildInsertSend ra;obj;event;type
+ ⍝ obj   ←→ Object name (default 'obj')
+ ⍝ event ←→ Event name  eg 'Select'  (default '' = no action)
+ ⍝ eventargs ←→ RoutedEventArgs eventargs (2nd arg to WPF events)
+ ⍝ ret   ←→ Return/NoReturn
+ ⍝         1 = Yes, 0 = No
+ ⍝
+ r←0⍴⊂''
+ :if ∧/0≠≢¨(obj event type)←' '~¨⍨3↑(⊆ra),(≢⊆ra)↓'obj' ''
+    r,←⊂'TransferString xstring = new TransferString();'
+    r,←⊂'xstring.Instance = ',obj,'.Name;'
+    r,←⊂'xstring.Class = "',type,'";'
+    r,←⊂'xstring.Type = "QWCEventNoReturn";'
+    r,←⊂'xstring.Data = "',event,'";'
+    r,←⊂'if (0 != xstring.Data.Length) {'
+    r,←⊂'string ds = TD.FromTransferString(xstring);'
+    r,←⊂'CSHTML5.Extensions.WebSockets.WebSocket webSocket = (CSHTML5.Extensions.WebSockets.WebSocket)Application.Current.Resources["WebSocket"];'
+    r,←⊂'webSocket.Send(ds);'
+    r,←'} '
+ :endif

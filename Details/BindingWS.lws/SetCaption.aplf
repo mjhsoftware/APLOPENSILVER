@@ -1,0 +1,21 @@
+ r←SetCaption(name value);b;a;i;⎕IO;char;acc;m
+ ⎕IO←1
+ _OriginalCaption←value
+ ((value='"')/value)←''''
+ :if ∨/m←('/T'⍷value)∨('/t'⍷value)∨value∊⎕ucs 9    ⍝ tabs (so modififier)
+    acc←(¯1+¯1↑⍸,m)↓value
+    acc↓⍨←1+'/'=1↑acc
+ :else ⋄ acc←''
+ :endif
+ r←SetTabs value
+ :if 0=≢acc
+    i←1+1↑⍸,'&'=r
+    char←i⊃r,' '                     ⍝ Get char after &
+    :if char≠'&'                     ⍝ Treat && as &
+        r←((i-1)≠⍳≢r)/r              ⍝ Remove &
+        char←(⎕ucs char)-⎕io=1
+        1 SetAccelerator name char
+    :endif
+ :else
+     1 SetAccelerator name acc
+ :EndIf

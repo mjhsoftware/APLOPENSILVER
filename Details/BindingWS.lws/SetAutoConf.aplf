@@ -1,0 +1,7 @@
+ r←SetAutoConf(name value);⎕IO
+ :select ⍬⍴value
+ :caselist 0 1 2 3
+     r←value
+  :else
+     'Invalid setting for AutoConf - try 0 1 2 or 3' ⎕signal 604
+ :endselect

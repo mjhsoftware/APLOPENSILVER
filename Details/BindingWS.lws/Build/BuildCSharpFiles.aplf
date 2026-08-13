@@ -1,0 +1,936 @@
+ dir BuildCSharpFiles(qwc basedon bfields classes fields events evowner usestyle eventobjs ondestroy);qno;isslow;cqno;no2;fname;i;fn;nobj;mod;name;based;data;j;csharp;apl;var;x;ns;type;path;st;ind;end;args;classesloaded;dirbind;k;no;fnev;inds;fld;converter;ev;a;cl;ename;cname;obj;ecs;etype;link;in;vis;fnej;inj;dirapl;i2;tx;txt;b;basedondone;control;obji;m;ki;indx;JSi;NotJS;c;d;e;f;bi;us;ctype;BaseDir;Name;g;eargs;ret;alw;cclass;cnamex;elseif;evs;evts;indsx;kx;kx1;en;nx;ex;fnx;mindx;xfn;IsDictEvent;ifelse;evx;evi;iq;qi;qn;JS;EJ1;fnejevents;mi;IsEJ1;fna;fnb;extraflds;IsEJ2;EJ2;msk;h;IsBoth;ab;abi;p;transform;classvars;value;fmode;size;n;ni;cni;pm;pi;fi;fsz;sz;ty;dirextn;fnchange;nox;proc;file;fd;sty;fn2;using;text;style;i3
+ ⍝ events ←→ class APLEvent C#Event [PreEventFn [ArgType]]
+ ⍝
+ :If qwc
+     a←⍸fields[;2]∊'IsEJ1' 'IsEJ2'
+     a←a/⍨'1'∘∊¨fields[a;4]
+     IsBoth←∧/'IsEJ1' 'IsEJ2'∊fields[a;2]
+     cqno←⍕qno←0
+     dirbind←(1⊃⎕NPARTS ¯1↓dir),'DataBinding\'
+     dirapl←(¯1↓(~dirbind∊'/\')⊆dirbind),⊂'APLControls'
+     dirapl←⊃,/dirapl,¨'\'
+     dirextn←(¯1↓(~dirbind∊'/\')⊆dirbind),⊂'APLExtension'
+     dirextn←⊃,/dirextn,¨'\'
+     ns BaseDir Name←'MJHNamespace' 'MJHBaseDir' 'MJHName'##.PickSafe MJHProperties
+     classesloaded←0⍴⊂''
+     basedondone←0⍴⊂''   ⍝ Only add Dictionary definitions once to xxx.xaml.cs
+     isslow←⍕'''',¨fields[⍸('1'∊¨fields[;4])∧fields[;2]∊⊂'IsEJ1';1],¨''''
+     :For i :In ⍳≢basedon
+         fnejevents←fnej←0⍴⊂''
+         qno+←1
+         cqno←⍕qno
+         data name based args←basedon[i;]
+
+         a←fields[;⍳2]⍳data'IsEJ1'
+         IsEJ1←'1'∊a⊃fields[;4],⊂'0'
+         a←fields[;⍳2]⍳data'IsEJ2'
+         IsEJ2←'1'∊a⊃fields[;4],⊂'0'
+
+         fn←⊂'using Windows.UI.Xaml.Controls;'
+         fn,←⊂'using CSHTML5.Native.Html.Controls;'
+         fn,←⊂'using System.ComponentModel;'
+         fn,←⊂'using System.Collections.Generic;'
+         fn,←⊂'using System.Collections;'
+         fn,←⊂'using System.Collections.ObjectModel;'
+         fn,←⊂'using APLExtension;'
+         :If qwc
+             fn,←⊂'using APLControls;'
+         :EndIf
+         fn,←⊂'using Windows.UI.Xaml.Data;'
+         fn,←⊂'using Windows.UI.Xaml;'
+         fn,←⊂'using Windows.UI.Xaml.Controls.Primitives;'
+         fn,←⊂'using Windows.UI.Xaml.Input;'
+         fn,←⊂'using Windows.System;'
+         fn,←'using System.Reflection;' 'using System;'
+         fn,←⊆'using System.Linq;' 'using CSHTML5;',qwc/⊆'using MJHSoftware.Common;'
+         fn,←⊆'using ToJavaScriptObjectExtender;'
+         fn,←⊂'using Windows.UI.Input;'
+         fn,←⊂'using System.Threading.Tasks;'
+         fn,←⊂'// Insert using'
+         fn,←'' 'namespace DataBinding'
+         fn,←⊂'{    /// <summary>'
+         fn,←⊂'// Simple class created to Transfer data'
+
+         fn,←⊂'public partial class ',name,' {'
+         fn,←⊂'// Insert classvars here'
+         fn,←⊂'readonly TaskCompletionSource<bool> loadwait = new TaskCompletionSource<bool>();'
+         fn,←⊂'public Task<bool> LoadWait { get { return loadwait.Task; } }'
+         fn,←⊂'readonly TaskCompletionSource<bool> renderwait = new TaskCompletionSource<bool>();'
+         fn,←⊂'public Task<bool> RenderWait { get { return renderwait.Task; } }'
+         fn,←⊂'private int rendercount = 0;'
+         fn,←⊂'public string Instance { get; set; }'
+         fn,←⊂'public string SerialNo { get; set; }'
+         fn,←⊂'public ',name,'(TransferString ds) {'
+         fn,←⊂data,' instance = (',data,')APL.GetInstance("DataBinding", "',data,'", ds.Instance, this);'
+         :If 0=≢args ⋄ fn,←⊂'var obj = new ',based,'();'
+         :Else
+             fn,←⊂'var obj = new ',based,'(',args,');'
+             classesloaded,←⊂name
+         :EndIf
+     ⍝1    fn,←⊂'obj.Loaded += WaitForLoaded;'
+         i←usestyle[;1]⍳⊂data
+         :If i≤≢usestyle
+             fn,←⊂'obj.APLStyle = "',(⊃,/usestyle[i;2]),'";'
+             fn,←⊂'obj.APLDataInstance = "',data,'";'
+             fn,←⊂'obj.APLClassInstance = obj.APLDataInstance.Substring(0,obj.APLDataInstance.Length-5);'
+         :EndIf
+
+         fn,←⊂'obj.Name = ds.Instance;'
+         fn,←⊂'obj.SerialNo = instance.MJH_SerialNo;'
+         fn,←⊂'//'
+         fn,←⊂'this.SerialNo = instance.MJH_SerialNo;'
+         fn,←⊂'this.Instance = ds.Instance;'
+         fn,←⊂'//'
+         fn,←⊂'instance.MJH_Instance = ds.Instance;'
+         fn,←⊂'instance.__SerialNo = true;        // Sets the access to the transfer to APL'
+         fn,←⊂'instance.SerialNo = instance.MJH_SerialNo;'
+         fn,←⊂'instance.MJH_Type = "',based,'";'
+         fn,←⊂'instance.MJH_Self = obj;'
+         extraflds←'MJH_Instance' 'SerialNo' 'MJH_Type' 'MJH_Self' 'MJH_Class' 'MJH_ClassType'
+
+         fn,←⊂'instance.MJH_Class = this;'
+         fn,←⊂'instance.MJH_ClassType = "',name,'";'
+         fn,←⊆'instance.MJH_Parent = APL.GetParentName(instance.MJH_Instance);'
+
+         fn,←⊆'' 'obj.DataContext = instance;'
+
+         fn,←⊆'obj.Loaded += RunLoadedContent;' ''
+
+         :If ~'WSInternals' 'qwc_Root'∊⍨⊂data
+             :If 0≠≢ab←⍸(fields[;1]∊⊂data)∧'Z'∊¨fields[;5]
+                 :For abi :In ab
+                     fn,←⊂'OnPropertyChanged("',(∊fields[abi;2]),'");'
+                 :EndFor
+             :EndIf
+         :EndIf
+         no2←0 ⍝ used to ensure different vars with suffix
+         no←⍕classes[;1]⍳⊂data
+         inds←(events[inds;7]∨0≠≢¨events[inds;5])/inds←⍸events[;1]∊⊂data
+         fnchange←evs←0⍴⊂''
+         :For k :In inds
+             cclass ename cname xfn←,events[k;(⍳3),8]
+             :If (,'~')≡,cname~' '  ⍝ Bypass Event with C# part ~, as manual event
+                 :Continue
+             :EndIf
+             JSi←eventobjs[;⍳2]⍳cclass ename
+             :If JSi>≢eventobjs ⋄ EJ2←EJ1←JS←0
+             :Else
+                 JS←'JS'≡∊eventobjs[JSi;4]
+                 EJ1←'EJ1'≡∊eventobjs[JSi;4]
+                 EJ2←'EJ2'≡∊eventobjs[JSi;4]
+             :EndIf
+             NotJS←~JS∨EJ1∨EJ2
+
+             cname⊆⍨←cname≠':'
+             cname ctype←2↑cname
+             :If 0≠≢cname~' '
+                 ctype~←' '
+                 obji←eventobjs[;⍳2]⍳cclass ename
+                 :If 0≠≢ename
+                 :AndIf ~(⊂ename cname)∊evs
+              ⍝ Handles the Always setting for events
+                     evs,←⊂ename cname
+                     :If 0≠≢ctype ⋄ ename←cname
+                     :EndIf
+                     :If NotJS
+                         fn,←⊂'obj.',cname,'+=Runon',ename,(⍕no),';'
+                     :Else
+                         nobj←∊eventobjs[obji;3]
+                         :If ver2∧EJ1 ⍝ fnejevents are set in CreateContinue2
+                             fnejevents,←⊂'Interop.ExecuteJavaScript("$0.model.',cname,' = $1;",',nobj,'.UnderlyingJSInstance, (Action<object>) Runon',ename,(⍕no),');'
+                             no2+←1
+                         :ElseIf ver2∧EJ2 ⍝ fnejevents are set in CreateContinue2
+                             :If ename≡'CellChange'
+                                 nox←2⊃⎕VFI no
+                                 fnchange,←⊂'void RunChange_',(,⊃classes[nox;1]),'(object e){'
+                                 fnchange,←⊂'Runon',ename,(⍕no),'(e);'
+                                 fnchange,←⊂'} '
+                             :EndIf
+
+                             fnejevents,←⊂'Interop.ExecuteJavaScript("$0.addEventListener(''',cname,''', $1)",',nobj,'.UnderlyingJSInstance, (Action<object>) Runon',ename,(⍕no),');'
+                             no2+←1
+                         :ElseIf JS
+                            ⍝ Set In CreateContinue2
+                             fnejevents,←⊂'Interop.ExecuteJavaScript("document.getElementById($0).addEventListener(''',cname,''', $1)", obj.Id,(Action<object>) Runon',ename,(⍕no),');'                   ⍝EJ1
+                         :Else
+                             fn,←⊂nobj,'.',cname,'+=Runon',ename,(⍕no),';'
+                         :EndIf
+                     :EndIf
+                 :EndIf
+             :EndIf
+         :EndFor
+         fn,←⊂'} '
+
+         fn,←⊂'void RunLoadedContent(object sender, RoutedEventArgs e) {'
+         fn,←⊆'// Ensure root has appropiate class for SideBar'
+         fn,←⊆based,' obj = (',based,') sender;'
+         fn,←⊆'Grid gr = (Grid)APL.GetObjectByName("QWCGrid");'
+         fn,←⊆'var g = Interop.GetDiv(gr);'
+         fn,←⊂'Interop.ExecuteJavaScript("$0.id = ''QWCGrid''", g);'
+         fn,←⊂'Interop.ExecuteJavaScript("mjhAddClass($0, $1)", g, "content_");'
+
+         fn,←⊆'// Add class for sidebar target'
+         fn,←⊂'string name = obj.InstanceName;'
+         fn,←⊆'string content = "content_" + name;'
+         fn,←⊆'content = content.Replace(".","_");'
+         :If (⊂based)∊'APLForm' 'APLSubForm'
+             fn,←⊂'var div = Interop.GetDiv(obj);'
+             fn,←⊆'var contentpresenter = Interop.ExecuteJavaScript("$0.querySelector(\"[dataid=''FormContentPresenter'']\")", div);'
+             fn,←⊂'Interop.ExecuteJavaScript("mjhAddClass($0, $1)", contentpresenter, content);'
+             fn,←⊂'Interop.ExecuteJavaScript("$0.id = $1", contentpresenter, content);'
+         :ElseIf (⊂based)∊⊆'APLGroup'
+             fn,←⊆'Grid g1 = (Grid) obj.Children[5];'
+             fn,←⊆'var div = Interop.GetDiv(g1);'
+             fn,←⊂'Interop.ExecuteJavaScript("mjhAddClass($0, $1)", div, content);'
+             fn,←⊂'Interop.ExecuteJavaScript("$0.id = $1", div, content);'
+         :Else
+             fn,←⊂'var div = Interop.GetDiv(obj);'
+             fn,←⊂'Interop.ExecuteJavaScript("mjhAddClass($0, $1)", div, content);'
+             fn,←⊂'Interop.ExecuteJavaScript("$0.id = $1", div, content);'
+         :EndIf
+         fn,←⊂'RunSetId(obj, obj.InstanceName);'
+         fn,←⊂data,' instance = (',data,') obj.DataContext;'
+         fn,←⊆'string parent = APL.GetParentName(instance.MJH_Instance);'
+         fn,←⊆'string pcl = APL.GetClassByName(parent);' ''
+         fn,←⊆'if (pcl == "qwcSideBar_Data") {'
+         fn,←⊆'qwcSideBar_Data pinst = (qwcSideBar_Data)APL.GetInstance("DataBinding", "qwcSideBar_Data", parent, this);'
+         fn,←⊆'APLSideBar sb = (APLSideBar) pinst.MJH_Self;'
+         fn,←⊆'var div2 = Interop.GetDiv(obj);'
+         fn,←⊆'Interop.ExecuteJavaScript("document.getElementById($0).appendChild($1.parentElement)", (sb.Id), div2);'
+         fn,←⊆'} '
+         fn,←⊆'else if (pcl == "qwcProgressBarHorz_Data") {'
+         fn,←⊆'qwcProgressBarHorz_Data pinst = (qwcProgressBarHorz_Data)APL.GetInstance("DataBinding", "qwcProgressBarHorz_Data", parent, this);'
+         fn,←⊆'APLProgressBar pb = (APLProgressBar) pinst.MJH_Self;'
+         fn,←⊆'var div2 = Interop.GetDiv(obj);'
+         fn,←⊆'Interop.ExecuteJavaScript("document.getElementById($0).appendChild($1.parentElement)", (pb.Id), div2);'
+         fn,←⊆'} '
+         fn,←⊆'else if (pcl == "qwcProgressBarVert_Data") {'
+         fn,←⊆'qwcProgressBarVert_Data pinst = (qwcProgressBarVert_Data)APL.GetInstance("DataBinding", "qwcProgressBarVert_Data", parent, this);'
+         fn,←⊆'APLProgressBar pb = (APLProgressBar) pinst.MJH_Self;'
+         fn,←⊆'var div2 = Interop.GetDiv(obj);'
+         fn,←⊆'Interop.ExecuteJavaScript("document.getElementById($0).appendChild($1.parentElement)", (pb.Id), div2);'
+         fn,←⊆'} '
+         fn,←⊆'} '
+
+         fn,←⊆'public void RunSetId(',based,' obj, string instancename) {'
+         fn,←⊆'string id = instancename.Replace(".","-");'
+         fn,←⊆'id = "mjh_" + id;'
+         fn,←⊆'Interop.ExecuteJavaScript("$0.id = $1", Interop.GetDiv(obj), id);'
+         fn,←⊆'} '
+
+         fn,←⊂'public void CreateContinue1(TransferString ds) {'      ⍝1
+         fn,←⊂'DoAddVisual(ds);'
+         fn,←⊂data,' instance = (',data,')APL.GetInstance("DataBinding", "',data,'", ds.Instance, this);'
+         fn,←⊂based,' obj = (',based,')instance.MJH_Self;'
+
+         fn,←⊂'this.SetupBinding(instance);'
+
+         ind←⍸fields[;1]∊⊂data
+
+         fna←⊂'public ',data,' CreateNewCopy(',data,' instance) {'
+         fna,←⊂'// CreateNewCopy for this class ',data
+         fna,←⊂data,' newinstance = new ',data,'("");'
+         msk←~(⊃,/''''=¨1↑¨fields[;4])∧'D'∊¨fields[;5]  ⍝ Remove the "switched" fields
+         :For j :In ⍸msk∧(fields[;1]∊⊂data)∧~'A'∊¨fields[;5]
+             (fld ty size fmode)←fields[j;2 3 4 5]
+             :If 'V'∊fmode
+             :AndIf 0≠≢n←{⎕ML←1 ⋄ ⊃(//)⎕VFI ⍵}size
+             :AndIf 0≠n
+                 :For ni :In ¯1+⍳n     ⍝ Starts at 0
+                     cni←⍕ni
+                     fna,←⊂'if (null != instance.',fld,cni,') newinstance.',fld,cni,' = instance.',fld,cni,';'
+                 :EndFor
+             :Else
+                 :If ','∊ty
+                     fna,←⊂'if (null != instance.',fld,') newinstance.',fld,' = TD.MatrixCopy(instance.',fld,');'
+                 :Else
+                     fna,←⊂'if (null != instance.',fld,') newinstance.',fld,' = instance.',fld,';'
+                 :EndIf
+             :EndIf
+         :EndFor
+         h←'if (null != instance.'∘,¨extraflds,¨⊂') '
+         fna,←h,¨('newinstance.'∘,¨extraflds),¨(' = instance.'∘,¨extraflds),¨';'
+         fna,←⊂'return newinstance;'
+         fna,←⊂'} '
+
+         :For a :In ∪a/⍨0≠≢¨a←¯1↓¨'.'(≠⊆⊢)¨bfields[;3]⌿⍨bfields[;1]∊⊂data
+             fn,←⊂'((',(1⊃a),') obj.',(2⊃a),').DataContext = newinstance;'
+         :EndFor
+         fn,←⊂'System.Type type = this.GetType();'
+         fn,←⊂'MethodInfo method = type.GetMethod("Init");'
+         fn,←⊂'if (null != method) {'
+         fn,←⊂'var arguments = new object[] { "DataBinding", instance, ds };'
+         fn,←⊂'if (Utils.IsStatic(method)) {'
+         fn,←⊂'method.Invoke(null, arguments);    //    this.Init("QWC", instance, ds);'
+         fn,←⊂'} else {'
+         fn,←⊂'method.Invoke(this, arguments);    //    this.Init("QWC", instance, ds);'
+         fn,←⊂'} '
+         fn,←⊂'} '
+         :If IsEJ2
+             fn,←⊂'if (obj.UnderlyingJSInstance == null) obj.UnderlyingJSInstance = Interop.ExecuteJavaScript("document.getElementById($0)", "mjh_"); // If EJ2 check'
+         :EndIf
+         fn,←⊆'} ' ⍝1
+
+         fn,←fna         ⍝ CreateNewCopy for this class
+
+         fn,←⊂'public void CreateContinue2(TransferString ds) {'   ⍝
+         fn,←⊂data,' instance = (',data,')APL.GetInstance("DataBinding", "',data,'", ds.Instance, this);'
+         fn,←⊂'instance.IsRendered = true;'
+         fn,←⊂based,' obj = (',based,')instance.MJH_Self;'
+         fn,←fnejevents
+         fn,←⊂'System.Type type = this.GetType();'
+         fn,←⊂'MethodInfo method = type.GetMethod("PostInit");'
+         fn,←⊂'var arguments = new object[] { "DataBinding", instance, ds };'
+         fn,←⊂'if (null != method) {'
+         fn,←⊂'if (Utils.IsStatic(method)) {'
+         fn,←⊂'method.Invoke(null, arguments);    //    this.PostInit("QWC", instance, ds);'
+         fn,←⊂'} else {'
+         fn,←⊂'method.Invoke(this, arguments);    //    this.PostInit("QWC", instance, ds);'
+         fn,←⊂'}}'
+
+         fn,←⊂'obj.DataContext = instance;'
+         pm←(fields[;1]∊⊂data)∧~'V'∊¨fields[;5]
+         p←fields[;2]/⍨pm
+         pm←(fields[;1]∊⊂data)∧'V'∊¨fields[;5]
+         :For pi :In ⍸pm
+             (fi fsz)←fields[pi;2 4]
+             sz←{⎕ML←1 ⋄ ⊃(//)⎕VFI ⍵}fsz
+             :If 0=≢sz ⋄ p,←⊂fi
+             :Else ⋄ p,←(⊂fi),¨⍕¨¯1+⍳sz  ⍝ Starts at 0
+             :EndIf
+         :EndFor
+         fn,←⊂'List<string> p = new List<string>(){',(2↓⍕',"'∘,¨p,¨'"'),'};'
+         fn,←⊂'for(int i=0;i<p.Count;i++) {'
+         fn,←⊂'var cl = ((MJH_CommonData)instance).MJH_Class;'
+         fn,←⊂'if (cl != null) {'
+         fn,←⊆'List<int> index = new List<int>() {-1};'
+         fn,←⊂'instance.SystemChangeValue((',data,') instance, p[i], index);'
+         fn,←⊂'if(cl.GetType().GetMethod("ChangeValue") != null)'
+         fn,←⊂'cl.GetType().GetMethod("ChangeValue").Invoke(cl, new Object[] { instance, p[i], new List<int>() {-1}});'
+         fn,←⊂'if(cl.GetType().GetMethod("ChangeValueEvent") != null)'
+         fn,←⊂'cl.GetType().GetMethod("ChangeValueEvent").Invoke(cl, new Object[] { instance, p[i]});'
+         fn,←⊂'}}}'
+         :If data≢'qwcFont_Data'
+
+             fn,←⊂'public string DoFontChanged(TransferString ds) {'
+             fn,←⊂'String sink;'
+             fn,←⊂'Object objid;'
+             fn,←⊂'string id = ds.Instance.Replace(".", "-");'
+             fn,←⊂'id = "mjh_" + id;'
+             fn,←⊂data,' inst = (',data,') APL.GetInstance("DataBinding", "',data,'", ds.Instance, this);'
+             fn,←⊂'if (inst != null) {'
+             fn,←⊂'String origfontobj = (String) APL.GetProperty(ds.Instance, "FontObj", this);'
+             fn,←⊂'if (null != origfontobj && 0 != origfontobj.Length && String.Equals(origfontobj, ds.Extras)) {'
+             fn,←⊂'qwcFont_Data font;'
+             fn,←⊆'if (origfontobj is string)' 'font = (qwcFont_Data) APL.GetInstance("DataBinding", "qwcFont_Data", origfontobj, this);'
+             fn,←⊆'else' 'font = (qwcFont_Data) APL.GetProperty(origfontobj, "FontObj", this); '
+             fn,←⊂'objid = Interop.ExecuteJavaScript("document.getElementById($0)", id);'
+             fn,←⊂'if (objid != null && font != null) Interop.ExecuteJavaScript("$0.style.cssText = $1", objid, font.InternalCSS);'
+             fn,←⊂'} else {'
+             fn,←⊂'string defaultCSS = "font-family: sans-serif; font-kerning: normal; font-size: 12px; font-style: normal; text-decoration: none; font-weight: 500; rotate: 0deg;";'
+             fn,←⊂'objid = Interop.ExecuteJavaScript("document.getElementById($0)", id);'
+             fn,←⊆'if (objid != null) Interop.ExecuteJavaScript("$0.style.cssText += $1;", objid, defaultCSS);'
+             fn,←⊂'} '
+             fn,←⊆'if (inst.Children != null) {'
+             fn,←⊂'for (int i = 0; i < inst.Children.Count; i++) {'
+             fn,←⊂'ds = new TransferString();'
+             fn,←⊂'ds.Instance = inst.Children[i];'
+             fn,←⊂'ds.Class = APL.GetClassByName(ds.Instance);'
+             fn,←⊂'ds.Data = "FontChanged";'
+             fn,←⊆'if (origfontobj != null)'
+             fn,←⊂'ds.Extras = origfontobj;'
+             fn,←⊆'else ds.Extras = "";'
+             fn,←⊂'object obj = APL.GetInstance("DataBinding", ds.Class, ds.Instance, this);'
+             fn,←⊂'var arguments = new object[] { ds, this };'
+             fn,←⊂'Assembly assembly = APL.GetAssembly("QWC", this);'
+             fn,←⊂'Type type = assembly.GetType("QWC.NQ");'
+             fn,←⊂'MethodInfo method = type.GetMethod("DoRunMethod");'
+             fn,←⊂'if (Utils.IsStatic(method)) sink = (String)method.Invoke(null, arguments);'
+             fn,←⊂'else sink = (String)method.Invoke(obj, arguments);'
+             fn,←⊂'}}}'
+             fn,←⊂'return ("true");'
+             fn,←⊂'} '
+         :EndIf
+         ⍝ DoAddVisual
+         fn,←⊂'public string DoAddVisual(TransferString ds) {'
+         fn,←⊂data,' instance = (',data,')APL.GetInstance("DataBinding", "',data,'", ds.Instance, this);'
+         fn,←⊂'string parent = APL.GetParentName(instance.MJH_Instance);'
+         fn,←⊂'string pcl = APL.GetClassByName(parent);'
+         fn,←⊂based,' obj = (',based,')instance.MJH_Self;'
+         a←fields[;1 2]⍳data'IsEJ1'
+         IsEJ1←'1'∊∊fields[a;4]   ⍝ IsEJ1
+         a←fields[;1 2]⍳data'IsEJ2'
+         IsEJ2←'1'∊∊fields[a;4]   ⍝ IsEJ2
+         :For a :In ∪a/⍨0≠≢¨a←¯1↓¨'.'(≠⊆⊢)¨bfields[;3]⌿⍨bfields[;1]∊⊂data
+             fn,←⊂'((',(1⊃a),') obj.',(2⊃a),').DataContext = instance;'
+         :EndFor
+         fn,←⊆'AddAsChild(pcl, parent, instance);'
+         fn,←⊆'return("");' '} '
+         fn,←⊂'public string DoDelete(TransferString ds) {'
+         fn,←⊂'string parent = APL.GetParentName(ds.Instance);'
+         fn,←⊂'if (parent != null) {'
+         fn,←⊂'string pcl = APL.GetClassByName(parent);'
+         fn,←⊂'string name;'
+         fn,←⊂'MJH_CommonData inst = (MJH_CommonData)APL.GetInstance("DataBinding", "',data,'", ds.Instance, this);'
+         i3←ondestroy[;1]⍳⊂data
+         fn,←⊂'if (ds.SerialNo == inst.MJH_SerialNo) {'
+         fn,←⊂data,' instance = (',data,')APL.GetInstance("DataBinding", "',data,'", ds.Instance, this);'
+         :if i3≤≢ondestroy
+            fn,←⊂based,' obj = (',based,')instance.MJH_Self;'
+            fn,←⊂'Interop.ExecuteJavaScript("$0.',(2⊃ondestroy[i3;]),'", obj.UnderlyingJSInstance);'
+         :endif
+         fn,←⊂'RemoveChild(pcl, parent, ds);'
+         fn,←⊂'APL.DeleteInstance(instance.MJH_Instance,instance.MJH_SerialNo);'
+         fn,←⊂'name = ds.Instance + ".MJH_SNO" + ds.SerialNo;'
+         fn,←⊂'APL.DeleteInstance(name);'
+         fn,←⊂'} else if (0 != ds.SerialNo.Length) {'
+         fn,←⊂'name = ds.Instance + ".MJH_SNO" + ds.SerialNo;'
+         fn,←⊂data,' instance = (',data,')APL.GetInstance("DataBinding", "',data,'", name, this);'
+         :if i3≤≢ondestroy
+            fn,←⊂based,' obj = (',based,')instance.MJH_Self;'
+            fn,←⊂'Interop.ExecuteJavaScript("$0.',(2⊃ondestroy[i3;]),'", obj.UnderlyingJSInstance);'
+         :endif
+         fn,←⊂'RemoveChild(pcl, parent, ds);'
+         fn,←⊂'APL.DeleteInstance(name);'
+         fn,←⊂'}}'
+         fn,←⊂'return ("");'
+         fn,←⊂'} '
+        ⍝ Events
+         indx←⍸events[;1]∊⊂data
+
+         indx/⍨←(events[indx;2 4 6]⍳events[indx;2 4 6])=⍳≢indx
+
+         ifelse←'if '
+         fn2←⊂'public string  DoRunEvent(TransferString ds) {'
+         fn2,←⊂'// Overarching call for events as methods'
+         fn2,←⊂data,' instance = (',data,')APL.GetInstance("DataBinding", "',data,'", ds.Instance, this);'
+         fn2,←⊂'string d = "";  // Result from method'
+         fn2,←⊂based,' obj = (',based,')instance.MJH_Self;'
+         :For evi :In indx
+             ev cname ret xfn←events[evi;2 3 6 8]
+             :If (,'~')≡,cname~' '  ⍝ Bypass Event with C# part ~, as manual event
+                 :Continue
+             :EndIf
+             fn2,←⊂ifelse,'(ds.Data == "',ev,'") {'
+             fn2,←⊂'d = Runon',ev,no,'(obj, ds);'
+             fn2,←⊂'} '
+             ifelse←'else if '
+
+             ⍝ qNQ version (for all)
+             fn,←⊂'public string Runon',ev,no,'(',based,' obj, TransferString xstring) {'
+             fn,←⊂'// Method version of event - invoked using qNQ'
+             fn,←⊂'Boolean AllReady = (Boolean)Application.Current.Resources["AllReady"];'
+             fn,←⊂'string d = "";'
+             fn,←⊂'if (AllReady) {'
+             fn,←⊂'MethodInfo methodact;'
+             fn,←⊂'xstring.Instance = obj.Name;'
+             fn,←⊂'methodact = this.GetType().GetMethod(xstring.Data + "_NQ");'
+             fn,←⊂'if(methodact != null) {'
+             fn,←⊂'if (Utils.IsStatic(methodact)) {'
+             fn,←⊂'d = (String)methodact.Invoke(this, new Object[] {obj, xstring});'
+             fn,←⊂'} else {'
+             fn,←⊂'d = (String)methodact.Invoke(this, new Object[] {obj, xstring});'
+             fn,←⊂'} '
+             fn,←⊂'} '
+             fn,←⊂'} '
+             :If 0≠≢xfn
+                 fn,←⊂xfn,'(obj);'
+             :EndIf
+             fn,←⊂'return d;'
+             fn,←⊂'} '
+         :EndFor
+         fn2,←⊂'return d;'
+         fn2,←⊂'} '
+         fn,←fn2
+
+         :While 0≠≢indx
+             k←1⊃indx
+             indx~←k
+             cl ename cname eargs ret alw xfn←events[k;1 2 3 4 6 7 8]
+             :If (,'~')≡,cname~' '  ⍝ Bypass Event with C# part ~, as manual event
+                 :Continue
+             :EndIf
+             JSi←eventobjs[;⍳2]⍳cl ename
+             :If JSi>≢eventobjs ⋄ EJ2←EJ1←JS←0
+             :Else
+                 JS←'JS'≡∊eventobjs[JSi;4]
+                 EJ1←'EJ1'≡∊eventobjs[JSi;4]
+                 EJ2←'EJ2'≡∊eventobjs[JSi;4]
+             :EndIf
+             NotJS←~JS∨EJ1∨EJ2
+
+             :If 0≠≢cname~' :'
+                 cname⊆⍨←cname≠':'
+                 cname ctype←2↑cname
+                 ctype~←' '
+                 :If 0≠≢ctype
+                     ev←cname
+                     mindx←(cname,':')∘≡¨(1+≢cname)↑¨events[indx;3]
+                     k←∪k,mindx/indx
+                     indx~←k
+                 :Else ⋄ ev←ename
+                 :EndIf
+
+                 :If 0=≢eargs←' ''"'~⍨eargs
+                     :If JS ⋄ eargs←'object'
+                     :Else
+                         :If ret ⋄ eargs←'CancelEventArgs'
+                         :Else ⋄ eargs←'RoutedEventArgs'
+                         :EndIf
+                     :EndIf
+                 :ElseIf (##.Upper eargs)≡##.Upper'object' ⋄ eargs←'object'
+                 :Else ⋄ eargs,←'EventArgs'
+                 :EndIf
+
+                 fn,←NotJS/⊂(ret/'async '),'void Runon',ev,no,'(object sender, ',eargs,' e) {'
+                 fname←NotJS/'Runon',ev,no
+                 fn,←(EJ2∨EJ1∨JS)/⊂(ret/'async '),'void Runon',ev,no,'(object e) {'
+                 fname,←(EJ2∨EJ1∨JS)/'Runon',ev,no
+                 fn,←⊂'// Callback for event'
+                 fn,←⊂'Boolean AllReady = (Boolean)Application.Current.Resources["AllReady"];'
+                 fn,←⊂'if (AllReady) {'
+
+                 fn,←⊂'MethodInfo methodpre;'
+                 obji←eventobjs[;⍳2]⍳events[k;⍳2]
+                 fn,←⊂data,' dobj = (',data,') APL.GetInstance(this.SerialNo);'
+                 :If obji>≢eventobjs
+                     :If NotJS
+                         fn,←⊂based,' obj = (',based,') sender;'
+                     :Else ⍝ JS∨EJ1∨EJ2
+                         fn,←⊂based,' obj = (',based,') dobj.MJH_Self;'
+                     :EndIf
+                 :Else
+                     :If NotJS
+                         fn,←⊂based,' obj = (',based,') ',(∊eventobjs[obji;4]),';'
+                     :Else  ⍝ JS∨EJ1∨EJ2
+                         fn,←⊂based,' obj = (',based,') dobj.MJH_Self;'
+                     :EndIf
+                 :EndIf
+                 fn,←⊂'TransferString xstring = new TransferString();'
+                 fn,←⊂'xstring.Instance = dobj.Name;'
+                 fn,←⊂'xstring.Type = "QWCEventNoReturn";'
+                 :If 0=≢ctype
+                     fn,←⊂'string type = "";'
+                     fn,←⊂'xstring.Data = "',ev,'";'
+                     fn,←⊂'xstring.Class = dobj.MJH_ClassType;    // eg "qwcEditSingle"'
+                     fn,←⊂'methodpre = this.GetType().GetMethod("',∊ev,'_Pre");'
+                     fn,←⊂'if(methodpre != null) {'
+
+                     fn,←⊂'if (Utils.IsStatic(methodpre)) {'
+                     fn,←⊂'xstring = (TransferString)methodpre.Invoke(null, new Object[] {obj, e, xstring});'
+                     fn,←⊂'} else {'
+                     fn,←⊂'xstring = (TransferString)methodpre.Invoke(this, new Object[] {obj, e, xstring});'
+                     fn,←⊂'} '
+
+                     fn,←⊂'if(0 == xstring.Data.Length){ //indicates no event to process'
+                     fn,←⊂'return;'
+                     fn,←⊂'} '
+                     fn,←⊂'} '
+                 :Else
+                     fn,←⊂'string type = (string) Interop.ExecuteJavaScript("$0.reqType",e);;'
+                     elseif←'if'
+                     :For kx :In k
+                         evx cnamex←events[kx;2 3]
+                         cnamex←(1+≢cname)↓cnamex
+                         fn,←⊂elseif,' (type == "',cnamex,'") {'
+                         fn,←⊂'xstring.Data = "',evx,'";'
+                         fn,←⊂'} '
+                         elseif←'else if'
+                     :EndFor
+                 :EndIf
+                 fn,←⊂'if (0 != xstring.Data.Length) {'
+                 fn,←⊂'if (0 != type.Length) type = ",type = " + type;'
+                 fn,←⊂'string ds = TD.FromTransferString(xstring);'
+                 :If ret
+                     fn,←⊂'string dsreturn = await APL.CallWebSocketAndWait(ds);'
+                     fn,←⊂'TransferString d = TD.ToTransferString(dsreturn);'
+                     fn,←⊂'MethodInfo methodpost = this.GetType().GetMethod(d.Data + "_Post");'
+                     fn,←⊂'if (methodpost != null) {'
+                     :If ver2
+                         fn,←⊂'if (Utils.IsStatic(methodpost)) {'
+                         fn,←⊂'methodpost.Invoke(null, new Object[] { d, e });'
+                         fn,←⊂'} else {'
+                         fn,←⊂'methodpost.Invoke(this, new Object[] { d, e });'
+                         fn,←⊆'} '
+                     :EndIf
+                     fn,←⊆'} '
+                 :Else
+                     fn,←⊂'CSHTML5.Extensions.WebSockets.WebSocket webSocket = (CSHTML5.Extensions.WebSockets.WebSocket)Application.Current.Resources["WebSocket"];'
+                     fn,←⊂'webSocket.Send(ds);'
+                 :EndIf
+                 fn,←⊂'} '
+                 :If 0≠≢xfn
+                     fn,←⊂xfn,'(obj);'
+                 :EndIf
+                 fn,←⊂'}}'
+             :Else
+                 ev←ename
+                 ctype←''
+             :EndIf
+         :EndWhile
+
+        ⍝ Setup event handling
+         a←fields[;1 2]⍳data'IsDictEvent'
+         IsDictEvent←'1'∊a⊃fields[;4],⊂'0'   ⍝ IsDictEvent
+         a←fields[;1 2]⍳data'IsEJ1'
+         IsEJ1←'1'∊a⊃fields[;4],⊂'0'   ⍝ IsEJ1
+         a←fields[;1 2]⍳data'IsEJ2'
+         IsEJ2←'1'∊a⊃fields[;4],⊂'0'   ⍝ IsEJ2
+
+         fn,←⊂'public void ChangeValueEvent(',data,' s, string propertyName) {'
+         fn,←⊂based,' obj = ((MJH_CommonData)s).MJH_Self as ',based,';'
+         :If 0≠≢inds←⍸events[;1]∊⊂data
+             inds/⍨←0≠≢¨events[inds;3]
+             evts←events[inds;2],⊃2↑¨(events[inds;3]≠':')⊆¨events[inds;3]
+             evts[;3]←evts[;3]~¨' '
+             nx←⍸0≠≢¨evts[;3]
+             evts[nx;1 2]←evts[nx;2 1]
+             evts inds←(⊂⊂⍋evts[;1])⌷¨evts inds
+             m←(evts[;1]⍳evts[;1])=⍳≢evts
+             indsx←(+\m)⊆⍳≢inds
+             inds←(+\m)⊆inds
+             evs←0⍴⊂''
+             elseif←'if'
+             :For kx1 :In ⍳≢inds
+                 k←kx1⊃inds     ⍝ events
+                 nx←kx1⊃indsx   ⍝ evts
+                 :If ∨/m←0=events[k;7]
+                     ename←∊evts[1⊃m/nx;1]
+                     cname←' '~⍨∊evts[1⊃m/nx;2]
+                     :If IsDictEvent
+                         fnej,←⊂'MJH_EventNames.Add("',cname,'", "',ename,'");  // C# Event, qWC Event'
+                         fnej,←⊂'MJH_Events.Add("',ename,'", false);            // qWC Event, run Event handler'
+                         fnej,←⊂'MJH_Events.Add("on',ename,'", false);          // qWC Event, run onEvent handler'
+                     :EndIf
+                     :If 0≠≢cname
+                     :AndIf (,'~')≢,cname~' '  ⍝ Bypass Event with C# part ~, as manual event
+                         :If ∧/0=≢¨evts[nx;3] ⋄ en←,⊆,ename
+                         :Else
+                             en←,⊆,⊃,/,evts[nx;2]
+                             ename←cname
+                         :EndIf
+                         obj←'obj'
+                         obji←eventobjs[;⍳2]⍳events[1⊃m/k;⍳2]
+                         fn,←⊆'// For event   (eg) on',ename,' = / ',ename,' ='
+                         fn,←⊂elseif,' (propertyName == "',ename,'" || propertyName == "on',ename,'")'
+                         fn,←⊂'{ '
+                         fnx←'if ('
+                         :For ex :In en
+                             fnx,←'(s.on',ex,' == null || 0 == s.on',ex,'.Length) && (s.',ex,' == null || 0 == s.',ex,'.Length) &&'
+                         :EndFor
+                         fnx←¯2↓fnx
+                         fn,←⊂fnx,')'
+                         fn,←⊆'{   // If None set'
+                         fnx←'if ('
+                         :For ex :In en
+                             fnx,←'s.____on',ex,' || s.____',ex,'||'
+                         :EndFor
+                         fnx←¯2↓fnx
+                         fn,←⊂fnx,')'
+                         fn,←⊆'{  // if either was set before clear handler'
+                         :For ki :In m/k
+                             (cl ename cname xfn)←events[ki;(⍳3),8]
+
+                             JSi←eventobjs[;⍳2]⍳cl ename
+                             :If JSi>≢eventobjs ⋄ EJ2←EJ1←JS←0
+                             :Else
+                                 JS←'JS'≡∊eventobjs[JSi;4]
+                                 EJ1←'EJ1'≡∊eventobjs[JSi;4]
+                                 EJ2←'EJ2'≡∊eventobjs[JSi;4]
+                             :EndIf
+                             NotJS←~JS∨EJ1∨EJ2
+
+                             (cname ctype)←2↑(cname≠':')⊆cname
+                             ctype~←' '
+                             :If 0≠≢ctype ⋄ ename←cname
+                             :EndIf
+                             :If IsDictEvent
+                                 fn,←⊂'obj.MJH_Events["',ename,'"] = true;'
+                             :Else
+                                 :If NotJS
+                                     :If obji>≢eventobjs
+                                         fn,←⊆'obj.',cname,' -= Runon',ename,(⍕no),';'
+                                     :Else
+                                         fn,←⊆(∊eventobjs[obji;3]),'.',cname,' -= Runon',ename,(⍕no),';'
+                                     :EndIf
+                                 :ElseIf ver2∧EJ1
+                                     fn,←⊂'Interop.ExecuteJavaScript("$0.model.',cname,' = $1",',(∊eventobjs[obji;3]),'.UnderlyingJSInstance, "");'
+                                 :ElseIf ver2∧EJ2
+                                     :If ename≡'CellChange'
+                                         fnchange,←⊂'void RunChange_',(⊃classes[no;1]),'(object e) {'
+                                         fnchange,←⊂'Runon',ename,'(e);'
+                                         fnchange,←⊂'} '
+                                     :EndIf
+                                     fn,←⊂'Interop.ExecuteJavaScript("$0.removeEventListener(''',cname,''',$1)",',(∊eventobjs[obji;3]),'.UnderlyingJSInstance, (Action<object>) Runon',ename,(⍕no),');'
+                                 :ElseIf JS
+                                     fn,←⊂'Interop.ExecuteJavaScript("document.getElementById($0).removeEventListener(''',cname,''', $1)", ',(∊eventobjs[obji;3]),'.Id, (Action<object>) Runon',ename,(⍕no),');'
+                                 :Else
+                                     fn,←⊆(∊eventobjs[obji;3]),'.',cname,' -= Runon',ename,(⍕no),';'
+                                 :EndIf
+                             :EndIf
+                         :EndFor
+                         fn,←⊆(⊂'s.____on'),¨en,¨⊂' = false;'
+                         fn,←⊆(⊂'s.____'),¨en,¨⊂' = false;'
+                         fn,←⊆'}} else' '{  // One is set'
+                         fnx←'if ('
+                         :For ex :In en
+                             fnx,←'s.on',ex,' != null && 0 != s.on',ex,'.Length &&'
+                         :EndFor
+                         fnx←¯2↓fnx
+                         fn,←⊂fnx,')'
+                         fn,←⊆'{   // If on',ename,' set'
+                         fnx←'if (!('
+                         :For ex :In en
+                             fnx,←'s.____on',ex,' || s.____',ex,'||'
+                         :EndFor
+                         fnx←¯2↓fnx
+                         fn,←⊂fnx,'))'
+                         fn,←⊆'{  // neither previously set then set handler'
+                         evs←0⍴⊂''
+                         :For ki :In m/k
+                             (cl ename cname xfn)←events[ki;(⍳3),8]
+
+                             JSi←eventobjs[;⍳2]⍳cl ename
+                             :If JSi>≢eventobjs ⋄ EJ2←EJ1←JS←0
+                             :Else
+                                 JS←'JS'≡∊eventobjs[JSi;4]
+                                 EJ1←'EJ1'≡∊eventobjs[JSi;4]
+                                 EJ2←'EJ2'≡∊eventobjs[JSi;4]
+                             :EndIf
+                             NotJS←~JS∨EJ1∨EJ2
+
+                             (cname ctype)←2↑(cname≠':')⊆cname
+                             ctype~←' '
+                             :If 0≠≢ctype ⋄ ename←cname
+                             :EndIf
+                             :If ~(⊂cname ename)∊evs
+                                 evs,←⊂cname ename
+                                 :If IsDictEvent
+                                     fn,←⊂'obj.MJH_Events["',ename,'"] = true;'
+                                 :Else
+                                     :If NotJS
+                                         :If obji>≢eventobjs
+                                             fn,←⊆'obj.',cname,' += Runon',ename,(⍕no),';'
+                                         :Else
+                                             fn,←⊆(∊eventobjs[obji;3]),'.',cname,' += Runon',ename,(⍕no),';'
+                                         :EndIf
+                                     :ElseIf ver2∧EJ1     ⍝ fnejevents are set in CreateContinue2
+                                         fn,←⊂'Interop.ExecuteJavaScript("$0.model.',cname,' = $1",',(∊eventobjs[obji;3]),'.UnderlyingJSInstance, (Action<object>)Runon',ename,(⍕no),');'
+                                     :ElseIf ver2∧EJ2     ⍝ fnejevents are set in CreateContinue2
+                                         :If ename≡'CellChange'
+                                             fnchange,←⊂'void RunChange_',(⊃classes[no;1]),'(object e) {'
+                                             fnchange,←⊂'Runon',ename,'(e);'
+                                             fnchange,←⊂'} '
+                                         :EndIf
+                                         fn,←⊂'Interop.ExecuteJavaScript("$0.addEventListener(''',cname,''',$1)",',(∊eventobjs[obji;3]),'.UnderlyingJSInstance, (Action<object>) Runon',ename,(⍕no),');'
+                                     :ElseIf JS
+                                         fn,←⊂'Interop.ExecuteJavaScript("document.getElementById($0).addEventListener(''',cname,''', $1)", obj.Id ,(Action<object>) Runon',ename,(⍕no),');'
+                                     :Else
+                                         fn,←⊆'obj.',cname,' += Runon',ename,(⍕no),';'
+                                     :EndIf
+                                 :EndIf
+                             :EndIf
+                         :EndFor
+                         fn,←⊆(⊂'s.____on'),¨en,¨⊂' = true;'
+                         fn,←⊆'}}'
+                         fnx←'if ('
+                         :For ex :In en
+                             fnx,←'s.',ex,' != null && 0 != s.',ex,'.Length &&'
+                         :EndFor
+                         fnx←¯2↓fnx
+                         fn,←⊂fnx,')'
+                         fn,←⊆'{ // set ',ename
+                         fnx←'if (!('
+                         :For ex :In en
+                             fnx,←'s.____on',ex,' || s.____',ex,'||'
+                         :EndFor
+                         fnx←¯2↓fnx
+                         fn,←⊂fnx,'))'
+                         fn,←⊆'{  // neither set before so set handler'
+                         evs←0⍴⊂''
+                         :For ki :In m/k
+                             (cl ename cname xfn)←events[ki;(⍳3),8]
+
+                             JSi←eventobjs[;⍳2]⍳cl ename
+                             :If JSi>≢eventobjs ⋄ EJ2←EJ1←JS←0
+                             :Else
+                                 JS←'JS'≡∊eventobjs[JSi;4]
+                                 EJ1←'EJ1'≡∊eventobjs[JSi;4]
+                                 EJ2←'EJ2'≡∊eventobjs[JSi;4]
+                             :EndIf
+                             NotJS←~JS∨EJ1∨EJ2
+
+                             (cname ctype)←2↑(cname≠':')⊆cname
+                             ctype~←' '
+                             :If 0≠≢ctype ⋄ ename←cname
+                             :EndIf
+                             :If ~(⊂cname ename)∊evs
+                                 evs,←⊂cname ename
+                                 :If IsDictEvent
+                                     fn,←⊂'obj.MJH_Events["',ename,'"] = true;'
+                                 :Else
+                                     :If NotJS
+                                         :If obji>≢eventobjs
+                                             fn,←⊆'obj.',cname,' += Runon',ename,(⍕no),';'
+                                         :Else
+                                             fn,←⊆(∊eventobjs[obji;3]),'.',cname,' += Runon',ename,(⍕no),';'
+                                         :EndIf
+                                     :ElseIf ver2∧EJ1  ⍝ fnejevents are set in CreateContinue2
+                                         :If ename≡'CellChange'
+                                             fnchange,←⊂'void RunChange_',(⊃classes[no;1]),'(object e) {'
+                                             fnchange,←⊂'Runon',ename,'(e);'
+                                             fnchange,←⊂'} '
+                                         :EndIf
+                                         fn,←⊂'Interop.ExecuteJavaScript("$0.model.',cname,' = $1", ',(∊eventobjs[obji;3]),'.UnderlyingJSInstance, (Action<object>)Runon',ename,(⍕no),');'
+                                     :ElseIf ver2∧EJ2  ⍝ fnejevents are set in CreateContinue2
+                                         fn,←⊂'Interop.ExecuteJavaScript("$0.addEventListener(''',cname,''',$1)", ',(∊eventobjs[obji;3]),'.UnderlyingJSInstance, (Action<object>) Runon',ename,(⍕no),');'
+                                     :ElseIf JS
+                                         fn,←⊂'Interop.ExecuteJavaScript("document.getElementById($0).addEventListener(''',cname,''', $1)", obj.Id, (Action<object>) Runon',ename,(⍕no),');'
+                                     :Else
+                                         fn,←⊆'obj.',cname,' += Runon',ename,(⍕no),';'
+                                     :EndIf
+                                 :EndIf
+                             :EndIf
+                         :EndFor
+                         fn,←⊆(⊂'s.____'),¨en,¨⊂' = true;'
+                         fn,←⊆'}}}'
+                         fn,←⊂'} '
+                         elseif←'else if'
+                     :EndIf
+                 :EndIf
+             :EndFor
+         :EndIf
+         fn,←⊂'} '
+         fn,←fnchange
+         fnchange←0⍴⊂''
+     ⍝ SetupYFields
+      ⍝   :If ∨/m←('V'∊¨fields[;5])∧fields[;1]∊⊂data
+      ⍝      fn,←⊆('private void SetupYFields(',data,' data)') '{ '
+      ⍝      :For j :In ⍸m
+      ⍝          type←GetType ⊃fields[j;3]
+      ⍝          value←GetValue fields[j;3 4]
+      ⍝          :If ∨/'<'∊1⊃type
+      ⍝              fn,←⊂'data.',(⊃fields[j;2]),'= new ',(1⊃type),'();'
+      ⍝          :Else
+      ⍝              fn,←⊂'data.',(⊃fields[j;2]),'= (',(1⊃type),') ', value,';'
+      ⍝          :EndIf
+      ⍝      :EndFor
+      ⍝      fn,←⊂'} '
+      ⍝   :EndIf
+     ⍝ SetupBinding
+         fn,←⊆('private void SetupBinding(',data,' data)')'{ '
+         bfields←⊃∪↓bfields
+         :For j :In ⍸bfields[;1]≡¨⊂data
+             var←'mybinding',⍕j
+             apl csharp type path converter←bfields[j;1+⍳5]
+             csharp←'.'(≠⊆⊢)csharp
+             type←('"'''∊⍨1↑type)↓type
+             type←(-'"'''∊⍨¯1↑type)↓type
+             type←type⊆⍨' '≠type
+             type,←(0=≢type)/⊂based
+             path←path⊆⍨'.'≠path
+             fn,←⊂'Binding ',var,' = new Binding("',apl,'");'
+             fn,←⊂var,'.Mode = BindingMode.TwoWay;'
+             :If 0≠≢converter
+                 fn,←⊂var,'.Converter = new ',converter,'();'
+             :EndIf
+             st←'((',based,') data.MJH_Self)'
+             :If 1=≢csharp
+                 end←'SetBinding(',(type⊃⍨≢type),'.',(1⊃csharp),'Property, ',var,');'
+             :Else
+                 end←'SetBinding(',(1⊃csharp),'.',(3⊃csharp),'Property, ',var,');'
+             :EndIf
+             :If 0=≢path
+                 :If 1=≢csharp
+                     fn,←⊂st,'.',end
+                 :Else
+                     fn,←⊂'((',(1⊃csharp),')',st,'.',(2⊃csharp),').',end
+                 :EndIf
+             :Else
+                 :If (≢type)≠≢path
+                     'Invalid definitions' ⋄ ∘∘∘
+                 :EndIf
+                 st,←'.'
+                 :For ind :In ⍳≢type
+                     st,←(ind⊃path),').'
+                     st,⍨←'((',(ind⊃type),')'
+                 :EndFor
+                 fn,←⊂st,end
+             :EndIf
+         :EndFor
+         fn,←⊂'} '
+         text←'' 'UTF-8-NOBOM'(13 10)
+         style←fields[;⍳2]⍳data'Style'
+         style←style⊃fields[;4],⊂''
+         fn2←0⍴⊂''
+         :If ⎕NEXISTS file←dir,'_Style_Insert.txt',⍨name↓⍨-≢style
+             fn2←##.dlb¨##.PutSpaces¨1⊃text←⎕NGET 1,⍨⊂file
+         :EndIf
+         :If ⎕NEXISTS file←dir,name,'_Insert.txt'
+             fn2,←##.dlb¨##.PutSpaces¨1⊃text←⎕NGET 1,⍨⊂file
+         :EndIf
+         fn2←'_Style'⎕R style⊢fn2
+         using←classvars←0⍴⊂''
+         :If 0≠≢mi←⍸,'using '∘≡¨6↑¨fn2
+             using,←fn2[mi]
+             fn2/⍨←~mi∊⍨⍳⍴fn2
+             a←¯1+fn⍳⊂'// Insert using'
+             fn←(a↑fn),using,a↓fn
+         :EndIf
+         :If 0≠≢mi←⍸,':CLASS '∘≡¨##.Upper 7↑¨fn2
+             classvars←7↓¨fn2[mi]
+             fn2/⍨←~mi∊⍨⍳≢fn2
+         :EndIf
+         mi←fn⍳⊂'// Insert classvars here'
+         fn←((mi-1)↑fn),classvars,mi↓fn
+         fn,←fn2
+         fn←BuildFileInsertSend fn
+         fn,←⊂'}}'
+         (1⊃text)←fn
+         x←text ⎕NPUT 1,⍨⊂dirbind,name,'.cs'
+         '* File ',name,'.cs written'
+         :If IsDictEvent
+             :If ~(⊂based)∊basedondone
+                 basedondone,←⊂based
+                 :If ⎕NEXISTS dirapl,based,'.xaml.cs'
+                     text←⎕NGET 1,⍨⊂dirapl,based,'.xaml.cs'
+                     tx←1⊃text
+                     txt←tx~¨⊂' ',⎕UCS 5 9
+                     i2←txt⍳⊂'InitializeComponent();'
+                     fnej←∪fnej
+                     fnej,⍨←⊂'MJH_EventNames = new Dictionary<string, string>();'
+                     fnej,⍨←⊂'MJH_Events = new Dictionary<string, bool>();'
+                     tx←(i2↑tx),fnej,i2↓tx
+                     a←'public',based
+                     b←⊆'public Dictionary<string, string> MJH_EventNames;'
+                     b,←⊆'public Dictionary<string, bool> MJH_Events;'
+                     i2←((≢a)↑¨txt)⍳⊂a
+                     tx←((i2-1)↑tx),b,(i2-1)↓tx
+                     a←'namespaceAPLControls'
+                     b←⊆'using System.Collections.Generic;  // Dictionary'
+                     i2←((≢a)↑¨txt)⍳⊂a
+                     tx←((i2-2)↑tx),b,(i2-2)↓tx
+                     (1⊃text)←tx
+                     x←text ⎕NPUT 1,⍨⊂dirapl,based,'.xaml.cs'
+                 :Else
+                     '? Not processed "',dirapl,based,'.xaml.cs"'
+                 :EndIf
+             :EndIf
+         :EndIf
+     :EndFor
+     fn←⊂'r←IsClassLoaded name'
+     :If 0=≢classesloaded
+         fn,←⊂'r←1'
+     :Else
+         fn,←⊂'r←(⊂name)∊⊆',⍕'''',¨classesloaded,¨''''
+     :EndIf
+     fn,←⊂'⍝ c mjh Autofixed'
+     'IsClassLoaded'CheckDefined #.MJH_WS.⎕FX fn
+
+     fn←⊂'r←IsSlowCreate name'
+   ⍝  fn,←⊂'r←(⊂name)∊,⊆',isslow
+     fn,←⊂'r←0'
+     fn,←⊂'⍝ c mjh Autofixed'
+     'IsSlowCreate'CheckDefined #.MJH_WS.⎕FX fn
+
+ :EndIf

@@ -1,0 +1,15 @@
+ r←obj mjh_LoadClass ra;a;b
+ ⍝ r ←→ Name of Class to be fixed
+ ⍝
+ r←''
+ :Trap 0
+     a←1⊃⎕NGET 1,⍨⊂ra,'.aplc'
+     b←obj.⎕FIX a
+     :If 9≠⎕NC'b'
+         mjh_Out'? Class ',ra,' not defined'
+     :Else
+         r←ra
+     :EndIf
+ :Else
+     mjh_Out'? Class ',ra,' not defined'
+ :EndTrap

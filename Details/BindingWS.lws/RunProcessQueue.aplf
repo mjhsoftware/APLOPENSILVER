@@ -1,0 +1,45 @@
+ RunProcessQueue ra;m;d;type;ind;ind1;ind2;index;n;thread;dqdata;indexio;typeio
+ ⍝ ra ←→ Currently empty to allow for Threading
+ ⍝       DataBind.LastRead = Snapshot Timestamp where everything earlier processed, anything after ignored
+ ⍝                           Designed to stop one task dominating queue processing - all transactions processed in blocks
+ ⍝                           When block completes LastRead is moved on to current timestamp
+ ⍝       DataBind.LastSet  = When the PutBuffer last ran, if nothing in queue then 0 otherwise a timestamp which must be less than LastRead to be considered
+ ⍝       Data.Threads      = Current Thread for Index/type - ensures serialization of transaction processing but in parallel with other connections / load balancers
+ ⍝
+ :While ~Stop                                                                 ⍝ #.MJH_WS.Stop stops queue processing
+    (ind1 ind2)←⍳2
+     :Repeat                                                                  ⍝ to restart or load balance use #.MJH_WS.RunProcessQueue&⍬,
+  ⍝       :Hold 'DataBind'                                                    ⍝ multiple instances can run if transactions large, normally just 1
+             DataBind.Threads×←DataBind.Threads∊⎕TNUMS                        ⍝ Clear Threads no longer in use
+             DataBind.LastRead←MakeDate                                       ⍝ LastRead is now current time
+  ⍝       :EndHold
+         DataBind.DQThreads×←DataBind.DQThreads∊⎕TNUMS                        ⍝ Clear DQThreads no longer in use
+
+         m←(DataBind.LastSet≠0)∧0=DataBind.Threads                            ⍝ Lines that can process this loop as the main thread
+         m[ind1;]∨←({0≠≢⍵}¨DataBind.DQ)∧0=DataBind.DQThreads                  ⍝ Check if qDQ in use, and can use the DQ thread
+         n←{⎕ml←3 ⋄ ⊃∨/0≠≢¨¨⍵} TransBuffer TransBufferD
+         m[ind1;]∨←n∧~m[ind1;]                                                ⍝ Buffer still has content when qDQ blocking thread, events still run
+         :If ∧/~∨⌿m ⋄ :Leave                                                  ⍝ If not ready or none
+         :EndIf
+         ind←⍉(⍴m){⎕IO←1 ⋄ 1+⍺⊤⍵-1}⍸,m                                        ⍝ Matrix indices type,[1.5]index
+         :For (type index) :In ↓ind                                           ⍝ Process each type/index, index is based on ⎕io 1
+             indexio←index-⎕io=0
+             typeio←type-⎕io=0
+             :While 0≠≢d←GetBuffer index type                                 ⍝ If d is empty then queue moves on to next pairing
+                thread←index ProcessTransThread&d                             ⍝ Process transaction in queue, record thread id
+                :If 0=DataBind.Threads[typeio;index]
+                    DataBind.Threads[typeio;indexio]←thread
+                :Else
+                    DataBind.DQThreads[indexio]←thread
+                 :endif
+             :EndWhile
+         :EndFor
+         :Hold 'DataBind'
+             ind←ind[;ind1]{⊂⍵}⌸ind[;ind2]                                    ⍝ Unique normal connections processed
+             DataBind.LastSet[ind1;(0=≢¨TransBuffer[ind1⊃ind])/ind1⊃ind]←0
+             DataBind.LastSet[ind2;(0=≢¨TransBufferD[ind1⊃ind])/ind1⊃ind]←0
+         :EndHold
+     :EndRepeat
+     :If ~∨/,×DataBind.LastSet ⋄ SetTGet QTPut
+     :EndIf
+ :EndWhile

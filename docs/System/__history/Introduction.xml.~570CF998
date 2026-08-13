@@ -1,0 +1,118 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="../helpproject.xsl" ?>
+<topic template="Default" lasteditedby="micha" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../helpproject.xsd">
+  <title translate="true">Introduction</title>
+  <body>
+    <header>
+      <para styleclass="Heading1"><text styleclass="Heading1" translate="true">Introduction</text></para>
+    </header>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The system is developed to be cross platform and as flexible as possible. It is built on a generic framework which can support several modes of operation.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Defintions:</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">A </text><text styleclass="Normal" style="font-weight:bold;" translate="true">name</text><text styleclass="Normal" translate="true"> in black indicates it is available now while a </text><text styleclass="Normal" style="font-weight:bold; color:#f79646;" translate="true">name</text><text styleclass="Normal" translate="true"> in orange indicates a planned extension.</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">&#32;</text></para>
+    <para styleclass="Normal"><table styleclass="Default" rowcount="7" colcount="2">
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text styleclass="Normal" style="font-weight:bold;" translate="true">workspace</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal"><text styleclass="Normal" translate="true">A </text><text styleclass="Normal" style="font-weight:bold;" translate="true">workspace</text><text styleclass="Normal" translate="true"> is an instance of the system code running as a Conga Web Sockets Server listening on a given port. It is a standard Dyalog APL workspace containing two namespace called #.MJH_WS and #.Conga. &#160;</text></para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text styleclass="Normal" style="font-weight:bold;" translate="true">client</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal"><text styleclass="Normal" translate="true">A client is the other end of the Web Socket connection (whether indirect (safe behind the firewall) through a standard Web Server like NGINX or direct where the client is fed static pages by the Web Server and the client connects directly with the workspace through the firewall using Web Sockets. The connection is not important system wise but is a consideration for security and an indirect connection is always recommended. </text></para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text styleclass="Normal" style="font-weight:bold;" translate="true">data</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal"><text styleclass="Normal" translate="true">A </text><text styleclass="Normal" style="font-weight:bold;" translate="true">data</text><text styleclass="Normal" translate="true"> instance is a complete view of the data shared beteen the </text><text styleclass="Normal" style="font-weight:bold;" translate="true">workspace</text><text styleclass="Normal" translate="true"> and the </text><text styleclass="Normal" style="font-weight:bold;" translate="true">client</text><text styleclass="Normal" translate="true"> that the web sockets connection can manipulate. A change to a data </text><text styleclass="Normal" style="font-weight:bold;" translate="true">property</text><text styleclass="Normal" translate="true"> is expected to change the GUI in the client or cause an action in the server. The </text><text styleclass="Normal" style="font-weight:bold;" translate="true">data</text><text styleclass="Normal" translate="true"> instance contains two instances a shared one </text><text styleclass="Normal" style="font-weight:bold;" translate="true">sdata</text><text styleclass="Normal" translate="true"> and an idividual one </text><text styleclass="Normal" style="font-weight:bold;" translate="true">idata</text><text styleclass="Normal" translate="true">. Others may be added if necessary, one predicted will be collaborated or </text><text styleclass="Normal" style="font-weight:bold;" translate="true">cdata.</text></para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text styleclass="Normal" style="font-weight:bold;" translate="true">property</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal"><text styleclass="Normal" translate="true">A </text><text styleclass="Normal" style="font-weight:bold;" translate="true">property</text><text styleclass="Normal" translate="true"> is an instance of data which has meaning, such a character vector Title or a vector of character vectors for Items, etc</text></para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text styleclass="Normal" style="font-weight:bold;" translate="true">idata</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal"><text styleclass="Normal" translate="true">A collection of properties which are not shared with other users </text></para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text styleclass="Normal" style="font-weight:bold;" translate="true">sdata</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal"><text styleclass="Normal" translate="true">A colection of properties which are shared with </text><text styleclass="Normal" style="font-weight:bold;" translate="true">ALL</text><text styleclass="Normal" translate="true"> users, one user changes these and all user&apos;s </text><text styleclass="Normal" style="font-weight:bold;" translate="true">clients</text><text styleclass="Normal" translate="true"> see the change.</text></para>
+        </td>
+      </tr>
+      <tr style="vertical-align:top">
+        <td style="width:98px;">
+          <para styleclass="Normal"><text styleclass="Normal" style="font-weight:bold; color:#f79646;" translate="true">cdata</text></para>
+        </td>
+        <td style="width:937px;">
+          <para styleclass="Normal"><text styleclass="Normal" translate="true">Will be a collection of data properties which temporarily overlay the ones with the same name in </text><text styleclass="Normal" style="font-weight:bold;" translate="true">idata</text><text styleclass="Normal" translate="true">, the user will be able to control who has access to overlay their own properties with these. </text><text styleclass="Normal" style="font-weight:bold; color:#f79646;" translate="true">cdata</text><text styleclass="Normal" translate="true"> allows any number of users to collaborate using the same data while retaining their original. After collaboration </text><text styleclass="Normal" style="font-weight:bold; color:#f79646;" translate="true">cdata</text><text styleclass="Normal" translate="true"> can be discarded and the user return to the original </text><text styleclass="Normal" style="font-weight:bold;" translate="true">idata</text><text styleclass="Normal" translate="true"> or </text><text styleclass="Normal" style="font-weight:bold; color:#f79646;" translate="true">cdata</text><text styleclass="Normal" translate="true"> can be merged with </text><text styleclass="Normal" style="font-weight:bold;" translate="true">idata</text><text styleclass="Normal" translate="true"> so keeping </text><text styleclass="Normal" style="font-weight:bold; color:#f79646;" translate="true">cdata</text><text styleclass="Normal" translate="true">. </text></para>
+        </td>
+      </tr>
+    </table></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">&#32;</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The modes are;</text></para>
+    <para styleclass="Normal"></para>
+    <list id="0" type="ol" listtype="decimal" formatstring="&#37;&#48;&#58;&#115;&#46;" format-charset="DEFAULT_CHARSET" levelreset="true" legalstyle="false" startfrom="1" styleclass="Normal" style="font-family:&apos;Segoe UI&apos;; font-size:11pt; color:#000000;">
+      <li styleclass="Normal"><text styleclass="Normal" translate="true">where data is truly individual and segregated so there can be many users each working in parallel with their own instance. This allows multiple users to use one or more workspaces/servers.</text></li>
+      <li styleclass="Normal"><text styleclass="Normal" translate="true">where data is wholly shared such that there is one instance of the data available to all users. Currently this is provided by one workspace on one server. </text></li>
+    </list>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The design will support multiple workspaces running on multiple servers. A table will list the valid servers and port numbers. The system will be able to load balance across the workspaces/servers. Currently these modes to support several servers and several workspaces. Whereas mode 1 naturally falls into this category. Mode 2 does not. Once an instance shares even 1 part of the instance the data is currently restricted to one workspace on one server.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The desing &#160;</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true"> modes into being wholly shared and spread across several work</text></para>
+    <list id="0" type="ol" listtype="decimal" formatstring="&#37;&#48;&#58;&#115;&#46;" format-charset="DEFAULT_CHARSET" levelreset="true" legalstyle="false" startfrom="1" styleclass="Normal" style="font-family:&apos;Segoe UI&apos;; font-size:11pt; color:#000000;">
+      <li styleclass="Normal"><text styleclass="Normal" translate="true">&#32;</text></li>
+    </list>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">model which &#160;</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">It is designed to allow &#160;independent users running in parallel with a complete set of their own data separated from any other user&apos;s data even though they may share the same workspace on the server, independent workspaces or a different server.</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Under the same conditions certain data specified by the system desiginer camanaging a groups of users managing their own subset of data their cooperation through to some parts of the system data being shared across the system for all users. &#160;</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Each part of the access being controlled and maintained by the users.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">It can be used as an emulation of desktop applications moved to the cloud or to a modern interface that any web page designer would welcome. </text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">It is a Web Sockets solution between a client and a server, either locally or across any form of network, including the Internet.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The server side is written 100% using Dyalog APL.</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The client side is written in a mixture of C#, Javascript, HTML5 and CSS.</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The connection is served using the Dyalog Conga application to connect the APL at the server end to a C# web socket connection at the client end.</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The server static files and the dynamic JavaScript files are served up by a standard web server or by the internal web server in the Dyalog HTMLRenderer for local use.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The server is 100% Dyalog APL, including the Web Socket connection.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The client end is C# compiled into HTML5, CSS and Javascript using a product from Userware (CSHTML5.com).</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">There are also embeded JavaScript calls in the C#</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Some of the controls are native to CSHTML5, these will be referred to as CSHTML5 controls</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Some of the controls are supplied by Syncfusion and used JQuery these are referred to as the EJ1 controls </text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Some of the controls are native JavaScript controls and are referred to as JS controls</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Some of the controls WILL be the new Syncfusion controls which dont use JQuery, these will be referred to as EJ2 controls.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">All of the client parts are compiled and merged into code that can be run in a browser or HTMLRenderer control.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">All of the client files are served up by a standard Web Server and the dynamic features served by the Web Socket server. </text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">&#32;</text></para>
+  </body>
+</topic>

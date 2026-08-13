@@ -1,0 +1,81 @@
+ Set_E_APLItem_2 am;m;name;value;User;inst;olddata;j;MJH_ProcessList;a;ns;⎕PP;nosendback;i;da;instance;index;vd;mi;ind;ty
+⍝ Normal Integer scalar Set property
+ :Access Public Instance
+ (name value)←am.(Name NewValue)
+ :If 0=ty←10|⎕DR value ⋄ value←,⊂,⊂value
+ :ElseIf 6=ty
+     :If 2=|{⎕ML←3 ⋄ ≡⍵}value←,value
+         :If 0=10|⎕DR 1⊃value
+             value←,⊂,value
+         :ElseIf (⊂name)∊MJH_IOFlds
+             value+←⎕IO=0
+         :EndIf
+     :EndIf
+ :Else
+     value←↓(¯2↑1 1,⍴value)⍴value
+     :If (⊂name)∊MJH_IOFlds
+         value+←⎕IO=0
+     :EndIf
+ :EndIf
+
+ :If (⊂am.Name)∊⊆MJH_SendData                                ⍝ Is Name in list to update?
+ :OrIf (⊂am.Name)∊⊆MJH_ModeX                                 ⍝ If Mode X = process always
+     mi←1 ⋄ ind←¯1
+ :Else
+     :If 0=⎕NC'_',name ⋄ ind←¯1 ⋄ mi←1
+     :Else
+         vd←⍎'_',name
+         :If (⍴value)≢⍴vd ⋄ ind←¯1 ⋄ mi←1
+         :ElseIf (⍴¨value)≢⍴¨vd ⋄ ind←¯1 ⋄ mi←1
+         :ElseIf ∨/m←{⎕ML←3 ⋄ ⊃⍵},/mi←,value≢¨¨vd
+             :If (0.5×⍴m)<+/m ⋄ mi←1 ⋄ ind←¯1
+             :Else
+                 ind←⍸¨,¨mi                  ⍝ Indices into each nested vector of changes
+                 ind+←0,(¯1+⍴ind)⍴{⎕ML←3 ⋄ ⊃⍵}⌈/⍴¨value
+                 ind←{⎕ML←3 ⋄ ⊃⍵},/ind
+             :EndIf
+         :Else ⋄ mi←0 ⋄ ind←⍬
+         :EndIf
+     :EndIf
+ :EndIf
+ :If ∨/⊃,/mi
+     MJH_SendData~←⊂name                                   ⍝ Remove marked for update
+     SendProcessList name
+     :If 0=⎕NC'MJH_NoUpdate'
+     :OrIf ~MJH_NoUpdate∊⍨⊂name
+         :If ¯1∊⍨1↑ind                                         ⍝ All indices
+             ⍎'_',name,'←value'                                  ⍝ Overwrite all the data
+         :ElseIf 1=≡ind                                        ⍝ -2 -3 etc
+             ⍎'(mi/¨_',name,')←mi/¨value'                       ⍝ Update according to indices
+         :Else                                                 ⍝ Indices into changes
+             ⍎'mi/¨_',name,'←mi/¨value'                         ⍝ Update value using indices
+         :EndIf
+     :Else
+         MJH_NoUpdate~←⊂name
+         :Return
+     :EndIf
+     instance←⎕THIS
+     :If 9=⎕NC'instance' ⋄ instance←instance.MJH_Instance
+     :EndIf
+     ⍝    MJH_ClassName←'qwcButtonPush_Data'
+     ns←NewTransferString MJH_ClassName instance name
+     ns.Extras←⍕(1⊃⍴value),({⎕ML←3 ⋄ ⊃⍵},/⍴¨value),{⎕ML←3 ⋄ ⊃⍵},/⍴¨value        ⍝ rows, max wi{dth, actual width(s)
+     delims2←'[mjh]'
+     ns.Data←(-≢delims2)↓{⎕ML←3 ⋄ ⊃⍵},/{(delims2/⍨0≠≢a),⍨a←AI2String ⍵}¨mi/¨value
+     ns.Index←AdjToIO ind                                ⍝ Indices
+      ⍝ Index is a Global in the namespace, index into sessions
+     :Trap 2 debug 0
+         ⍎'nosendback←0=MJH_MJH_',name                     ⍝ nosendback = 0 means send data to server, 1 is don't
+     :Else ⋄ nosendback←1
+     :EndTrap
+     :If 0≠⎕NC⊂'MJH_SerialNo' ⋄ ns.SerialNo←MJH_SerialNo
+     :EndIf
+     :Trap 2 debug 0
+         (MJH_Index nosendback)SendNS ns
+     :EndTrap
+     ⍎'MJH_MJH_',name,'←1'                                 ⍝ Set to return data sets to server
+     User←0 GetUser MJH_Index                              ⍝ Get User
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS name value ind
+     :If MJH_ProcessList ⋄ ProcessList←1
+     :EndIf
+ :EndIf

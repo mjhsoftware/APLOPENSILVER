@@ -1,0 +1,64 @@
+ ServerStart ra;⎕IO
+⍝ ra ←→ Server name
+⍝ Initialization of Data binding
+⍝
+ ⎕IO←1
+ Transactions←0⍴⊂0 7⍴⊂''                 ⍝ Table of Transactions
+ MaxTransaction←0⍴0                      ⍝ Max Transaction number
+ TransBuffer←0⍴⊂''                       ⍝ Main Queue buffers
+ TransBufferD←0⍴⊂''                      ⍝ Direct Buffer, Queue jumping
+ QTPut←10000                             ⍝ RunProcessQueue TGet
+ TransTPuts←QTPut+1                      ⍝ Start of the Transaction TGet/TPut
+ ⍝
+ TransactionWaits←0⍴0                    ⍝ Used by TGET to wait in threads (List of availabvle TGet/TPut values)
+
+ DataBind←⎕NS''                          ⍝ Initialize the Data Binding
+⍝ Set default Session handling
+ DataBind.Binding←⍬                      ⍝ Instances
+ DataBind.Hidden←⍬                       ⍝ Instances MJH_xxx
+ DataBind.Binding0←⍬                     ⍝ Shared
+ DataBind.Users←0 2⍴0 ''                 ⍝ List of User ids and names
+                                         ⍝ [;1] = Id
+                                         ⍝ [;2] = User/Connection name
+ DataBind.BufferFlg←0⍴0
+ DataBind.Buffer←0⍴⊂⍬
+ DataBind.Buffer0Flg←0
+ DataBind.Buffer0←⍬
+
+ DataBind.DQ←0⍴⊂0 6⍴(0⍴⊂'') 0 0 0 '' 0   ⍝ qDQ Data, top down processing for nested qDQs
+                                         ⍝ [;1] ←→ Objects as part of right arg to qDQ
+                                         ⍝ [;2] ←→ Id for DQ name, 'MJH_DQn' where n is Id
+                                         ⍝ [;3] ←→ ZIndex
+                                         ⍝ [;4] ←→ TGet reference
+                                         ⍝ [;5] ←→ data returned from qDQ on exit
+                                         ⍝ [;6] ←→ Did TGET timeout, 0 = yes; 1 = No
+ DataBind.Connect←0⍴0                    ⍝ Number of WebSockets connected (currently 2)
+
+ DataBind.LastSet←2 0⍴0                  ⍝ Last time queues set - Set by PutBuffer
+ DataBind.Threads←2 0⍴0                  ⍝ Thread running Users callbacks (serially)
+ DataBind.DQThreads←0⍴0                  ⍝ DQ Thread running Users callbacks (serially)
+
+ DataBind.CSConnection←0⍴⊂''             ⍝ Connection to Client Server
+                                         ⍝ [;1] ←→ TokenId
+                                         ⍝ [;2] ←→ Client WS connection
+
+ Stop←0                                  ⍝ Stops the qWC Server(s)
+
+ Common←⎕NS''                            ⍝ Initialize the Common communications
+ Common.Root←{(1-⌊/'/\'⍳⍨⌽⍵)↓⍵}⎕WSID     ⍝ Root ws
+ Common.Sessions←0⍴⊂⍬
+ Common.Connections←⍬                    ⍝ Initialize the Sessions, Odd Indices = Queue, Even=Direct
+
+ :If 0≠⎕NC'GS'
+     GS.TransRes←0 2⍴0                   ⍝ Used by scaling to get responses from Global Server,
+                                               ⍝ [;1] = Transaction ref
+                                               ⍝ [;2] = Response from server
+     GS.Stop←0                           ⍝ Stops the Global Server
+     GS.ServerConnect                    ⍝ Global Server
+ :Else
+     MaxId←0                             ⍝ Max Id if no Global Server
+ :EndIf
+
+ RunSetupShared
+
+ RunProcessQueue&''

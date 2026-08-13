@@ -1,0 +1,84 @@
+ r←SetSizeForm(name value);sz;coord;titlesz;User;p;flg;m;n;pos
+ titlesz←2↑GetTitleSize''
+ sz←(GetSize Parent)-titlesz
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :Select ⍬⍴State
+     :Case 0  ⍝ Normal
+         :If ∧/m←⍬ ⍬≢¨value
+             r←⌊0.5+(-2↑_MenuHeight)+0.01×value×sz
+         :Else
+             r←SizePixel
+             (m/r)←⌊0.5+m/(-2↑_MenuHeight)+0.01×value×sz
+         :EndIf
+         _Size←r
+         _LastSize←r
+         :If ~MJH_NoUpdateDefault∊⍨⊂name
+             _MJH_Size←r
+         :EndIf
+     :Case 1 ⍝ Minimized
+         r←⌊0.5+0.01×value×sz
+     :Case 2 ⍝ Max
+         pos←(2↑titlesz)+2↑_MenuHeight
+         r←sz-pos
+     :Case 3
+         pos←(2↑titlesz)+2↑_MenuHeight
+         User←GetUser MJH_Index
+         r←User.qwc_Root.(FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+         r-←pos
+     :Case 4  ⍝ Full Page
+         pos←(2↑titlesz)+2↑_MenuHeight
+         User←GetUser MJH_Index
+         r←pos+User.qwc_Root.(FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+     :EndSelect
+ :Case 'Pixel'
+     :Select ⍬⍴State
+     :Case 0  ⍝ Normal
+         :If ∧/m←⍬ ⍬≢¨value
+             r←⌊0.5+value-2↑MenuHeight
+         :Else
+             r←SizePixel
+             (m/r)←⌊0.5+m/value-2↑MenuHeight
+         :EndIf
+         _Size←r
+         _LastSize←r
+         :If ~MJH_NoUpdateDefault∊⍨⊂name
+             _MJH_Size←r
+         :EndIf
+     :Case 1 ⍝ Minimized
+         r←⌊0.5+0.01×value×sz
+     :Case 2 ⍝ Max
+         pos←(2↑titlesz)+2↑_MenuHeight
+         r←sz-pos
+     :Case 3
+         User←GetUser MJH_Index
+         pos←(2↑titlesz)+2↑_MenuHeight
+         r←User.qwc_Root.(FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+         r-←pos
+     :Case 4  ⍝ Full Page
+         pos←(2↑titlesz)+2↑_MenuHeight
+         User←GetUser MJH_Index
+         r←pos+User.qwc_Root.(FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+     :EndSelect
+ :Else   ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',coord,'''' ⋄ ∘∘∘
+ :EndSelect
+⍝ p←⌽pos-titlesz
+⍝ :If p≢2↑_Margin
+⍝     (2↑Margin)←p
+⍝ :EndIf
+ flg←0
+ :If (_Height,_Width)≢r+titlesz+2↑MenuHeight
+     (Height Width)←r+titlesz+2↑MenuHeight
+     flg←1
+ :EndIf
+ :If r≢_ClientHeight _ClientWidth
+     (ClientHeight ClientWidth)←r-2↑MenuHeight
+     flg←1
+ :EndIf
+ :If flg
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'_Size ¯1
+ :EndIf

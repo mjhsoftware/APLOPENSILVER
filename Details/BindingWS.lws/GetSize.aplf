@@ -1,0 +1,54 @@
+ r←GetSize instance;ratio;ht;h;w;psize;parent;sz;oldpixel;⎕IO;⎕ML;⎕TRAP
+ ⎕IO ⎕ML←1 3
+ instance~←' '
+ sz←'#'#.qWG'ScreenSize'
+ :Trap 0   ⍝ Catches non GUI namesapces where Size is reported as screen size
+     :If 0=≢instance
+     :OrIf ∧/instance∊'#.'
+         r←sz
+     :Else
+         :Trap 2 debug 0
+             h←instance #.qWG'Height'
+             :If '[NULL]'≡Upper⍕h
+             :OrIf 'NAN'≡Upper⍕h
+                 h←1⊃sz
+             :EndIf
+         :Else
+             parent←instance↑⍨0⌈¯1+¯1↑⍸,instance='.'
+             :Trap 2 debug 0
+                 psize←parent #.qWG'Height' 'Width'
+             :Else
+                 ratio←GetSizeType instance #.qWG'Type'
+                 psize←ratio×GetSize parent
+             :EndTrap
+             h←1⊃psize
+         :EndTrap
+         :Trap 2 debug 0
+             w←instance #.qWG'Width'
+             :If '[NULL]'≡Upper⍕w
+             :OrIf 'NAN'≡Upper⍕w
+                 w←2⊃sz
+             :EndIf
+         :Else
+             parent←instance↑⍨0⌈¯1+¯1↑⍸,instance='.'
+             :Trap 2 debug 0
+                 psize←parent #.qWG'Height' 'Width'
+             :Else
+                 ratio←GetSizeType instance #.qWG'Type'
+                 psize←ratio×GetSize parent
+             :EndTrap
+             w←2⊃psize
+         :EndTrap
+         :Trap 2 debug 0
+             :If ''≡ht←GetTitleSize instance
+                 ht←0
+             :EndIf
+         :Else ⋄ ht←0
+         :EndTrap
+         h←GetNumeric h
+         w←GetNumeric w
+         r←⌊0.5+(h-ht),w
+     :EndIf
+ :Else
+     r←sz
+ :EndTrap

@@ -1,0 +1,73 @@
+ Set_Event am;name;value;User;inst;a;v;i;ind;j;MJH_ProcessList;b;⎕ML;⎕IO;vd;instance;ns;nosendback;ns1
+⍝ APL properties
+ :Access Public Instance
+ ⎕IO ⎕ML←1 3
+ (name value)←am.(Name NewValue)
+ ⍎'vd←_',name
+ :If (⊂name)∊⊆MJH_SendData                    ⍝ If set even if same
+ :OrIf (⊂name)∊⊆MJH_ModeX                     ⍝ If Mode X = process always
+ :OrIf value≢vd                               ⍝ Current value different to new
+     MJH_SendData~←⊂name
+     SendProcessList name
+     :If 0≠⎕NC'MJH_NoUpdate'
+     :AndIf MJH_NoUpdate∊⍨⊂name
+         MJH_NoUpdate~←⊂name
+         :Return
+     :EndIf
+     :If 'Event'≢name                         ⍝ Process direct event differently
+         value←,⊂(⊆name),,⊆value              ⍝ Put into Event value structure
+     :EndIf
+     :if 'qwc_Root'≡ns←MJH_Instance ⋄ ns←'#.'
+     :else ⋄ ns←ns↑⍨¯1↑⍸,MJH_Instance='.'
+     :endif
+     ns1←0⍴⊂''
+     :For v :In ,value
+         ns1,←⊂ns
+         :If 0=10|⎕DR 2⊃v                        ⍝ Character Action
+             :if '#'=1↑2⊃v ⋄ ns←''
+             :endif
+             :If 2=≢v
+                 ⍎'_',(1⊃v),'←''',ns,(2⊃v),''''
+             :Else
+                 ⍎'_',(1⊃v),'←(''',ns,(2⊃v),''') (3⊃v)'
+             :EndIf
+         :Else                                 ⍝ Numeric Action
+             :If 2=≢v
+                 ⍎'_',(1⊃v),'←2⊃v'
+             :Else
+                 ⍎'_',(1⊃v),'←2⊃v'
+             :EndIf
+             ns1,←⊂''
+         :EndIf
+         :If 'ON'≡Upper 2↑1⊃v
+             ⍎'_',(2↓1⊃v),'←'''''
+         :Else
+             ⍎'_',('_on',1⊃v),'←'''''
+         :EndIf
+     :EndFor
+     MJH_Event⍪⍨←((,1⊃¨value),[1.5]1↓¨value),ns1
+     b←{⍵↓⍨2×'on'≡2↑⍵}¨MJH_Event[;1]
+     MJH_Event←MJH_Event⌿⍨(b⍳b)=⍳≢b
+     MJH_Event←MJH_Event⌿⍨0≠≢¨MJH_Event[;2]
+     MJH_SendData~←⊂name                       ⍝ Remove marked for update
+     SendProcessList name
+     instance←⎕THIS
+     :If 9=⎕NC'instance' ⋄ instance←instance.MJH_Instance
+     :EndIf
+    ⍝    MJH_ClassName←'qwcButtonPush_Data'
+     ns←NewTransferString MJH_ClassName instance name
+     ns.Data←⍕2⊃v
+    ⍝ Index is a Global in the namespace, index into sessions
+     :Trap 2 debug 0
+         ⍎'nosendback←0=MJH_MJH_',name         ⍝ nosendback = 0 means send data to server, 1 is don't
+     :Else ⋄ nosendback←1
+     :EndTrap
+     :If 0≠⎕NC⊂'MJH_SerialNo' ⋄ ns.SerialNo←MJH_SerialNo
+     :EndIf
+     :Trap 2 debug 0
+         (MJH_Index nosendback)SendNS ns
+     :EndTrap
+     ⍎'MJH_MJH_',name,'←1'                     ⍝ Set to return data sets to server
+     :If MJH_ProcessList ⋄ ProcessList←1
+     :EndIf
+ :EndIf

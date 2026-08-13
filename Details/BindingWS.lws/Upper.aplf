@@ -1,0 +1,7 @@
+ r←Upper s
+⍝ Returns Upper case version of string s, ok with Unicode
+⍝
+:if 19≤qAPLVer ⋄ r←1 ⎕cs s
+:else ⋄  r←1(819⌶)s
+:endif
+⍝ c mjh 16Sep2011

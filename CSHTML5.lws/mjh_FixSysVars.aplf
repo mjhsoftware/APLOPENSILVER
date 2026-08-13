@@ -1,0 +1,9 @@
+ r←buffer mjh_FixSysVars name;k;m;q;n
+ r←buffer
+ name←name↓⍨'⎕'=1↑name
+ :If 0≠+/m←(Upper(≢name)↑¨r)≡¨⊂n←Upper name
+     k←⍬⍴¯1↑⍸m
+     q←((⊂n)∊'LX' 'WSID')/''''
+     ⍎'#.⎕',name,'←',q,q,⍨{⍵↓⍨+/∧\⍵∊' ='}(≢name)↓k⊃r
+     r⌿⍨←~m
+ :EndIf

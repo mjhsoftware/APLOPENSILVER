@@ -1,0 +1,23 @@
+ r←{delims}Join array;⎕ML;m
+ ⍝ delims ←→ delimiters added between nestings
+ ⍝           default is {mjh}
+ ⍝           Specials are;
+ ⍝           !mjh! between Transfer String elements
+ ⍝           {mjh} between arguments
+ ⍝           [mjh] between data in single arg (eg)
+ ⍝ Eg:
+ ⍝      Name is 'this is a name'
+ ⍝      Items is 'first item' 'second item' 'third item'
+ ⍝      range is numeric 1 2 5.6
+ ⍝ Name Items range is represented as 'this is a name{mjh}first item[mjh]second item[mjh]third item{mjh}1 2 5.6
+ ⍝ When C# is easier with JSON I'll convert to JSON
+ ⍝
+ ⎕ML←3
+ :If 900⌶0 ⋄ delims←'{mjh}'   ⍝ Delimiters between arguments
+ :EndIf
+ r←⊆array
+ :If ∨/m←6=10|⎕DR¨r
+     (m/r)←JoinData¨m/r
+ :EndIf
+ r,¨←⊂delims
+ r←(-≢delims)↓∊r

@@ -1,0 +1,34 @@
+ r←GetBuffer(index type);m;a;i;j;d;b
+ ⍝ Retrieves a full data mesage from the Buffers
+ ⍝ index ←→ Index into the User instance
+ ⍝ type  ←→ Type of Connection
+ ⍝          0 ←→ Not connected yet (processed as type 1)
+ ⍝          1 ←→ Queued connection (normal processing)
+ ⍝          2 ←→ Direct connection (fast one offs)
+ ⍝ r     ←→ Single message from Buffer (one complete message from server)
+ ⍝          or '' if none
+ ⍝
+ r←''
+ :If 0≠index
+     :If 2≠type
+         :Hold 'TransBuffer',⍕index
+             :If 0≠≢a←index⊃TransBuffer
+                 b←1⍳⍨a.Date≤DataBind.LastRead
+                 :If b≤≢a
+                     r←b⊃a
+                     (index⊃TransBuffer)←a/⍨~b∊⍨⍳≢a
+                 :EndIf
+             :EndIf
+         :EndHold
+     :Else
+         :Hold 'TransBufferD',⍕index
+             :If 0≠≢a←index⊃TransBufferD
+                 b←1⍳⍨a.Date≤DataBind.LastRead
+                 :If b≤≢a
+                     r←b⊃a
+                     (index⊃TransBufferD)←a/⍨~b∊⍨⍳≢a
+                 :EndIf
+             :EndIf
+         :EndHold
+     :EndIf
+ :EndIf

@@ -1,0 +1,83 @@
+ r←Build_CS_FullAlign
+ ⍝ String Join
+ ⍝
+ r←⊆'// Join FullAlign  Rank 0' 'public static string JoinFullAlign(String s)' '{ ' 'return Join(s);'
+ r,←'} ' ''
+
+ r,←⊆'// Join FullAlign  Rank 1 Array' 'public static string JoinFullAlign(String[] sv)' '{ ' 'return Join(sv);'
+ r,←'} ' ''
+
+ r,←⊆'public static string JoinFullAlign(String[] sv, List<int> index)' '{ ' 'return Join(sv,index);'
+ r,←'} ' ''
+
+ r,←⊆'// Join Rank 1 List' 'public static string JoinFullAlign(List<String> sv)' '{ ' 'return Join(sv);'
+ r,←'} ' ''
+
+ r,←⊆'public static string JoinFullAlign(List<string>  sl, int shape)' '{ ' 'return Join(sl, shape);'
+ r,←'} ' ''
+
+ r,←⊆'public static string JoinFullAlign(List<string> sl, List<int> shape)' '{ '  'return Join(sl, shape);'
+ r,←'} ' ''
+
+ r,←⊆'public static string JoinFullAlign(List<string> sl, List<int> index, List<int> shape)' ' { ' 'return Join(sl, index, shape);'
+ r,←'} ' ''
+
+ r,←⊆'public static string JoinFullAlign(List<string> sl, List<int> index, int shape)' '{ ' 'return Join(sl, index, shape)'
+ r,←'} ' ''
+
+ r,←⊆'// Join FullAlign  Rank 2 Array' 'public static string JoinFullAlign(String[,] sa)' '{ ' 'return Join(sa);'
+ r,←'} ' ''
+
+ r,←⊆'public static string JoinFullAlign(String[,] sa, List<int> index)' '{ ' 'return Join(sa, index)'
+ r,←'} ' ''
+
+ r,←⊆'// Join FullAlign  Rank 2 List'
+ r,←⊆'public static string JoinFullAlign(List<List<string>> sv, int[] shape)' '{ ' 'return Join(sv, shape)'
+ r,←'} ' ''
+
+ r,←⊆'public static string JoinFullAlign(List<List<string>> sv, List<int> index, int[] shape)' '{ ' 'return Join(sv, index, shape);'
+ r,←'} ' ''
+
+ r,←⊆'public static string JoinFullAlign(List<List<string>> sv, List<int> index, int[] shape, string def)' '{ '  'return Join(sv, index, shape, def);'
+ r,←'} ' ''
+
+ r,←⊆'// String UnJoinFullAlign'
+ r,←⊆'public static string UnJoinFullAlign_0(string s)' '{ '  'return UnJoin(s);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static string[] UnJoinFullAlign_1A(string s)' '{ '  'return UnJoin(s);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static List<string> UnJoinFullAlign_1L(string s)' '{ ' 'return UnJoin(s);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static string[,] UnJoinFullAlign_2A(string s)' '{ '  'return UnJoin(s);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static List<List<string>> UnJoinFullAlign_2L(string s)' '{ ' 'return UnJoin(s);'
+ r,←⊆'} ' ''
+
+ ⍝ String[]
+ r,←⊆'public static string[] UnJoinFullAlign_1A(string s, string index, string shape, string[] outs)' '{ ' 'return UnJoin(s, index, shape, outs);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static string[] UnJoinFullAlign_1A(string s, List<int> index, int shape, String[] outs)' '{ '  'return UnJoin(s, index, shape, outs);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static List<string> UnJoinFullAlign_1L(string s, string index, string shape, List<String> outs)' '{ ' 'return UnJoin(s, index, shape, outs);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static List<string> UnJoinFullAlign_1L(string s, List<int> index, int shape, List<String> outs)' '{ '  'return UnJoin(s, index, shape, outs);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static String[,] UnJoinFullAlign_2A(string s, string index, string shape, String[,] outs)' '{ '  'return UnJoin(s, index, shape, outs);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static String[,] UnJoinFullAlign_2A(string s, List<int> index, int[] shape, String[,] outs)' '{ ' 'return UnJoin(s, index, shape, outs);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static List<List<String>> UnJoinFullAlign_2L(string s, string index, string shape, List<List<String>> outs)' '{ ' 'return UnJoin(s, index, shape, outs);'
+ r,←⊆'} ' ''
+
+ r,←⊆'public static List<List<String>> UnJoinFullAlign_2L(string s, List<int> index, int[] shape, List<List<String>> outs)' '{ ' 'return UnJoin(s, index, shape, outs);'
+ r,←⊆'} ' ''

@@ -1,0 +1,46 @@
+ r←GetSizeGen2 name;ratio;coord;sz;resize;s
+ ⍝ Taken from GetSizeGen to allow ProgressBar 10/03/25 perhap rename function to GetSizePB
+ ratio←GetSizeType Type
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :If ¯1∊MJH_Size
+         s←⌊0.5+ratio×GetSize Parent
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             s←_Size
+             resize←0
+         :Else
+             :If ¯1∊MJH_Size
+                 s←⌊0.5+ratio×GetSize Parent
+                 resize←1
+             :EndIf
+         :EndTrap
+     :EndIf
+     r←0.01×⌊0.5+10000×s÷GetSize Parent
+ :Case 'Pixel'
+     :If ¯1∊MJH_Size
+         s←⌊0.5+ratio×GetSize Parent
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             s←_Size
+             resize←0
+         :Else
+             :If ¯1∊MJH_Size
+                 s←⌊0.5+ratio×GetSize Parent
+                 resize←1
+             :EndIf
+         :EndTrap
+     :EndIf
+     r←s
+ :EndSelect
+ sz←s+2↑GetTitleSize MJH_Instance
+ :If resize
+ :AndIf sz≢_Height,_Width
+     (Height Width)←sz
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size's ¯1
+ :EndIf

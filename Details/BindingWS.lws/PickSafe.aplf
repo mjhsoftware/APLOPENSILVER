@@ -1,0 +1,10 @@
+ r←la PickSafe ra;a;m
+ ⍝
+ a←,⊆,la
+ m←a∊1⊃ra
+ r←(⍴m)⍴⊂''
+ :If ∨/m
+     (m/r)←⊆(m/a)Pick ra
+ :EndIf
+ :If 0=⍴⍴⊆la ⋄ r←⊃⍬⍴r
+ :EndIf

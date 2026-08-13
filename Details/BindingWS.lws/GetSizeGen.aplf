@@ -1,0 +1,41 @@
+ r←GetSizeGen name;ratio;coord;sz;⎕IO;resize;s
+ ⎕IO←1
+ ratio←GetSizeType Type
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :If ¯1∊_MJH_Size
+         s←⌊0.5+ratio×GetSize Parent
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             s←_Size
+             resize←1
+         :Else
+             s←⌊0.5+ratio×GetSize Parent
+             resize←0
+         :EndTrap
+     :EndIf
+     r←0.01×⌊0.5+10000×s÷GetSize Parent
+ :Case 'Pixel'
+     :If ¯1∊MJH_Size
+         r←⌊0.5+ratio×GetSize Parent
+         resize←1
+     :Else
+         :Trap 0
+             s←_Size
+             resize←1
+         :Else
+             r←⌊0.5+ratio×GetSize Parent
+             resize←1
+         :EndTrap
+     :EndIf
+ :EndSelect
+ sz←r+2↑GetTitleSize MJH_Instance
+ :If resize
+ :AndIf sz≢_Height,_Width
+     (Height Width)←sz
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'sz ¯1
+ :EndIf

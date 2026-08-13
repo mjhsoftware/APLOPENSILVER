@@ -1,0 +1,96 @@
+ r←GetSizeForm name;ratio;sz;coord;titlesz;User;flg;resize;s
+ resize←1
+ ratio←GetSizeType _Type
+ titlesz←2↑GetTitleSize''
+ sz←GetSize Parent
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :Select ⍬⍴State
+     :Case 0  ⍝ Normal
+         :If ¯1∊_MJH_Size
+             s←⌊0.5+ratio×sz
+             resize←1
+         :Else
+             :Trap 2 debug 0
+                 s←_Size
+                 resize←0
+             :Else
+                 s←⌊0.5+ratio×sz
+                 resize←1
+             :EndTrap
+         :EndIf
+         _LastSize←s
+     :Case 1   ⍝ Minimized
+         s←⌊0.5+ratio×sz
+     :Case 2          ⍝ Maximized
+         s←sz
+     :Case 3
+         User←GetUser MJH_Index
+         s←User.qwc_Root.FullScreenSize          ⍝ (FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+     :Case 4            ⍝ Full Page
+         User←GetUser MJH_Index
+         s←titlesz+User.qwc_Root.FullScreenSize  ⍝ (FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+     :EndSelect
+     flg←0
+     :If resize
+     :AndIf (_Height,_Width)≢s+titlesz    ⍝+2↑_MenuHeight
+         (Height Width)←s+titlesz         ⍝+2↑_MenuHeight
+         flg←1
+     :EndIf
+     :If resize
+     :AndIf s≢_ClientHeight _ClientWidth  ⍝+2↑_MenuHeight
+         (ClientHeight ClientWidth)←s     ⍝-2↑_MenuHeight
+         flg←1
+     :EndIf
+     :If flg
+         MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size's ¯1
+     :EndIf
+     r←0.01×⌊0.5+10000×s÷sz
+ :Case 'Pixel'
+     :Select ⍬⍴State
+     :Case 0 ⍝ Normal
+         :If ¯1∊MJH_Size
+             s←⌊0.5+ratio×sz
+             resize←1
+         :Else
+             :Trap 2 debug 0
+                 s←_Size
+                 resize←0
+             :Else
+                 s←⌊0.5+ratio×sz
+                 resize←1
+             :EndTrap
+         :EndIf
+         _LastSize←s
+     :Case 1 ⍝ Normal, Minimize
+         s←⌊0.5+ratio×sz
+     :Case 2       ⍝ Maximize
+         s←sz
+     :Case 3
+         User←GetUser MJH_Index
+         s←User.qwc_Root.User.qwc_Root.FullScreenSize   ⍝ (FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+     :Case 4       ⍝ Full
+         User←GetUser MJH_Index
+         s←titlesz+User.qwc_Root.FullScreenSize         ⍝ (FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+     :EndSelect
+     flg←0
+     :If resize
+         :If (_Height,_Width)≢s+titlesz   ⍝+2↑_MenuHeight
+             (Height Width)←s+titlesz     ⍝+2↑_MenuHeight
+             flg←1
+         :EndIf
+         :If s≢_ClientHeight _ClientWidth ⍝ +2↑_MenuHeight
+             (ClientHeight ClientWidth)←s ⍝ -2↑_MenuHeight
+             flg←1
+         :EndIf
+         :If flg
+             MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size's ¯1
+         :EndIf
+     :EndIf
+     r←s
+ :Else  ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',coord,'''' ⋄ ∘∘∘
+ :EndSelect

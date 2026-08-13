@@ -1,0 +1,47 @@
+ ClientServerWait rha;⎕ML;⎕IO;msgn;ret;inmsg;msg;wres;ind1;ind2;ind3;ind4;ind;i;id;con;mjh_User
+⍝ rha isn't anything used for threading
+ (ind1 ind2 ind3 ind4)←⍳4
+ CSStop←0
+ :While CSStop=0
+     wres←MJH_CSWS.Wait'CSWS' 1000
+     :Select ind1⊃wres
+     :Case 0
+         :Select ind3⊃wres
+         :Case 'Error'
+             wres
+             CSStop←1
+         :Case 'Timeout'
+         :Case 'WSReceive'
+             inmsg←DeSerialize(ind4,ind1)⊃wres     ⍝ Input namespace
+             :if 0≠inmsg.⎕nc 'obj'
+             :andif 0≠≢inmsg.obj
+             :andif 'MJH_GUI'≡1⊃,inmsg.obj
+                inmsg.obj←(2⊃inmsg.obj) #.MJH_WS.GetUserValue inmsg.ConnectionId
+             :endif
+             :if 0≠inmsg.⎕nc 'prop'
+                mjh_User←0 #.MJH_WS.GetUser inmsg.ConnectionId
+                inmsg.prop←mjh_User DeSerializeProps¨inmsg.prop
+             :endif
+             con←2⊃wres                            ⍝ Connection
+             :Select inmsg.type
+             :Case 'connect'
+             :Case 'fun'
+                 {}con ClientRun&inmsg
+             :Case 'eve'
+                 ClientEventReturn inmsg
+             :Case 'ClearAll'
+                 rha.tpn←{⎕ml←3 ⋄ ↑⍵},/CSTransRes[;1]
+                 SetTPut rha.tpn
+             :Else
+                 ∘∘∘
+             :EndSelect
+         :Case 'WSUpgrade'
+         :EndSelect
+     :Case 100    ⍝ timeout
+     :Case 1010
+         ∘∘∘
+     :Else
+         'case not 0'
+         wres
+     :EndSelect
+ :EndWhile

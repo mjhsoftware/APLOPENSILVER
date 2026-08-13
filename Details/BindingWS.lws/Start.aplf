@@ -1,0 +1,15 @@
+ r←{usezip} Start portsec;dyalog;port;security
+ ⍝ portsec ←→ port [security]
+ ⍝
+ port security←2↑portsec
+ :if 0=⎕nc 'usezip' ⋄ usezip←0    ⍝ Default until Conga Web Sockets support GZIP
+ :endif
+
+ :Hold 'Conga'
+     :If 0=#.⎕NC'Conga'
+         dyalog←2 ⎕NQ'.' 'GetEnvironment' 'DYALOG'
+         '#.Conga'#.⎕CY dyalog,'/ws/conga'  ⍝ runtime needs full workspace path
+     :EndIf
+ :EndHold                             ⍝ Bring Conga in if not present
+ {}RunServer&port security
+ r←'* Web socket server started on port: ',⍕port

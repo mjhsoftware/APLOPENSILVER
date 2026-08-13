@@ -1,0 +1,360 @@
+ qwc CreateClass(class fields amethods cmethods);⎕IO;⎕ML;flds;rk;const;filea;fileb;file;filed;filesd;class;i;fna;normal;sflds;tflds;ind;private;type;p;m;aflds;f;a;n;method;vflds;types;t;ri;ty;o;sz;ptype;mt;mf;file2;defined;inherited;MJH_ECodes;MJH_ENames;d;apl;desc;tdesc;comment;x;ev;enc;m2;ex;ioflds;m3;ind1;ind2;ind3
+ ⍝ Creates APL Classes for each of the Data Classes used As DataContext
+ ⍝ Types of properties are;
+ ⍝ A ←→ APL data fields (not held on Browser) example: Data
+ ⍝ B ←→ Both directions (same as S&T)
+ ⍝ C ←→ Constants                             example: Type
+ ⍝ D ←→ Derived / Defined                     example: Size, Posn
+ ⍝ K ←→ Keep                                  (not used yet but will bypass the laundering process - forced send to browser even if repeat)
+ ⍝ I ←→ Inherited                             example: Coord
+ ⍝ N ←→ Non-Gui
+ ⍝ O ←→ Takes account of Index origin
+ ⍝ P ←→ Private fields
+ ⍝ S ←→ From Browser to Server (updates Source to APL)
+ ⍝ T ←→ From Server to Browser (updates Target to C#)
+ ⍝ V ←→ Only exists on Server, used for DataBinding of observable collection
+ ⍝ X ←→ Always run if set, even if Data is the same as Old Data
+ ⍝ Y ←→ Only defined in C# class, no transfer to APL but OnChange logic fires
+ ⍝ Z ←→ Force an onPropertyChange at class instantiation
+ ⍝
+ ⎕IO ⎕ML←1
+ BuildSetGetClass class fields
+ file←⊂':Class MJH_Class_',class                                        ⍝ Start class
+ file,←⊂':Access Public'                                                ⍝ Publtic class
+ file,←⊂':Include #.MJH_WS'                                             ⍝ Include MJH_WS namespace
+ flds←fields⌿⍨fields[;1]∊⊂class                                         ⍝ Fields in class
+ flds⌿⍨←~'Y'∊¨flds[;5]                                                  ⍝ Y  = Exclude the C# only fields
+ types←↑GetType¨flds[;3]                                                ⍝ type, rank, size, objtype
+ defined←'D'∊¨flds[;5]
+ const←'C'∊¨flds[;5]
+ sflds←∨/¨(⊂'SB')∊¨flds[;5]                                             ⍝ SB = Source fields to APL
+ tflds←∨/¨(⊂'TB')∊¨flds[;5]                                             ⍝ TB = Target fields to C#
+ vflds←'V'∊¨flds[;5]                                                    ⍝ V  = V mode fields
+ aflds←'A'∊¨flds[;5]                                                    ⍝ A  = APL only fields
+⍝ ioflds←'O'∊¨flds[;5]                                                   ⍝ O  = Affected by ⎕IO
+ ⍝ normal←~const∨defined∨inherit∨aflds∨vflds
+ file,←⊆':Field Public Instance MJH_ClassName ← ''',class,''''          ⍝ Class name
+ file,←⊆':Field Public Instance MJH_ClassType ← ''',((¯5×'_Data'≡¯5↑class)↓class),'''' ⍝ Class type
+ file,←⊆':Field Private Instance _'∘,¨flds[;2]/⍨~vflds                  ⍝ Actual field data
+ file,←⊆':Field Private Instance MJH_MJH_'∘,¨(flds[;2]/⍨~vflds),¨⊂'←1                    ⍝ Send to server when refreshed'
+ file,←⊂':Field Public Instance MJH_SendData←0⍴⊂'''''                   ⍝ List of properties to be updated (and Update constant
+ file,←⊂':Field Public Instance MJH_NoUpdate←0⍴⊂'''''
+ file,←⊂':Field Public Instance MJH_NoUpdateDefault←0⍴⊂'''''
+ :If ∨/x←'O'∊¨flds[;5] ⋄ x←'⊆',,⍕'''',¨flds[⍸,x;2],¨''''
+ :Else ⋄ x←'0⍴⊂'''''
+ :EndIf
+ file,←⊂':Field Private Instance MJH_IOFlds←',x                          ⍝ IO related fields
+
+ :If ∨/x←'X'∊¨flds[;5] ⋄ x←'⊆',,⍕'''',¨flds[⍸,x;2],¨''''
+ :Else ⋄ x←'0⍴⊂'''''
+ :EndIf
+ file,←⊂':Field Private Instance MJH_ModeX←',x                          ⍝ X Mode fields
+ :If ∨/const ⋄ x←'⊆',,⍕'''',¨flds[⍸,const;2],¨''''
+ :Else ⋄ x←'0⍴⊂'''''
+ :EndIf
+ file,←⊂':Field Private Instance MJH_Constants←',x                      ⍝ List of constant properties
+ file,←⊂'⍝ Below set in Constructor'                                    ⍝ or don't check data has changed just resend
+ file,←⊂':Field Private Instance MJH_Index'                             ⍝
+ file,←⊂':Field Private Instance MJH_ECodes'                            ⍝
+ file,←⊂':Field Private Instance MJH_ENames'                            ⍝
+ file,←⊂':Field Public Instance MJH_Instance'                           ⍝
+ file,←⊂':Field Public Instance MJH_Parent'                             ⍝ Parent of the Instance
+ file,←⊂':Field Private Instance MJH_PropSize'                          ⍝
+ file,←⊂':Field Private Instance MJH_Event←0 3⍴⊂'''''                   ⍝ List of events
+ ⍝ MJH_Event[n;1] = Event name
+ ⍝ MJH_Event[n;2] = Event call back fn
+ ⍝ MJH_Event[n;3] = Namespace name (text)
+ file,←⊂':Field Public Instance MJH_Pixel←0⍴⊂''''    ⍝ 0 = Use Coord Setting, 1 = Use as if Coord≡''Pixel''' ⍝ Use as if Coord=Pixel
+ file,←⊂':Field Public Instance MJH_Resizing←0'
+ file,←⊂':Field Public Instance MJH_SizeRun←0 ⍝ 0 = Run Resize handler, 1 = Already Running Handle so dont submit another one'
+
+ file,←⊂'∇ Con (instance index)'
+ file,←⊂':Implements Constructor'
+ file,←⊂':Access Public Instance'
+ file,←⊂'MJH_Instance←instance                  ⍝ Instance name'
+ file,←⊂'MJH_Parent←GetParent instance          ⍝ Parent name'
+ file,←⊂class,'_Constructor (instance index)'                           ⍝ Run constructor function from MJH_WS
+ file,←⊂'∇ '
+ private←'P'∊¨flds[;5]                                                  ⍝ P  = Private fields
+ :For ptype :In 'Public' 'Private'                                      ⍝ Sets up Private or Public fields
+     :If ∨/p←,private='Private'≡ptype                                   ⍝ Process if any Private or Public fields
+         (f ty)←p∘⌿¨flds types                                          ⍝ Type:  1=Name, 2=Rank, 3=Size, 4='<'for List, '[' for Array
+         inherited←'I'∊¨f[;5]
+         defined←'D'∊¨f[;5]
+         apl←'A'∊¨f[;5]
+         const←'C'∊¨f[;5]
+         :For t :In ↓∪ty
+             mt←ty∧.≡t
+             (type rk sz o)←t
+             :Select tdesc←type
+             :Case 'HorizontalAlignment'
+                 MJH_ECodes←'SLRMC'
+                 MJH_ENames←'Stretch' 'Left' 'Right' 'Center' 'Centre'
+                 type←'ENum'
+             :Case 'VerticalAlignment'
+                 MJH_ECodes←'STBMC'
+                 MJH_ENames←'Stretch' 'Top' 'Bottom' 'Center' 'Centre'
+                 type←'ENum'
+             :Case 'FullAlign'
+                 MJH_ECodes←'NTBLR'
+                 MJH_ENames←'None' 'Top' 'Bottom' 'Left' 'Right'
+                 type←'ENum'
+             :Case 'TextWrapping'
+                 MJH_ECodes←'STBMC'
+                 MJH_ENames←'Stretch' 'Top' 'Bottom' 'Center' 'Centre'
+                 type←'ENum'
+             :Case 'Visibility'
+                 MJH_ECodes←'VC'
+                 MJH_ENames←'Visible' 'Collapsed'
+                 type←'ENum'
+             :Else
+             :EndSelect
+             comment←'⍝ '
+             desc←tdesc,', Rank=',(⍕rk),((0≠≢sz~0)/', Size=',,⍕sz),(1⍳⍨'<['∊o)⊃', List' ', Array' ''
+             :For enc :In ⍳2     ⍝ 1={, 0=rest
+                 :If enc=1
+                     m2←(rk=2)∧'{'∘∊¨f[;3]
+                     ex←'_E'
+                 :Else
+                     m2←~m2
+                     ex←''
+                 :EndIf
+                 :If ∨/a←m2∧mt∧inherited
+                     file,←⊂comment,'Inherited ',desc
+                     file,←⊂':Property ',1↓∊',',¨f[⍸a;2]
+                     file,←⊂':Access ',ptype,' Instance'
+                     file,←⊂'∇ r←get am;⎕io'
+                     file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+                     file,←⊂'r←Get_Inherited am'
+                     file,←⊂'∇ '
+
+                     file,←⊆'∇ set am;⎕io'
+                     file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+                     file,←⊆':If (MJH_Constants∊⍨⊂am.Name)∧~MJH_SendData∊⍨⊂am.Name'
+                     file,←⊆'(am.Name,'' is a constant'')⎕SIGNAL 694'
+                     file,←⊆':EndIf'
+                     :If type≡'ENum'
+                         file,←⊂'MJH_ECodes←''',MJH_ECodes,''''
+                         file,←⊂'MJH_ENames←',⍕'''',¨MJH_ENames,¨''''
+                     :EndIf
+                     :If type≡'Event'
+                         ⎕TRAP←0 'S' ⋄ ∘∘∘
+                     :EndIf
+                     file,←⊂'Set',ex,'_',type,'_',(⍕rk),' am'
+                     file,←⊂'∇ '
+                     file,←⊂':EndProperty'
+                 :EndIf
+                 :If ∨/a←(enc=1)∧mt∧defined∧~inherited
+                     file,←⊂comment,'Derived ',desc
+                     file,←⊂':Property ',1↓∊',',¨f[⍸a;2]
+                     file,←⊂':Access ',ptype,' Instance'
+                     file,←⊂'∇ r←get am;⎕io'
+                     file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+                     file,←⊂'r←Get_Derived_',class,' am'
+                     file,←⊂'∇ '
+                    ⍝ file2←,⊂'r←Get_Derived am'
+                    ⍝ {}⎕FX file2
+                     file,←⊂'∇ set am;⎕io'
+                     file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+                     file,←⊆':If (MJH_Constants∊⍨⊂am.Name)∧~MJH_SendData∊⍨⊂am.Name'
+                     file,←⊆'(am.Name,'' is a constant'')⎕SIGNAL 694'
+                     file,←⊆':EndIf'
+                     file,←⊂'Set_Derived_',class,' am'
+                     file,←⊂'∇ '
+                     file,←⊂':EndProperty'
+                 :EndIf
+                 :If ∨/a←(enc=1)∧mt∧apl∧~defined∨inherited
+                     file,←⊂comment,'APL ',desc
+                     file,←⊂':Property ',1↓∊',',¨flds[⍸a;2]
+                     file,←⊂':Access ',ptype,' Instance'
+                     file,←⊂'∇ r←get am;⎕io'
+                     file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+                     file,←⊂'r←Get_APL am'
+                     file,←⊂'∇ '
+
+                     file,←⊂'∇ set am;⎕io'
+                     file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+                     file,←⊆':If (MJH_Constants∊⍨⊂am.Name)∧~MJH_SendData∊⍨⊂am.Name'
+                     file,←⊆'(am.Name,'' is a constant'')⎕SIGNAL 694'
+                     file,←⊆':EndIf'
+                     file,←⊂'Set_APL am'
+                     file,←⊂'∇ '
+                     file,←⊂':EndProperty'
+                 :EndIf
+                 :If ∨/a←m2∧mt∧~apl∨defined∨inherited
+                     :If ∨/ev←'Event'∘≡¨flds[⍸,a;2]
+                         file,←⊂comment,'Event ',desc
+                         file,←⊂':Property Event'
+                         file,←⊂':Access private Instance'
+                         file,←⊂'∇ r←get am;⎕io'
+                         file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+                         file,←⊂'r←Get_Event am'
+                         file,←⊂='∇ '
+                         file,←⊂'∇ set am;⎕io'
+                         file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+                         file,←⊆'Set_Event am'
+                         file,←⊆'∇ '
+                         file,←⊆':EndProperty'
+                     :EndIf
+                     ev←~ev
+                     :If ∨/ev
+                         file,←⊂comment,'Normal ',desc
+                         file,←⊂':Property ',1↓∊',',¨ev/flds[⍸,a;2]
+                         file,←⊂':Access ',ptype,' Instance'
+                         file,←⊂'∇ r←get am;⎕io'
+                         file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+                         :if type≡'GUIObject'
+                            file,←⊂'r←Get',ex,'_',type,'_',(⍕rk),' am'
+                         :else
+                            file,←⊂'r←Get_Normal am'
+                         :endif
+                         file,←⊂'∇ '
+                         file,←⊂'∇ set am;⎕io'
+                         file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+                         file,←⊆':If (MJH_Constants∊⍨⊂am.Name)∧~MJH_SendData∊⍨⊂am.Name'
+                         file,←⊆'(am.Name,'' is a constant'')⎕SIGNAL 694'
+                         file,←⊆':EndIf'
+                         :If type≡'ENum'
+                             file,←⊂'MJH_ECodes←''',MJH_ECodes,''''
+                             file,←⊂'MJH_ENames←',⍕'''',¨MJH_ENames,¨''''
+                         :EndIf
+                         :If type≡'Event'
+                             file,←⊂'Set_Event am'
+                         :Else
+                             file,←⊂'Set',ex,'_',type,'_',(⍕rk),' am'
+                         :EndIf
+                         file,←⊂'∇ '
+                         file,←⊂':EndProperty'
+                     :EndIf
+                 :EndIf
+             :EndFor
+         :EndFor
+     :EndIf
+ :EndFor
+
+ amethods⌿⍨←amethods[;1]∊⊂class
+ cmethods⌿⍨←cmethods[;1]∊⊂class
+ :For i :In ⍳≢amethods
+     method←∊amethods[i;2]
+     file,←⊂'∇ r←',method,' ra'
+     file,←⊂':Access Public Instance'
+     file,←⊂'r←#.MJH_WS.',method,' ra'
+     file,←⊂'∇'
+ :EndFor
+ :For i :In ⍳≢cmethods
+     method←∊cmethods[i;2]
+     file,←⊂'∇ r←',method,' ra'
+     file,←⊂':Access Public Instance'
+     file,←⊂'r←2 #.qNQ MJH_Instance ''',method,''' ra'
+     file,←⊂'∇'
+ :EndFor
+
+ file,←⊂'∇ Des'
+ file,←⊂':Implements Destructor'
+ file,←⊂class,'_Destructor'
+ file,←⊂'∇ '
+
+ file,←⊂'∇ _RefreshSet names;name;inh'
+ file,←⊂':Access Public Instance'
+ file,←⊂'names←,⊆,names'
+ file,←⊂'names←(names∊⎕nl ¯2)/names'
+ file,←⊂':If 0=≢names ⋄ :return ⋄ :endif'
+ file,←⊂':If (⊂''ALLPROPERTIES'')∊Upper names'
+ file,←⊂'names←⊆',,⍕'''',¨flds[⍸~∨/¨'ZV'∘∊¨flds[;5];2],¨''''
+ file,←⊆'names~←''FullScreenSize'' ''ScreenSize'''
+ file,←⊂':EndIf'
+ file,←⊂'MJH_SendData,←names'
+ file,←⊂'∇ '
+
+ file,←⊂'∇ _Refresh names;name;inh;notpreset;redraw'
+ file,←⊂':Access Public Instance'
+ file,←⊂'names←,⊆,names'
+ file,←⊂':If (⊂''ALLPROPERTIES'')∊Upper names'
+ file,←⊂'names←⊆',,⍕'''',¨flds[⍸~∨/¨'ZV'∘∊¨flds[;5];2],¨''''
+ file,←⊆'names~←''FullScreenSize'' ''ScreenSize'''
+ file,←⊂':EndIf'
+ file,←⊂'names←(names∊⎕nl ¯2)/names'
+ file,←⊂':If 0=≢names ⋄ :return ⋄ :endif'
+ file,←⊂'MJH_SendData,←names'
+ file,←⊂'notpreset←BatchSendStart MJH_Index'
+ file,←⊂'MJH_NoUpdateDefault←''Posn'' ''Size'' ''PosnPixel'' ''SizePixel'' ''FullScreenSize'' ''ScreenSize'' ''Event'''
+ :If ∨/inherited
+     file,←⊂'inh←,⊆,',,⍕'''',¨flds[⍸inherited;2],¨''''
+     file,←⊂':for name :in (inh∊names)/inh'
+     file,←⊂'⍎name,''←_'',name'
+     file,←⊂':endfor'
+     file,←⊂':for name :in names~inh'
+     file,←⊂'⍎name,''←'',name'
+     file,←⊂':endfor'
+ :Else
+     file,←⊂':for name :in names'
+     file,←⊂'⍎name,''←'',name'
+     file,←⊂':endfor'
+ :EndIf
+ file,←⊂'MJH_NoUpdateDefault←0⍴⊂'''''
+ file,←⊂'notpreset BatchSendEnd MJH_Index 1 ⍝ (MJH_Instance #.qWG ''Redraw'')'
+ file,←⊂'∇ '
+
+ file,←⊂'∇ _RunDataBinding (inst var data ind shape)'
+ file,←⊂':Access Public Instance'
+ file,←⊂'RunDataBinding_',class,' inst var data ind shape'
+ file,←⊂'∇ '
+
+ file,←⊂'∇ r←GetClassType'
+ file,←⊂':Access Public Instance'
+ file,←⊂'r←MJH_ClassType'
+ file,←⊂'∇ '
+
+ file,←⊂':EndClass'
+ ('MJH_Class_',class)CheckDefined #.MJH_WS.⎕FIX file
+
+ ⍝ Constructor
+ filea←⊂class,'_Constructor (instance index);mjh_a'                           ⍝ TO DO Look at init_class also :include
+ filea,←⊂':Access Public Instance'
+ filea,←⊂'MJH_Instance←instance'
+ filea,←⊂'MJH_Index←index'
+ filea,←⊂'0 SetIndex index'
+ :If class≡'qwcComboSimple_Data'
+     filea,←⊆':if 0=#.MJH_WS.⎕nc ''ComboSimpleInstances'''
+     filea,←⊆'#.MJH_WS.ComboSimpleInstances←0⍴⊂'''''
+     filea,←⊂':EndIf'
+     filea,←⊆'mjh_a←instance ⋄ mjh_a,⍨←(''#''≠1↑instance)/''#.'''
+     filea,←⊆'#.MJH_WS.ComboSimpleInstances←∪#.MJH_WS.ComboSimpleInstances,⊆,mjh_a'
+ :EndIf
+ :For i :In ⍸~defined∨vflds
+     filea,←⊆('_',∊flds[i;2]),'←',GetValue flds[i;3 4]
+ :EndFor
+ (class,'_Constructor')CheckDefined #.MJH_WS.⎕FX filea
+
+⍝ Destructor
+ fileb←⊂class,'_Destructor;index;indexio;dqdata;name;ind;ind1;ind2;ind3;ind4;ind5;ind6;mjh_a'
+ fileb,←⊂':Access Public Instance'
+ :If qwc
+     fileb,←⊂':Trap 2 debug 0'
+     fileb,←⊂'name←MJH_Instance'
+     :If class≡'qwcComboSimple_Data'
+         fileb,←⊆':if 0≠#.MJH_WS.⎕nc ''ComboSimpleInstances'''
+         fileb,←⊆'mjh_a←instance ⋄ mjh_a,⍨←(''#''≠1↑instance)/''#.'''
+         fileb,←⊆'#.MJH_WS.ComboSimpleInstances~←⊆,mjh_a'
+         fileb,←⊂':EndIf'
+     :EndIf
+     fileb,←⊂':trap 0'
+     fileb,←⊂'(1 MJH_Index)_NQ&(name,''.MJH_SNO'',SerialNo) ''FullDelete'''
+     fileb,←⊂':EndTrap'
+     fileb,←⊂':Trap 0'
+     fileb,←⊂'index←_Index'
+     fileb,←⊆'indexio←index-⎕IO=0'
+     fileb,←⊆'(ind1 ind2 ind3 ind4 ind5 ind6)←⍳6'
+     fileb,←⊆':Hold ''DQData'',⍕index'
+     fileb,←⊆'dqdata←indexio⊃#.MJH_WS.DataBind.DQ'
+     fileb,←⊂'dqdata[;ind1]~¨⍨←⊂,⊆name'
+     fileb,←⊂'ind←⍸,0=≢¨dqdata[;ind1]'     ⍝ dqdata (obj names) (index) (zindex) (tget ref) (result) (timeout indicator, 0=Wait, 1=Stop wait loop)
+                                           ⍝                1         2       3       4          5        6
+     fileb,←⊂'dqdata[ind;ind6]←1'
+     fileb,←⊆'#.MJH_WS.DataBind.DQ[indexio]←⊂dqdata'
+     fileb,←⊆':EndHold'
+     fileb,←⊆':if 0≠≢ind' '#.MJH_WS.SetTPut {⎕ml←3⋄∊⍵},/dqdata[ind;ind4]'
+     fileb,←⊆':EndIf' ':EndTrap' ':EndTrap'
+ :EndIf
+
+ (class,'_Destructor')CheckDefined #.MJH_WS.⎕FX fileb

@@ -1,0 +1,5 @@
+r←GetPixelRootW name
+ :Select name
+ :Case 'Width'
+     r←(1+⎕io)⊃_ScreenSize
+ :EndSelect

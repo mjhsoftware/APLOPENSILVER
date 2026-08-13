@@ -1,0 +1,40 @@
+ r←GetSizeDateTimePicker name;ratio;coord;resize;sz
+ ratio←GetSizeType'DateTimePicker'
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :If ¯1∊_MJH_Size
+         sz←⌊0.5+ratio×GetSize Parent
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             sz←_Size
+             resize←0
+         :Else
+             sz←⌊0.5+ratio×GetSize Parent
+             resize←1
+         :EndTrap
+     :EndIf
+     r←0.01×⌊0.5+10000×sz÷GetSize Parent
+ :Case 'Pixel'
+     :If ¯1∊_MJH_Size
+         sz←⌊0.5+ratio×GetSize Parent
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             sz←_Size
+             resize←0
+         :Else
+             sz←⌊0.5+ratio×GetSize Parent
+             resize←1
+         :EndTrap
+     :EndIf
+     r←sz
+ :EndSelect
+ :If resize
+ :AndIf sz≢Height,Width
+     (Height Width)←sz
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'sz ¯1
+ :EndIf

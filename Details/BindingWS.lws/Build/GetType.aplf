@@ -1,0 +1,103 @@
+ r←GetType ra;⎕IO;⎕ML;t;type;rest;rank;no;list
+⍝ r ←→ type rank size rt
+⍝      type      ←→ Type of data (String Int32 etc)
+⍝      rank      ←→ Rank of data
+⍝      size      ←→ Size of the data (empty if List<type> or List<List<type>> if <> used
+⍝                                    (sizes if numeric, 0 if indeterminate, length is same as rank)
+⍝                   MJH_variablename_Shape records current shape to match rank, dimensions 1 if ommitted
+⍝                   MJH_variablename_Index records the indices updated
+⍝                   so rank 2 data of n length vector is reshaped to (1,n)⍴
+⍝       rt       ←→ Rank type
+⍝                   '<' = List<> type  rank 2 square
+⍝                   '[' = [] type      rank 2 square
+⍝                   '{' = List<> vector, List<List<>> rank 2 different lengths.
+⍝ ra ←→ Int32 int I                 Single integer
+⍝       Double float real D         Single double
+⍝       DateTime dt                 Single datetime
+⍝       String S                    Single character string
+⍝       Boolean bool B              Single boolean
+⍝       APLItem ai                  Single APLItem
+
+⍝       Int32[n] ivn int[n] I<n>    Interger vector     (length n if given, 0 if not))
+⍝       Int32<> int<> I<>           Interger list
+
+⍝       Double[n] DVn D[n]          Double vector       (length n if given, 0 if not)
+⍝       Double<> D<>                Double list
+
+⍝       DateTime[n] DTVn DT[n]      DateTime vector     (length n if given, 0 if not)
+⍝       DateTime<n> DT<n>           DateTime list
+
+⍝       String[n] svn S[n]          String vector       (length n if given)
+⍝       String<n> svn S<n>          String list         (length n if given)
+
+⍝       Boolean[n] BVn Bool[n]      Boolean vector      (length n if given)
+⍝       Boolean<n> Bool<n>          Boolean list
+
+⍝       APLItem[n] aivn ai[n]       Vector of APLItem   (length n if given)
+⍝       APLItem<>                   List of APLItem
+
+⍝       GUIObj GO                   GUI Object, Any name or namespace instance, Only seen as instance name in C#
+⍝       IconObj IO                  Icon object
+
+⍝       Also applies to Point Visibility Margin etc
+⍝
+ (⎕IO ⎕ML)←1 3
+ :If 'ALL'≡##.Upper ra
+     r←⊆'STRING' 'INT32' 'DOUBLE' 'BOOL' 'VERTICALALIGNMENT'
+     r,←⊆'APLITEM' 'POINT' 'THICKNESS' 'MARGIN' 'PADDING'
+     r,←⊆'SIZE' 'VISIBILITY' 'TEXTWRAPPING' 'HORIZONTALALIGNMENT'
+    ⍝ r,←⊆'JSON' 'DATETIME'
+ :Else
+     t←¯1+⌊/ra⍳'[<{'    ⍝ 0123456789'
+     type←##.Upper' '~⍨t↑ra
+     rest←t↓ra
+     list←' '~⍨1↑rest
+     rank←+/rest∊'<[{,;'
+     no←{⎕ML←1 ⋄ m←⍵∊'<,>[]{}' ⋄ a←m⊂⍵ ⋄ a~←,¨'>]}' ⋄ a←↑,/1↑¨2⊃¨⎕VFI¨1↓¨a ⋄ a}rest
+     :Select type
+     :Case 'SV' ⋄ r←'String' ⋄ rank←1 ⋄ list←'[' ⋄ no←rank↑no
+     :Case 'IV' ⋄ r←'Int32' ⋄ rank←1 ⋄ list←'[' ⋄ no←rank↑no
+     :Case 'DV' ⋄ r←'Double' ⋄ rank←1 ⋄ list←']' ⋄ no←rank↑no
+     :Case 'BV' ⋄ r←'Boolean' ⋄ rank←1 ⋄ list←'[' ⋄ no←rank↑no
+     :Case 'DTV' ⋄ r←'DateTime' ⋄ rank←1 ⋄ list←'[' ⋄ no←rank↑no
+     :Case 'VISV' ⋄ r←'Visibility' ⋄ rank←1 ⋄ list←'[' ⋄ no←rank↑no
+     :Case 'AIV' ⋄ r←'APLItem' ⋄ rank←1 ⋄ list←'[' ⋄ no←rank↑no
+     :Case 'SL' ⋄ r←'String' ⋄ rank←1 ⋄ no←⍬ ⋄ list←'<'
+     :Case 'IL' ⋄ r←'Int32' ⋄ rank←1 ⋄ no←⍬ ⋄ list←'<'
+     :Case 'DL' ⋄ r←'Double' ⋄ rank←1 ⋄ no←⍬ ⋄ list←'<'
+     :Case 'BL' ⋄ r←'Boolean' ⋄ rank←1 ⋄ no←⍬ ⋄ list←'<'
+     :Case 'DTL' ⋄ r←'DateTime' ⋄ rank←1 ⋄ no←⍬ ⋄ list←1
+     :Case 'VISL' ⋄ r←'Visibility' ⋄ rank←1 ⋄ no←⍬ ⋄ list←'<'
+     :Case 'AIL' ⋄ r←'APLItem' ⋄ rank←1 ⋄ no←⍬ ⋄ list←'<'
+     :Case ,'I' ⋄ r←'Int32'
+     :Case ,'S' ⋄ r←'String'
+     :Case ,'D' ⋄ r←'Double'
+     :Case ,'B' ⋄ r←'Boolean'
+     :Case 'STRING' ⋄ r←'String'
+     :CaseList 'EV' 'EVENT' ⋄ r←'Event' ⋄ rank←0 ⋄ list←'' ⋄ no←⍬
+     :CaseList 'JS' 'JSON' ⋄ r←'Json'
+     :CaseList 'INT' 'INT32' ⋄ r←'Int32'
+     :CaseList 'DOUBLE' 'FLOAT' 'REAL' ⋄ r←'Double'
+     :CaseList 'BOOL' 'BOOLEAN' ⋄ r←'Boolean'
+     :CaseList 'OBJ' 'OBJECT' ⋄ r←'Object'
+     :CaseList 'DT' 'DATETIME' 'DATE' 'TS' ⋄ r←'DateTime'
+     :CaseList 'AI' 'APLITEM' ⋄ r←'APLItem'
+     :CaseList 'PT' 'POINT' 'POS' 'POSN' 'POSITION' ⋄ r←'Point'
+     :CaseList 'THICKNESS' 'MARGIN' 'PADDING' ⋄ r←'Thickness'
+     :CaseList 'SZ' 'SIZE' ⋄ r←'Size'
+     :CaseList 'VIS' 'VISIBILITY' ⋄ r←'Visibility'
+     :CaseList 'TW' 'TEXTWRAPPING' ⋄ r←'TextWrapping'
+     :CaseList 'FA' 'FULLALIGN' ⋄ r←'FullAlign'
+     :CaseList 'HA' 'HORIZONTALALIGNMENT' ⋄ r←'HorizontalAlignment'
+     :CaseList 'VA' 'VERTICALALIGNMENT' ⋄ r←'VerticalAlignment'
+     :CaseList 'IO' 'ICONOBJ' 'ICONOBJECT' ⋄ r←'IconObject'
+   ⍝  :CaseList 'FO' 'FONTOBJ' 'FONTOBJECT' ⋄ r←'FontObject'
+   ⍝  :CaseList 'HO' 'HINTOBJ' 'HINTOBJECT' ⋄ r←'HintObject'
+   ⍝  :CaseList 'TO' 'TIPOBJ' 'TIPOBJECT' ⋄ r←'TipObject'
+     :CaseList 'GO' 'GUIOBJ' 'GUIOBJECT' ⋄ r←'GUIObject'
+     :Else ⋄ 'Invalid definition'ra ⋄ ⎕TRAP←0 'S' ⋄ ∘∘∘
+     :EndSelect
+     list←,list
+     no←(rank×~list∊'[<{')↑no
+     r←r rank no list
+ :EndIf

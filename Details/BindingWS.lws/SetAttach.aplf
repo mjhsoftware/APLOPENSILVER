@@ -1,0 +1,10 @@
+ r←SetAttach(name value);sz;⎕IO;v
+ ⎕IO←1
+ :if 326≠⎕dr v←Upper ,value
+ :orif 4≠≢v
+ :orif ~∧/v[1 3]∊'TOP' 'BOTTOM' 'NONE'
+ :orif ~∧/v[2 4]∊'LEFT' 'RIGHT' 'NONE'
+    'Invalid setting for Attach' ⎕signal 604
+  :else
+    r←value
+ :endif

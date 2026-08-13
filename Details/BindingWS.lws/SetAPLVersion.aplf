@@ -1,0 +1,2 @@
+ r←SetAPLVersion name
+ r←_APLVersion←'#' ⎕wg 'APLVersion'

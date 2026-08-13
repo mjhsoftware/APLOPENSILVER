@@ -1,0 +1,36 @@
+ {searchterm}AddInsert text;GetFiles;filelist;filelines;temp;pos;bol;oldlines;x;txt;sta;mid;md;st;y;searchterm;newtxt;dir;m
+ ⍝ text   ←→ line to be inserted as a comment in Object file , pre-pends // if needed
+ ⍝ {after)  ←→ text to look for (default is '// Insert FontObj'), new text inserted after this
+ ⍝         '// Insert FontOj' AddInsert 'HintObj'
+ ⍝         is same as
+ ⍝         AddInsert 'HintObj'
+ ⍝         and will insert line // Insert HintOBJ on a new line after // Insert FontObj
+ ⍝
+ :If 0=⎕NC'searchterm' ⋄ searchterm←'// Insert FontObj'
+ :EndIf
+ GetFiles←{⎕ML←3 ⋄ ⍺↓¨⊃0(⎕NINFO⍠1)⍵}
+
+ dir←'C:\Dyalog\cmd\qWC\Input\'                        ⍝ generalize later
+ filelist←0 GetFiles dir,'*_Object.cs'
+ filelines←⎕NGET¨(⊂¨filelist),¨1
+ oldlines←1⊃¨filelines
+ temp←oldlines~¨¨⊂⊂' ',⎕AV[5 10] ⍝ 5 = space 10 = tab
+ temp←##.Upper temp
+ temp←(≢searchterm)↑¨¨temp
+ searchterm←##.Upper searchterm~' ',⎕AV[5 10] ⍝ 5 = space 10 = tab
+ pos←temp{⍸,⍺∊⍵}¨⊂⊂searchterm
+ :If ∨/m←1≠≢¨pos
+     '? Duplicate or no entry found in '
+     {⎕ML←3 ⋄ ⊃⍵}⊃m⌿filelist
+ :Else
+     :For x :In ⍳⍴oldlines
+         :If (x⊃pos)<x⊃⍴¨oldlines
+             txt←x⊃oldlines
+             y←x⊃pos
+             st←txt↑⍨1-y
+             md←⊂'NEW LINES CMH!!!'     ⍝ Add new text lines here - enclose eg ⊂'NEW LINES CMH!!!'
+             newtxt←⊂st,md,txt↓⍨y
+             newtxt ⎕NPUT(filelist[x],1)
+         :EndIf
+     :EndFor
+ :EndIf

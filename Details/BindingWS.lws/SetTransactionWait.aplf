@@ -1,0 +1,26 @@
+ trans←{index}SetTransactionWait ra;a;⎕io
+ ⍝ Waits process until Transaction return
+ ⍝ Processing will Wait until the transaction returns from the server before continuing
+ ⍝ All tasks following are blocked until the Wait is cleared
+ ⍝ ra ←→ Command [RightArg [LeftArg]]
+ ⍝ Transactions
+ ⍝ [;1] = Transaction Id
+ ⍝ [;2] = Status (like wait) - see Process for full list
+ ⍝ [;3] = Command name to be executed after wait
+ ⍝ [;4] = Right argument to command
+ ⍝ [;5] = Starts empty, will be new transaction id for a chained process
+ ⍝ [;6] = Left argument to command
+ ⍝ [;7] = TGET token number to wait on for transaction return
+ ⍝
+ ⎕io←1
+ :If 900⌶0 ⋄ index←Index             ⍝ If monadic the User Instance is global and so current User
+ :EndIf                              ⍝ If dyadic another User Instance can be used
+ trans←GetTransaction index          ⍝ Gets a new unique transaction for User Instance
+ a←,⊆ra
+ a←4↑a,4⍴⊂''
+ a[3 4]←a[4 3]
+ a←trans 'wait',a,⊂WaitsNew 1
+ a[5]←⊂''
+ :Hold 'Transactions',⍕index
+    (index⊃#.MJH_WS.Transactions)⍪←a         ⍝ Inserts Wait
+ :EndHold

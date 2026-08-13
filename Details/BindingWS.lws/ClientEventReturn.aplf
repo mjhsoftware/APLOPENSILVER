@@ -1,0 +1,5 @@
+  ClientEventReturn rha;ind;⎕io
+  ⎕io←1
+  :if (1+1↑⍴CSTransRes)≠ind←CSTransRes[;1]⍳rha.tpn ⋄ CSTransRes[ind;2]←rha.r  ⍝ ⋄ for threading
+ :endif
+ SetTPut rha.tpn                                                               ⍝ tpn is TPut Number

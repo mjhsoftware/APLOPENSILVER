@@ -1,0 +1,50 @@
+ r←{type}ConvertType d;b;a;m;i;t
+ :If 900⌶0 ⋄ type←''
+ :EndIf
+ :If (⊂type)∊⊆'String' ⋄ r←d
+ :ElseIf (⊂type)∊⊆'Int32' 'Double'
+     b←d
+     ((b='-')/b)←'¯'
+     a←⎕VFI b
+     :If 0=≢1⊃a ⋄ r←⍬
+     :ElseIf 0∊1⊃a
+         r←2⊃a
+     :Else ⋄ r←2⊃a
+     :EndIf
+ :ElseIf (⊂type)∊⊆'Boolean' ⋄ r←'T'=d
+ :Else
+     i←d⍳' '
+     t←d↑⍨i-1
+     d↓⍨←i
+     :Select t
+     :Case ,'S' ⋄ r←d
+     :Case 'SV'
+         m←~'{mjh}'⍷d
+         r←m⊆d
+         r←,((≢'{mjh}')×0,1⍴⍨+/~m)↓¨r
+     :Case ,'I'
+         ((d='-')/d)←'¯'         ⍝ Low minus to High
+         r←⍬⍴⌊0.5+⊃(//)⎕VFI d    ⍝ Convert to number
+     :Case 'IV'
+         ((d='-')/d)←'¯'         ⍝ Low minus to High
+         r←,⌊0.5+⊃(//)⎕VFI d     ⍝ Convert to number
+     :Case ,'D'
+         ((d='-')/d)←'¯'         ⍝ Low minus to High
+         r←⍬⍴⊃(//)⎕VFI d         ⍝ Convert to number
+     :Case 'DV'
+         ((d='-')/d)←'¯'         ⍝ Low minus to High
+         r←,⊃(//)⎕VFI d         ⍝ Convert to number
+     :Case ,'B' ⋄ r←⍬⍴'T'=d
+     :Case 'BV' ⋄ r←,'T'=d
+     :CaseList 'DT' 'DTV'
+         ⎕TRAP←0 'S' ⋄ ∘∘∘
+     :Else
+         b←d
+         ((b='-')/b)←'¯'
+         a←⎕VFI b
+         :If 0=≢1⊃a ⋄ r←d
+         :ElseIf 0∊1⊃a ⋄ r←d
+         :Else ⋄ r←2⊃a
+         :EndIf
+     :EndSelect
+ :EndIf

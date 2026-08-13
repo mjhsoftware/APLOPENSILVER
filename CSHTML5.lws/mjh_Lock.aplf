@@ -1,0 +1,14 @@
+ lock mjh_Lock ns;nss
+ :If 900⌶0 ⋄ lock←''
+ :EndIf
+ :If 0≠≢lock
+ :AndIf (,'0')≢(,⍕lock)~' '
+     :If 2=⎕NC'ns' ⋄ ns←⍎ns
+     :EndIf
+     :If 0≠≢nss←(ns.⎕NL ¯9.1)~(⊂,'#'),⊂'ns'
+         lock mjh_Lock¨ns.⍎¨nss
+     :EndIf
+     :If 0≠≢⍎(⍕ns),'.⎕NL 3'
+         ⍎'{} ',(⍕ns),'.(',(⍕lock),'⎕lock¨↓⎕nl 3)'
+     :EndIf
+ :EndIf

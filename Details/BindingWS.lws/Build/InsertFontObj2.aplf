@@ -1,0 +1,26 @@
+r←{if} InsertFontObj2 ra
+:if 0=⎕nc 'if' ⋄ if←''
+:endif
+if←(~'IF'≡2↑2↓if)/'else '
+
+r←⊆(if, 'if (propertyName == "FontObj") {') 'TransferString ds = new TransferString();'
+r,←⊆'ds.Instance = s.MJH_Instance;' 'ds.Class = APL.GetClassByName(ds.Instance);'
+r,←⊆'if (s.FontObj != null) ds.Extras = s.FontObj;'
+r,←⊆'else ds.Extras = "";'
+r,←⊆'qwcFont_Data font;' 'if (s.OldFontObj != null && 0 != s.OldFontObj.Length && !String.Equals(s.OldFontObj, s.FontObj)) {'
+r,←⊆'font = (qwcFont_Data)APL.GetInstance("DataBinding", "qwcFont_Data", s.OldFontObj, this);'
+r,←⊆'if (font != null && font.FontObjs.Contains(s.MJH_Instance)) font.FontObjs.Remove(s.MJH_Instance);'
+r,←⊆'} '	
+r,←⊆'if (s.FontObj != null && 0 != s.FontObj.Length && !String.Equals(s.OldFontObj, s.FontObj)) {'
+r,←⊆'font = (qwcFont_Data)APL.GetInstance("DataBinding", "qwcFont_Data", s.FontObj, this);'
+r,←⊆'if (font != null && !font.FontObjs.Contains(s.MJH_Instance)) font.FontObjs.Add(s.MJH_Instance);'
+r,←⊆'} '	
+r,←⊆'s.OldFontObj = s.FontObj;'
+r,←⊆'string sink = this.DoFontChanged(ds);'
+:if ra=1
+     r,←⊆'try {'
+					r,←⊆'var objid = Interop.GetDiv(ob);'
+					r,←⊆'if (objid != null) Interop.ExecuteJavaScript("$0.style.pointerEvents = ''auto''", objid);'
+				 r,←⊆'} catch {}'
+:Endif
+r,←⊆'}	'

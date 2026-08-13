@@ -1,0 +1,3 @@
+ WaitsReplace rem;a
+ :while 0≠≢a←⎕tpool~QTPut ⋄ TGet a ⋄ :EndWhile
+ TransactionWaits~←rem

@@ -1,0 +1,4 @@
+[class~="APLControls.APLImage"] {  /* // Attribute selector needed as . in class name  */
+	visibility: hidden !important;
+	pointer-events: none !important;
+}     

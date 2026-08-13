@@ -1,0 +1,51 @@
+ InsertTipObj file;⎕IO;⎕ML;type;f;nfile;a;b;i;a2;c2;full
+ ⎕IO ⎕ML←1 3
+ type←3↓(-≢'_Object.cs')↓1⊃¯1↑(~file∊'\/')⊆file
+ f←1⊃full←⎕NGET 1,⍨⊂file
+ nfile←##.Upper¨f~¨⊂⎕UCS 9 32           ⍝ removing all tabs and spaces
+ a←Upper b←'// Insert TipObj'~⎕UCS 9 32
+ :If 0≠≢i←⍸,a∘≡¨(≢a)↑¨nfile
+     a2←'PUBLICPARTIALCLASS'
+     :If 0≠≢i←⍸,a2∘≡¨(≢a2)↑¨nfile
+         :If 1=≢i
+             c2←⊆'bool tipchg = false;' ⍝'object tip;'
+             c2,←⊆'void OnBeforeRenderTip(object arg)' '{ '
+             c2,←⊆' string x = "mjhtip";'
+             c2,←⊆'} '
+             f←((i+1)↑f),c2,(i+1)↓f
+             nfile←((i+1)↑nfile),c2,(i+1)↓f
+             a2←'IF(PROPERTYNAME=='
+             :If 0≠≢i←⍸,a2∘≡¨(≢a2)↑¨nfile
+                 :If 0≠≢i←⍸,a2∘≡¨(≢a2)↑¨nfile
+                     :If 1=≢i
+                         c2←⊆'else if (propertyName == "TIP") tipchg = true;'
+                         f←((i+1)↑f),c2,(i+1)↓f
+                         nfile←((i+1)↑nfile),c2,(i+1)↓f
+                     :EndIf
+                 :EndIf
+             :EndIf
+             a2←'IF(PNAME=='
+             :If 0≠≢i←⍸,a2∘≡¨(≢a2)↑¨nfile
+                 :If 0≠≢i←⍸,a2∘≡¨(≢a2)↑¨nfile
+                     :If 1=≢i
+                         c2←⊆'else if (pname == "TIP") tipchg = true;'
+                         f←((i+1)↑f),c2,(i+1)↓f
+                         nfile←((i+1)↑nfile),c2,(i+1)↓f
+                     :EndIf
+                 :EndIf
+             :EndIf
+             (1⊃full)←f
+             full ⎕NPUT 1,⍨⊂file
+             nfile←##.Upper¨f~¨⊂2↑⎕AV[10]
+         :EndIf
+     :EndIf
+     i←⍸,a∘≡¨(≢a)↑¨nfile
+     :If 1=≢i
+
+         f←(i↑f),(c InsertTipObj2 type),i↓f
+         (1⊃full)←f
+         full ⎕NPUT 1,⍨⊂file
+     :Else
+         'Duplicate ''',b,''' tags found' ⋄ ⎕TRAP←0 'S' ⋄ ∘∘∘
+     :EndIf
+ :EndIf

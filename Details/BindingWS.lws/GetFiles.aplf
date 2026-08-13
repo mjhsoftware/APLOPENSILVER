@@ -1,0 +1,8 @@
+ names←GetFiles path
+ ⍝ List files in a given directory
+ ⍝ path  ←→ directory to be listed
+ ⍝ names ←→ Matrix of file names
+ ⍝
+ ((path='/')/path)←'\'
+ names←⎕CMD'dir ',path,' /B /A:-D-H'
+ ⍝ c mjh 11Mar2014

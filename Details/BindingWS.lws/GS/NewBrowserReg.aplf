@@ -1,0 +1,11 @@
+ NewBrowserReg in;msg;retmsg
+⍝ Called when a new browser is created
+⍝ creates a new column in BrowserList
+⍝ sends a message to the global server requesting a browser ID
+⍝
+
+ msg←⎕NS''
+ msg.qin←in
+ msg.type←'NB'
+
+ SendMsgWS msg

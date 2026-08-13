@@ -1,0 +1,13 @@
+ r←instance GetValue names;inst;ind;n
+ names←,⊆,names
+ r←(≢names)⍴⊂''
+ :If 9=⎕NC'instance'
+     inst←instance
+ :Else
+     inst←⍎instance
+ :EndIf
+ :If 0≠≢ind←⍸names∊inst.⎕NL-2
+     ⍝n←'(',')',⍨⍕'''',¨names[ind],¨''''
+     n←'(',')',⍨⍕names[ind]
+     r[ind]←⍎'inst.',n
+ :EndIf

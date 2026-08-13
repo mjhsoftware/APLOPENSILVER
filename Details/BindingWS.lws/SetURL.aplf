@@ -1,0 +1,4 @@
+ r←{la} SetURL(name value);x;⎕io
+ ⍝ Based on horizontal (x)
+ ⎕io←1
+ x←2 #.qNQ '#' 'SetURL' 1 value

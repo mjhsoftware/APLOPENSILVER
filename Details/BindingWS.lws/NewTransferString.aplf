@@ -1,0 +1,18 @@
+ r←NewTransferString data
+ ⍝ Returns a namespace of new TranferData, contains
+ ⍝ Class    = Class name
+ ⍝ Instance = Instance name
+ ⍝ Name     = Data Item Name
+ ⍝ Type     = Type of Data Item
+ ⍝ Data     = Data
+ ⍝ Index    = Indices (-1 if all and rebuild, -2 if length of rows, -3 if  per ex value (such as seleced row in a combo box)
+ ⍝ Args     = Arguments, like Row Ind(ex/ices) in Combobox
+ ⍝ Extras   = Extra arguments
+ ⍝ Trans    = Transaction number
+ ⍝ Action   = Action
+ ⍝ SerialNo = Instance serial number
+ ⍝
+ data←,⊆,data
+ r←⎕NS''
+ r.(Class Instance Name Type Data Index Args Extras Trans Action SerialNo)←11↑data,(0⌈11-≢data)⍴⊂''
+⍝

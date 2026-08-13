@@ -1,0 +1,7 @@
+﻿<Button x:Class="APLControls.APLSplitButton"
+		xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+		Visibility="{Binding Visibility}" HorizontalAlignment="Left" VerticalAlignment="Top" 
+		Height="{Binding Height}" Width="{Binding Width}" Canvas.ZIndex="{Binding ZIndex}"
+		ClipToBounds="true"
+/>

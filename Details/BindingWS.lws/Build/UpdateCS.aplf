@@ -1,0 +1,906 @@
+ larg UpdateCS dir;⎕IO;⎕ML;db;efile;classes;a;b;m1;m2;m3;e;fouta;filename;flds;ty;types;cs;file;class;rec;comments;x;notvalue;type;default;fields;j;name;mode;i;fout;fin;bfile;instances;inelseif;outelseif;t;direct;directno;dirno;k;nm;fouttypes;ns;basedon;bin;base;object;inobj;chg;chgs;in;cfile;cl;ch;ij;psnd;attvars;dirbind;events;l;sndvars;m;sz;f;basedonf;eowner;qwc;chk;file;eventobjs;elseif;no;inds;rank;cla;nongui;p;fldshape;cltype;ab;abi;cmethods;amethods;fmode;n;ni;afile;cni;size;names;nsize;ex;fo;cf;fi;ft;new;rt;typ;xmode;clt
+ ⍝ Update the .cs Class files
+ ⍝ data ←→ Content of databinding.txt
+ ⍝ dir  ←→ Directory of project
+ ⍝
+ ⎕IO ⎕ML←1 3
+ (qwc instances classes fields basedon basedonf chgs psnd attvars events sndvars eowner eventobjs amethods cmethods)←larg
+ dirbind←(1⊃⎕NPARTS ¯1↓dir),'DataBinding\'
+ directno←0
+ :If 1='MJHTestData'#.MJH_WS.PickSafe MJHProperties
+     classes←'TestData' 'MN' ''⍪classes
+ :EndIf
+ nongui←(⊂'qwc_Root')~⍨classes[;1]/⍨'N'∊¨classes[;2]
+ filename←'CommonClasses.cs'
+ file←⊆'// DataBinding comon class definitions'
+ file,←⊆'// Built Automatically - will be deleted and recreated as needed'
+ file,←'using '∘,¨⊆'System;' 'System.Collections.Generic;' 'System.ComponentModel;'
+ file,←⊆'namespace DataBinding {'
+ file,←⊆'public partial class ItemsChangedEventArgs : PropertyChangedEventArgs {'
+ file,←⊆'public List<int> CollectionIndex { get; }'
+ file,←⊆'public List<int> CollectionShape { get; }'
+ file,←⊆'public string Name { get; }'
+ file,←⊆'public ItemsChangedEventArgs(int index, string name) : base(name) {'
+ file,←⊆'CollectionIndex = new List<int>(){index};'
+ file,←⊆'CollectionShape = new List<int>() {-1};'
+ file,←⊆'CollectionShape[0] = -1;'
+ file,←⊆'Name = name;'
+ file,←⊆'} ' 'public ItemsChangedEventArgs(List<int> index, string name) : base(name) {'
+ file,←⊆'CollectionIndex = index;'
+ file,←⊆'CollectionShape = new List<int>() {-1};'
+ file,←⊆'Name = name;'
+ file,←⊆'} '
+ file,←⊆'public ItemsChangedEventArgs(int shape,int index,string name): base(name) {'
+ file,←⊆'CollectionIndex=new List<int>{index};'
+ file,←⊆'CollectionShape=new List<int>(){shape};'
+ file,←⊆'Name=name;'
+ file,←⊆'} '
+ file,←⊆'public ItemsChangedEventArgs(List<int> shape,int index,string name): base(name) {'
+ file,←⊆'CollectionIndex=new List<int>(){index};'
+ file,←⊆'CollectionShape=shape;'
+ file,←⊆'Name=name;'
+ file,←⊆'} '
+ file,←⊆'public ItemsChangedEventArgs(int[] shape,int index,string name): base(name) {'
+ file,←⊆'CollectionIndex=new List<int>(){index};'
+ file,←⊆'CollectionShape = new List<int>(){shape[0], shape[1]};'
+ file,←⊆'Name=name;'
+ file,←⊆'} '
+ file,←⊆'public ItemsChangedEventArgs(int shape,List<int> index,string name): base(name) {'
+ file,←⊆'CollectionIndex=index;'
+ file,←⊆'CollectionShape=new List<int>(){-1};'
+ file,←⊆'Name=name;'
+ file,←⊆'} '
+ file,←⊆'public ItemsChangedEventArgs(List<int> shape,List<int>index,string name): base(name) {'
+ file,←⊆'CollectionIndex=index;'
+ file,←⊆'CollectionShape=shape;'
+ file,←⊆'Name=name;  '
+ file,←⊆'} '
+ file,←⊆'public ItemsChangedEventArgs(int index,PropertyChangedEventArgs args): this(index,args.PropertyName){}'
+ file,←⊆'public ItemsChangedEventArgs(List<int> index,PropertyChangedEventArgs args): this(index,args.PropertyName){}'
+ file,←⊆'public ItemsChangedEventArgs(int shape,int index,PropertyChangedEventArgs args): this(shape,index,args.PropertyName){}'
+ file,←⊆'public ItemsChangedEventArgs(int shape,List<int>index,PropertyChangedEventArgs args): this(shape,index,args.PropertyName){}'
+ file,←⊆'public ItemsChangedEventArgs(List<int> shape,int index,PropertyChangedEventArgs args): this(shape,index,args.PropertyName){}'
+ file,←⊆'public ItemsChangedEventArgs(List<int> shape,List<int>index,PropertyChangedEventArgs args): this(shape,index,args.PropertyName){}'
+ file,←⊆'}}'
+ x←(⊂file)⎕NPUT 1,⍨⊂dirbind,filename
+ '* File ',filename,' written'
+ :For i :In ⍳≢classes
+     class←⊃classes[i;1]    ⍝
+     cltype←⊃classes[i;2]   ⍝ class tpye (N=Non Gui etc)
+     filename←class,'.cs'
+     afile←⊂'// Data Binding class definition : ',class
+     afile,←⊂'// Built Automatically - will be deleted and recreated as needed'
+     afile,←'using System;' 'using Windows.Foundation;'
+     afile,←'using Windows.UI.Xaml;' 'using System.ComponentModel;'
+     afile,←⊂'using Windows.UI.Xaml.Controls;'
+     afile,←⊂'using Windows.UI.Xaml.Controls.Primitives;'
+     afile,←⊂'using System.Collections.ObjectModel;'
+     afile,←⊂'using CSHTML5.Extensions.WebSockets;'
+     afile,←⊂'using System.Reflection;'
+     afile,←⊂'using System.Linq;'
+     afile,←⊂'using System.Collections.Generic;'
+     afile,←⊂'using APLExtension;'
+     afile,←⊂'using CSHTML5;'
+     :If qwc
+         afile,←⊂'using APLControls;'
+     :EndIf
+     afile,←'using System.Collections.Specialized;' ''
+     afile,←⊂'namespace DataBinding'
+     afile,←'{ ' '///<summary>'
+     afile,←⊂'//Simple class created from left argument of binding IBeam'
+     afile,←⊂'///</summary>'
+     afile,←⊂'public partial class ',class,':MJH_CommonData,INotifyPropertyChanged {'
+     afile,←⊂'public ',class,'(string name) : base(name) {'
+     afile,←⊂'MJH_Instance = name;'
+     :If 'N'∊cltype
+         afile,←⊂'MJH_Class = this;'
+         afile,←⊂'MJH_ClassType = "',class,'";'
+         :If 0≠≢ab←⍸(fields[;1]∊⊂class)∧'Z'∊¨fields[;5]
+             :For abi :In ab
+                 afile,←⊂'OnPropertyChanged("',(∊fields[abi;2]),'");'
+             :EndFor
+         :EndIf
+     :EndIf
+     afile,←⊂'this.PropertyChanged += (s, e) => {'
+     efile←⊂'this.ItemsChanged += (s, e) => {'
+     afile,←⊂'List<int> index = GetIndex(e.PropertyName);'
+     efile,←⊂'List<int> index = e.CollectionIndex;'
+     chg←chgs⌿⍨chgs[;1]∊⊂class
+     bin←basedon[;1]⍳⊂class
+     :If bin>≢basedon ⋄ base←''
+     :Else ⋄ base←∊basedon[bin;3]
+     :EndIf
+     :If 0≠≢chg
+         afile,←⊂'this.RunDataChanged(s, e.PropertyName, index);'
+         afile,←⊂'if (IsRendered) {'
+         efile,←⊂'this.RunDataChanged(s, e.PropertyName, index);'
+         efile,←⊂'if (IsRendered) {'
+         :If 0≠≢base
+             ch←,⊆{⎕ML←3 ⋄ ↑⍵}∪chg[;5]
+             :For ij :In ⍳≢ch
+                 afile,←⊂'((',base,') MJH_Self).',∊ch[ij]
+             :EndFor
+         :Else
+             afile,←⊂∊chg[ij]
+             efile,←⊂∊chg[ij]
+         :EndIf
+         afile,←⊂'} '
+         efile,←⊂'} '
+     :EndIf
+     afile,←⊂'index = this.RunPropertyChangedOut(s, e.PropertyName, index);'
+     efile,←⊂'index = this.RunPropertyChangedOut(s, e.PropertyName, index);'
+     afile,←⊂'var cl = ((MJH_CommonData)s).MJH_Class;'
+     efile,←⊂'var cl = ((MJH_CommonData)s).MJH_Class;'
+     afile,←⊂'if (cl != null && ((',class,') s).IsRendered) {'
+     efile,←⊂'if (cl != null && ((',class,') s).IsRendered) {'
+     afile,←⊂'SystemChangeValue((',class,') s, e.PropertyName, index);'
+     efile,←⊂'SystemChangeValue((',class,') s, e.PropertyName, index);'
+     afile,←⊂'if(cl.GetType().GetMethod("ChangeValue") != null)'
+     afile,←⊂'cl.GetType().GetMethod("ChangeValue").Invoke(cl, new Object[] { s, e.PropertyName, index});'
+     afile,←⊂'if(cl.GetType().GetMethod("ChangeValueEvent") != null)'
+     afile,←⊂'cl.GetType().GetMethod("ChangeValueEvent").Invoke(cl, new Object[] { s, e.PropertyName});'
+     afile,←⊂'}};'
+     efile,←⊂'if(cl.GetType().GetMethod("ChangeValue") != null)'
+     efile,←⊂'cl.GetType().GetMethod("ChangeValue").Invoke(cl, new Object[] { s, e.PropertyName, index});'
+     efile,←⊂'if(cl.GetType().GetMethod("ChangeValueEvent") != null)'
+     efile,←⊂'cl.GetType().GetMethod("ChangeValueEvent").Invoke(cl, new Object[] { s, e.PropertyName});'
+     efile,←⊂'}};'
+     afile,←efile
+     afile,←⊂'} '
+
+     :If 0≠≢chg
+         afile,←⊂'public void RunDataChanged(object s, string propertyName, int collectionIndex) {'
+         afile,←⊂'if (IsRendered) {'
+         :For in :In ⍳≢chg
+             afile,←⊂'if (propertyName == "',(∊chg[in;2]),'") {'
+             :If 0≠≢base
+                 afile,←⊂'((',base,') MJH_Self).',(∊chg[in;4]),'=',(∊chg[in;2]),';'
+             :Else
+                 afile,←⊂(∊chg[in;4]),'=',(∊chg[in;2]),';'
+             :EndIf
+             afile,←⊂'} '
+         :EndFor
+         afile,←⊂'}}'
+     :EndIf
+     afile,←⊂'public delegate void ItemsChangedEventHandler(object sender, ItemsChangedEventArgs e);'
+     afile,←⊂'public event PropertyChangedEventHandler PropertyChanged;'
+     afile,←⊂'public event ItemsChangedEventHandler ItemsChanged;'
+
+     afile,←⊂'protected void OnPropertyChanged(string propertyName) {'
+     afile,←⊂'if (PropertyChanged != null &&  !MJH_LoopCount.Contains(propertyName)) {'
+     afile,←⊂'MJH_LoopCount.Add(propertyName);'
+     afile,←⊂'PropertyChanged(this, new PropertyChangedEventArgs(propertyName));'
+     afile,←⊂'} '
+     afile,←⊂'if (MJH_LoopCount.Contains(propertyName)) MJH_LoopCount.Remove(propertyName);'
+     afile,←⊂'}'
+
+     afile,←⊂'public void NotifyPropertyChanged(string name) {'
+     afile,←⊂'OnPropertyChanged(name);'
+     afile,←⊂'} '
+
+     afile,←⊂'public void NotifyItemsChanged(string name) {'
+     afile,←⊂'List<int> index = new List<int>();'
+     afile,←⊂'index.Add(-1);'
+     afile,←⊂'List<int> shape = new List<int>();'
+     afile,←⊂'shape.Add(-1);'
+     afile,←⊂'OnItemsChanged(name, index, shape);'
+     afile,←⊂'} '
+
+     afile,←⊂'public void NotifyItemsChanged(string name, int ind) {'
+     afile,←⊂'List<int> index = new List<int>();'
+     afile,←⊂'index.Add(ind);'
+     afile,←⊂'List<int> shape = new List<int>();'
+     afile,←⊂'shape.Add(-1);'
+     afile,←⊂'OnItemsChanged(name, index, shape);'
+     afile,←⊂'} '
+
+     afile,←⊂'public void NotifyPropertyChanged(string name, List<int> ind) {'
+     afile,←⊂'List<int> shape = new List<int>();'
+     afile,←⊂'shape.Add(-1);'
+     afile,←⊂'OnItemsChanged(name, ind, shape);'
+     afile,←⊂'} '
+
+     afile,←⊂'public void NotifyItemsChanged(string name, List<int> ind, int shp) {'
+     afile,←⊂'List<int> shape = new List<int>();'
+     afile,←⊂'shape.Add(shp);'
+     afile,←⊂'OnItemsChanged(name, ind, shape);'
+     afile,←⊂'} '
+
+     afile,←⊂'public void NotifyItemsChanged(string name, int ind, int shp) {'
+     afile,←⊂'List<int> index = new List<int>();'
+     afile,←⊂'index.Add(ind);'
+     afile,←⊂'List<int> shape = new List<int>();'
+     afile,←⊂'shape[0] = shp;'
+     afile,←⊂'OnItemsChanged(name, index, shape);'
+     afile,←⊂'} '
+
+     afile,←⊂'public void NotifyPropertyChanged(string name, int ind, List<int> shape) {'
+     afile,←⊂'List<int> index = new List<int>();'
+     afile,←⊂'index.Add(ind);'
+     afile,←⊂'OnItemsChanged(name, ind, shape);'
+     afile,←⊂'} '
+
+     afile,←⊂'public void NotifyItemsChanged(string name, List<int> index, List<int> shape) {'
+     afile,←⊂'OnItemsChanged(name, index, shape);'
+     afile,←⊂'} '
+     afile,←⊂'public void NotifyItemsChanged(string name, List<int> index, int[] shape) {'
+     afile,←⊆'List<int> shp = new List<int>(){shape[0], shape[1]};'
+     afile,←⊂'OnItemsChanged(name, index, shape);'
+     afile,←⊂'} '
+
+     afile,←⊂'protected void OnItemsChanged(string propertyName, int ind) {'
+     afile,←⊂'if (ItemsChanged != null && !MJH_LoopCount.Contains(propertyName)) {'
+     afile,←⊂'List<int> index = new List<int>();'
+     afile,←⊂'index.Add(ind);'
+     afile,←⊂'List<int> shape = new List<int>();'
+     afile,←⊂'shape.Add(-1);'
+     afile,←⊂'OnItemsChanged(propertyName, index, shape);'
+     afile,←⊆'} '
+     afile,←⊂'if (MJH_LoopCount.Contains(propertyName)) MJH_LoopCount.Remove(propertyName);'
+     afile,←⊂'} '
+
+     afile,←⊂'protected void OnItemsChanged(string propertyName, List<int> ind) {'
+     afile,←⊂'if (ItemsChanged != null && !MJH_LoopCount.Contains(propertyName)) {'
+     afile,←⊂'List<int>shape = new List<int>();'
+     afile,←⊂'shape.Add(-1);'
+     afile,←⊂'OnItemsChanged(propertyName, ind, shape);'
+     afile,←⊂'} '
+     afile,←⊂'if (MJH_LoopCount.Contains(propertyName)) MJH_LoopCount.Remove(propertyName);'
+     afile,←⊂'} '
+
+     afile,←⊂'protected void OnItemsChanged(string propertyName, List<int> index, int[] shp) {'
+     afile,←⊂'if (ItemsChanged != null && !MJH_LoopCount.Contains(propertyName)) {'
+     afile,←⊂'List<int> shape = new List<int>(){shp[0],shp[1]};'
+     afile,←⊂'OnItemsChanged(propertyName, index, shape);'
+     afile,←⊂'} '
+     afile,←⊂'if (MJH_LoopCount.Contains(propertyName)) MJH_LoopCount.Remove(propertyName);'
+     afile,←⊂'} '
+
+     afile,←⊂'protected void OnItemsChanged(string propertyName, List<int> index, int shp) {'
+     afile,←⊂'if (ItemsChanged != null && !MJH_LoopCount.Contains(propertyName)) {'
+     afile,←⊂'List<int> shape = new List<int>();'
+     afile,←⊂'shape.Add(shp);'
+     afile,←⊂'OnItemsChanged(propertyName, index, shape);'
+     afile,←⊂'} '
+     afile,←⊂'if (MJH_LoopCount.Contains(propertyName)) MJH_LoopCount.Remove(propertyName);'
+     afile,←⊂'} '
+
+     afile,←⊂'protected void OnItemsChanged(string propertyName, int ind, int shp) {'
+     afile,←⊂'if (ItemsChanged != null && !MJH_LoopCount.Contains(propertyName)) {'
+     afile,←⊂'List<int> index = new List<int>();'
+     afile,←⊂'index.Add(ind);'
+     afile,←⊂'List <int> shape = new List<int>();'
+     afile,←⊂'shape.Add(shp);'
+     afile,←⊂'OnItemsChanged(propertyName, index, shape);'
+     afile,←⊂'} '
+     afile,←⊂'if (MJH_LoopCount.Contains(propertyName)) MJH_LoopCount.Remove(propertyName);'
+     afile,←⊂'} '
+
+     afile,←⊂'protected void OnItemsChanged(string propertyName, int ind, List<int> shp) {'
+     afile,←⊂'if (ItemsChanged != null && !MJH_LoopCount.Contains(propertyName)) {'
+     afile,←⊂'List<int> index = new List<int>();'
+     afile,←⊂'index.Add(ind);'
+     afile,←⊂'OnItemsChanged(propertyName, index, shp);'
+     afile,←⊂'} '
+     afile,←⊂'if (MJH_LoopCount.Contains(propertyName)) MJH_LoopCount.Remove(propertyName);'
+     afile,←⊂'} '
+
+     afile,←⊂'protected void OnItemsChanged(string propertyName, int ind, int[] shp) {'
+     afile,←⊂'if (ItemsChanged != null && !MJH_LoopCount.Contains(propertyName)) {'
+     afile,←⊂'List<int> index = new List<int>();'
+     afile,←⊂'index.Add(ind);'
+     afile,←⊂'List<int> shape = new List<int>(){shp[0], shp[1]};'
+     afile,←⊂'OnItemsChanged(propertyName, index, shape);'
+     afile,←⊂'} '
+     afile,←⊂'if (MJH_LoopCount.Contains(propertyName)) MJH_LoopCount.Remove(propertyName);'
+     afile,←⊂'} '
+
+     afile,←⊂'protected void OnItemsChanged(string propertyName, List<int> index, List<int> shape) {'
+     afile,←⊂'if (ItemsChanged != null && !MJH_LoopCount.Contains(propertyName)) {'
+     afile,←⊂'MJH_LoopCount.Add(propertyName);'
+     afile,←⊂'ItemsChanged(this, new ItemsChangedEventArgs(shape, index, propertyName));'
+     afile,←⊂'} '
+     afile,←⊂'if (MJH_LoopCount.Contains(propertyName)) MJH_LoopCount.Remove(propertyName);'
+     afile,←⊂'} '
+
+     afile,←⊂'public void SystemChangeValue(',class,' s, string propertyName, List<int> collectionIndex) {'
+     :If (⊂'Redraw')∊(fields[;1]∊⊂class)/fields[;2]
+     :AndIf class≢'qwc_Root'
+         afile,←⊂'// if (propertyName == "Redraw") {'
+         afile,←⊂'//  DoRedraw(s, Redraw);'
+         afile,←⊂'// } '
+     :EndIf
+     afile,←⊂'} '
+
+     afile,←⊂'public string GetValueAsString(string name) {'
+     elseif←'if'
+     inds←⍸(fields[;1]∊⊂class)∧~'A'∊¨fields[;5]
+     :For j :In inds
+         (class name type size fmode)←' '~¨⍨5↑fields[j;]
+         :If 'V'∊fmode
+         :AndIf 0≠≢n←{⎕ML←1 ⋄ ⊃(//)⎕VFI ⍵}size
+         :AndIf 0≠n
+             :For ni :In ¯1+⍳n    ⍝ Start at 0
+                 cni←⍕ni
+                 afile,←⊂elseif,'(name == "',name,cni,'") return ',name,cni,'.ToString();'
+                 elseif←'else if'
+             :EndFor
+         :Else ⋄ afile,←⊂elseif,'(name == "',name,'") return ',name,'.ToString();'
+         :EndIf
+         elseif←'else if'
+     :EndFor
+
+     afile,←(0=≢inds)↓⊂'else'
+     afile,←⊂'return "** Unknown type **";'
+     afile,←⊂'} '
+
+     afile,←⊂'public string GetPropertyType(string name) {'
+     afile,←⊂'string type = GetType().GetProperty(name).PropertyType.Name;'
+     afile,←'return type;' '} '
+
+     afile,←⊂'public object GetProperty(string name) {'
+     afile,←⊂'var value = GetType().GetProperty(name).GetValue(this, null);'
+     afile,←'return value;' '} '
+
+     afile,←⊂'public object GetValue(string name) {'
+     afile,←⊂'object value = null;'
+     afile,←⊂'var prop = this.GetType().GetProperty(name);'
+     afile,←⊂'if (prop != null) {'
+     afile,←⊂'value = prop.GetValue(this);'
+     afile,←⊂'} '
+     afile,←⊂'return value;'
+     afile,←⊂'} '
+
+     afile,←⊂'public List<int> GetIndex(string name) {'
+     afile,←⊂'List<int> value;'
+     afile,←⊂'FieldInfo fld = this.GetType().GetField("MJH_" + name + "_Index");'
+     afile,←⊂'if (fld != null) {'
+     afile,←⊂'value = (List<int>) fld.GetValue(this);'
+  ⍝   afile,←⊆'if (0 == value.Count) value.Add(-1);'
+     afile,←⊂'} else {'
+     afile,←⊆'value = new List<int>();' 'value.Add(-1);' '} '
+     afile,←⊂'return value;'
+     afile,←⊂'} '
+
+     afile,←⊂'public List<int> GetIndex(int index) {'
+     afile,←⊆'List<int> value = new List<int>();' 'value.Add(index);'
+     afile,←⊂'return value;'
+     afile,←⊂'} '
+
+     afile,←⊂'public List<int> GetIndex(List<int> index) {'
+     afile,←⊂'return index;'
+     afile,←⊂'} '
+
+     afile,←⊂'public void SetFieldValue(string name, object value) {'
+     afile,←⊂'Type type = this.GetType();'
+     afile,←⊂'FieldInfo finfo = type.GetField(name);'
+     afile,←⊂'finfo.SetValue(this, value);'
+     afile,←⊂'} '
+
+     afile,←⊆'private List<String> MJH_SetNames = new List<String>();'
+
+     afile,←⊂'public void SetValue(string name, object value) {'
+     afile,←⊆'if (!MJH_SetNames.Contains(name)) {'
+     afile,←⊆'MJH_SetNames.Add(name);'
+     afile,←⊂'Type type = this.GetType();'
+     afile,←⊂'PropertyInfo pbool = type.GetProperty("__" + name);'
+     afile,←⊆'if (pbool != null) {'
+     afile,←⊂'PropertyInfo pinfo = type.GetProperty(name);'
+     afile,←⊆'if (pinfo != null) {'
+     afile,←⊂'pbool.SetValue(this, true);'
+     afile,←⊂'pinfo.SetValue(this, value);'
+     afile,←⊆'MJH_SetNames.Remove(name);'
+     afile,←⊆'}}}}'
+
+     afile,←⊂'public void SetValueScreen(string name, object value,bool screenentry) {'
+     afile,←⊆'if (!MJH_SetNames.Contains(name)) {'
+     afile,←⊆'MJH_SetNames.Add(name);'
+     afile,←⊂'Type type = this.GetType();'
+     afile,←⊂'PropertyInfo pbool = type.GetProperty("__" + name);'
+     afile,←⊂'PropertyInfo pinfo = type.GetProperty(name);'
+     afile,←⊂'pbool.SetValue(this, screenentry);'
+     afile,←⊂'pinfo.SetValue(this, value);'
+     afile,←⊆'MJH_SetNames.Remove(name);'
+     afile,←⊂'} '
+     afile,←⊂'} '
+
+     fouttypes←bfile←cfile←file←fin←fout←0⍴⊂''
+ ⍝    cfile,←⊆'public bool MJH_NotBypass { get; set; } = true;   // Bypass property change Notification'
+     outelseif←inelseif←'if'
+     :For j :In ⍸(fields[;1]∊⊂class)∧~'A'∊¨fields[;5]
+         (name t default mode direct)←fields[j;1+⍳5]
+         :If 'V'∊mode
+         :AndIf 0≠≢nsize←{⎕ML←1 ⋄ ⊃(//)⎕VFI ⍵}default
+         :AndIf 0≠n
+             names←(⊂name),¨⍕¨¯1+⍳nsize   ⍝ Start at 0
+         :Else ⋄ names←,⊂name
+         :EndIf
+         directno←0
+         :For name :In names
+             :If 0≠≢name~' '
+                 (t mode)←##.Upper¨(t mode)
+                 (type rank no rt)←GetType t
+                 (fo cf ft)←outelseif BuildOut class name t mode direct directno
+                 directno+←1
+                 fout,←fo
+                 cfile,←cf
+                 fouttypes,←ft
+                 outelseif←'else if'
+                 fin,←inelseif BuildIn class name t mode direct
+                 bfile←0⍴⊂''
+                 inelseif←'else if'
+                 cfile,←⊂'public bool  __',name,' { get; set; } = true;   // Assumes all not set at start'
+                 :Select type
+                 :Case 'JSON' ⋄ new←'"{}"'
+                 :Case 'String' ⋄ new←'""'
+                 :Case 'Boolean'
+                     :If '0'∊default
+                     :OrIf 'F'∊##.Upper default
+                         default←new←'false'
+                     :Else ⋄ default←new←'true'
+                     :EndIf
+                 :CaseList 'Int32' 'Double' 'DateTime' ⋄ new←'0'
+                 :Case 'APLItem'
+                     :If ∧/default∊'-¯0123456789.' ⋄ new←'new APLItem(0)'
+                     :Else ⋄ new←'new APLItem("")'
+                     :EndIf
+                 :Case 'Thickness' ⋄ new←'new Thickness(0,0,0,0)'
+                 :Case 'Visibility' ⋄ new←'Visibility.Visible'    ⍝ Nees Opacity 1
+                 :Case 'TextWrapping' ⋄ new←'TextWrapping.NoWrap'
+                 :Case 'FullAlign' ⋄ new←'FullAlign.None'
+                 :Case 'HorizontalAlignment' ⋄ new←'HorizontalAlignment.Left'
+                 :Case 'VerticalAlignment' ⋄ new←'VerticalAlignment.Top'
+                 :Case 'Point' ⋄ new←'new Point(0,0)'
+                 :Case 'Size' ⋄ new←'new Size(0,0)'
+                 :Case 'Event' ⋄ new←'""'
+                 :CaseList 'IconObject' 'GUIObject' ⍝ 'FontObject'  'HintObject' 'TipObject'
+                    new←''
+                 :Else ⋄ ⎕TRAP←0 'S' ⋄ 'Invalid type' ⋄ type ⋄ ∘∘∘
+                 :EndSelect
+
+                 :Select rank
+                 :Case 0
+                     :If type≡'Event'
+                         file,←⊂'private String _',name,((0≠≢new)/' = ',new),';'
+                         file,←⊂'public String ',name
+                    ⍝ :ElseIf type≡'FontObject'
+                    ⍝     file,←⊂'private qwcFont_Data  _',name,((0≠≢new)/' = ',new),';'
+                    ⍝     file,←⊂'public qwcFont_Data  ',name
+                     :ElseIf type≡'IconObject'
+                         file,←⊂'private qwcIconSmall_Data  _',name,((0≠≢new)/' = ',new),';'
+                         file,←⊂'public qwcIconSmall_Data  ',name
+                    ⍝ :ElseIf type≡'HintObject'
+                    ⍝     file,←⊂'private qwcHintObject_Data  _',name,((0≠≢new)/' = ',new),';'
+                    ⍝     file,←⊂'public qwcHintObject_Data ',name
+                     :ElseIf type≡'GUIObject'
+                         file,←⊂'private String  _',name,((0≠≢new)/' = ',new),';'
+                         file,←⊂'public String ',name
+
+                    ⍝ :ElseIf type≡'TipObject'
+                    ⍝     file,←⊂'private qwcTipField_Data  _',name,((0≠≢new)/' = ',new),';'
+                    ⍝     file,←⊂'public qwcTipField_Data ',name
+                     :Else
+                         file,←⊂'private ',type,' _',name,((0≠≢new)/' = ',new),';'
+                         file,←⊂'public ',type,' ',name
+                     :EndIf
+                 :Case 1
+                     :If 0=≢no
+                         :If '<>{}'∊⍨1↑rt
+                             :If type≡'IconObject'
+                                 file,←⊂'private List<qwcIconSmall_Data> _',name,';'
+                                 file,←⊂'public List<qwcIconSmall_Data> ',name
+                             ⍝:ElseIf type≡'FontObject'
+                             ⍝    file,←⊂'private List<qwcFont_Data> _',name,';'
+                             ⍝    file,←⊂'public List<qwcFont_Data> ',name
+                             ⍝:ElseIf type≡'HintObject'
+                             ⍝    file,←⊂'private List<qwcHintObject_Data> _',name,';'
+                             ⍝    file,←⊂'public List<qwcHintObject_Data> ',name
+                             ⍝:ElseIf type≡'TipObject'
+                             ⍝    file,←⊂'private List<qwcTipField_Data> _',name,';'
+                             ⍝    file,←⊂'public List<qwcTipField_Data> ',name
+                             :ElseIf type≡'GUIObject'
+                                 file,←⊂'private List<String> _',name,';'
+                                 file,←⊂'public List<String> ',name
+                             :Else
+                                 file,←⊂'private List<',type,'>  _',name,';'
+                                 file,←⊂'public List<',type,'> ',name
+                             :EndIf
+                         :Else
+                             :If type≡'IconObject'
+                                 file,←⊂'private qwcIconSmall_Data[] _',name,';'
+                                 file,←⊂'public qwcIconSmall_Data[] ',name
+                             :ElseIf type≡'GUIObject'
+                                 file,←⊂'private String[] _',name,';'
+                                 file,←⊂'public String[] ',name
+                             ⍝:ElseIf type≡'FontObject'
+                             ⍝    file,←⊂'private qwcFont_Data[] _',name,';'
+                             ⍝    file,←⊂'public qwcFont_Data[] ',name
+                             ⍝:ElseIf type≡'HintObject'
+                             ⍝    file,←⊂'private qwcHintObject_Data[] _',name,';'
+                             ⍝    file,←⊂'public qwcHintObject_Data[] ',name
+                             ⍝:ElseIf type≡'TipObject'
+                             ⍝    file,←⊂'private qwcTipField_Data[] _',name,';'
+                             ⍝    file,←⊂'public qwcTipField_Data[] ',name
+                             :Else
+                                 file,←⊂'private ',type,'[]  _',name,';'
+                                 file,←⊂'public ',type,'[]  ',name
+                             :EndIf
+                         :EndIf
+                     :Else
+                         :If type≡'IconObject'
+                             file,←⊂'private qwcIconSmall_Data[] _',name,';'
+                             file,←⊂'public qwcIconSmall_Data[] ',name
+                         :ElseIf type≡'GUIObject'
+                             file,←⊂'private String[] _',name,';'
+                             file,←⊂'public String[] ',name
+                       ⍝  :ElseIf type≡'FontObject'
+                       ⍝      file,←⊂'private qwcFont_Data[] _',name,';'
+                       ⍝      file,←⊂'public qwcFont_Data[] ',name
+                       ⍝  :ElseIf type≡'HintObject'
+                       ⍝      file,←⊂'private qwcHintObject_Data[] _',name,';'
+                       ⍝      file,←⊂'public qwcHintObject_Data[] ',name
+                       ⍝  :ElseIf type≡'TipObject'
+                       ⍝      file,←⊂'private qwcTipField_Data[] _',name,';'
+                       ⍝      file,←⊂'public qwcTipField_Data[] ',name
+                         :Else
+                             file,←⊂'private ',type,'[]  _',name,';'
+                             file,←⊂'public ',type,'[] ',name
+                         :EndIf
+                     :EndIf
+                 :Case 2
+                     :If 0=≢no
+                         :If '<>{}'∊⍨1↑rt
+                             :If type≡'IconObject'
+                                 file,←⊂'private List<List<qwcIconSmall_Data>> _',name,';'
+                                 file,←⊂'public List<List<qwcIconSmall_Data>> ',name
+                             :ElseIf type≡'GUIObject'
+                                 file,←⊂'private List<List<String>> _',name,';'
+                                 file,←⊂'public List<List<String>> ',name
+                            ⍝ :ElseIf type≡'FontObject'
+                            ⍝     file,←⊂'private List<List<qwcFont_Data>> _',name,';'
+                            ⍝     file,←⊂'public List<List<qwcFont_Data>> ',name
+                            ⍝ :ElseIf type≡'HintObject'
+                            ⍝     file,←⊂'private List<List<qwcHintObject_Data>> _',name,';'
+                            ⍝     file,←⊂'public List<List<qwcHintObject_Data>> ',name
+                            ⍝ :ElseIf type≡'TipObject'
+                            ⍝     file,←⊂'private List<List<qwcTipField_Data>> _',name,';'
+                            ⍝     file,←⊂'public List<List<qwcTipField_Data>> ',name
+                             :Else
+                                 file,←⊂'private List<List<',type,'>> _',name,';'
+                                 file,←⊂'public List<List<',type,'>>  ',name
+                             :EndIf
+                         :Else
+                             :If type≡'IconObject'
+                                 file,←⊂'private qwcIconSmall_Data[,] _',name,';'
+                                 file,←⊂'public <qwcIconSmall_Data>> ',name
+                             :ElseIf type≡'GUIObject'
+                                 file,←⊂'private String[,] _',name,';'
+                                 file,←⊂'public String[,] ',name
+                             ⍝:ElseIf type≡'FontObject'
+                             ⍝    file,←⊂'private qwcFont_Data[,] _',name,';'
+                             ⍝    file,←⊂'public qwcFont_Data[,] ',name
+                             ⍝:ElseIf type≡'HintObject'
+                             ⍝    file,←⊂'private qwcHintObject_Data[,] _',name,';'
+                             ⍝    file,←⊂'public qwcHintObject_Data[,] ',name
+                             ⍝:ElseIf type≡'TipObject'
+                             ⍝    file,←⊂'private qwcTipField_Data[,] _',name,';'
+                             ⍝    file,←⊂'public qwcTipField_Data[,] ',name
+                             :Else
+                                 file,←⊂'private ',type,'[,] _',name,';'
+                                 file,←⊂'public ',type,'[,] ',name
+                             :EndIf
+                         :EndIf
+                     :Else
+                         :If type≡'IconObject'
+                             file,←⊂'private qwcIconSmall_Data[,] _',name,';'
+                             file,←⊂'public qwcIconSmall_Data[,] _',name
+                         :ElseIf type≡'GUIObject'
+                             file,←⊂'private String[,] _',name,';'
+                             file,←⊂'public String[,] ',name
+                         ⍝:ElseIf type≡'FontObject'
+                         ⍝    file,←⊂'private qwcFont_Data[,] _',name,';'
+                         ⍝    file,←⊂'public qwcFont_Data[,] ',name
+                         ⍝:ElseIf type≡'HintObject'
+                         ⍝    file,←⊂'private qwcHintObject_Data[,] _',name,';'
+                         ⍝    file,←⊂'public qwcHintObject_Data[,] ',name
+                         ⍝:ElseIf type≡'TipObject'
+                         ⍝    file,←⊂'private qwcTipField_Data[,] _',name,';'
+                         ⍝    file,←⊂'public qwcTipField_Data[,] ',name
+                         :Else
+                             file,←⊂'private ',type,'[,] _',name,';'
+                             file,←⊂'public ',type,'[,] ',name
+                         :EndIf
+                     :EndIf
+                 :Else ⋄ 'Invalid rank' ⋄ ⎕TRAP←0 'S' ⋄ ∘∘∘
+                 :EndSelect
+                 file,←⊂'{ '
+                 xmode←~'X'∊∊fields[j;5]
+                 :If ~'I'∊∊fields[j;5]
+                     file,←⊂'get { return _',name,'; }'
+                 :Else
+                     :If 3≠clt←'IconObject' 'GUIObject'⍳⊂type   ⍝ 'FontObject'  'HintObject' 'TipObject'
+                        clt←clt⊃'IconSmall' 'GUIObject'  ⍝ 'Font'  'HintObject' 'TipField'
+                        file,←⊆'get {'
+                        file,←⊆'if (String.Equals("#", MJH_Instance) || String.Equals("qwc_Root", MJH_Instance) || 0 == MJH_Instance.Length || Utils.IsRoot(MJH_Instance)) return _',name,';'
+                        file,←⊆'else {'
+                        file,←⊆'if (_',name,' == null || 0 == _',name,'.Length)'
+                        file,←⊆'{ '
+                        file,←⊆'string par = _Parent;'
+                        file,←⊆'if (String.Equals("#", par) || String.Equals("qwc_Root", par) || 0 == par.Length || Utils.IsRoot(par)) par = "qwc_Root";'
+                        file,←⊆'return (String) APL.GetProperty(par, "',name,'", this);'
+                        file,←⊆'} else return _',name,';'
+                        file,←⊆'}}'
+                     :Else
+                         file,←⊆'get {'
+                         file,←⊂'if (_',name,' == null) return "";'
+                         file,←⊂'else {'
+                         file,←⊆'if (0 != _',name,'.Length) return _',name,';'
+                         file,←⊆'else if (String.Equals("#", MJH_Instance) || String.Equals("qwc_Root", MJH_Instance) || 0 == MJH_Instance.Length || Utils.IsRoot(MJH_Instance)) return _',name,';'
+                         file,←⊆'else {'
+                         file,←⊆'string par = _Parent;'
+                         file,←⊆'if (String.Equals("#", par) || String.Equals("qwc_Root", par) || 0 == par.Length || Utils.IsRoot(par)) par = "qwc_Root";'
+                         file,←⊆'return (String) APL.GetProperty(par ,"',name,'", this);'
+                         file,←⊆'}}}'
+                     :EndIf
+                 :EndIf
+                 file,←⊆'set {'
+                 :If type≡'APLItem'
+                     :Select ⍬⍴rank
+                     :Case 0
+                         file,←xmode/⊂'if (_',name,' == null || value.Value != _',name,'.Value || value.Type != _',name,'.Type) {'
+                         file,←⊂'_',name,' = value;'
+                         file,←⊂'OnPropertyChanged("',name,'");'
+                         file,←xmode/⊂'} '
+                     :Case 1
+                         file,←xmode/⊆'if (_',name,' == null || MJH_',name,'_Shape != MJH_',name,'_ShapeOld || 0 == MJH_',name,'_Index.Count || (MJH_',name,'_Index.Count !=0 && MJH_',name,'_Index[0] < 0)) {   // Not same length'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←⊆'_',name,' = new List<APLItem>();'
+                         :Else
+                             file,←⊆'_',name,' = new APLItem[MJH_',name,'_Shape];'
+                         :EndIf
+                         file,←⊆'for (int i = 0; i < MJH_',name,'_Shape; i++) {'
+                          :If '<>{}'∊⍨1↑rt
+                             file,←⊆'if (i < value.Count) _',name,'.Add(value[i]);'
+                             file,←⊆'else _',name,'.Add(default(',type,'));'
+                         :Else
+                             file,←⊆'if (i < value.Length) _',name,'[i] = value[i];'
+                             file,←⊆'else _',name,'[i] = default(',type,');'
+                         :EndIf
+                         file,←⊆'} '
+                         file,←⊆'OnPropertyChanged("',name,'");'
+                         file,←xmode/⊆'} else {'
+                         file,←xmode/⊆'for (int i = 0; i<MJH_',name,'_Index.Count;i++) {'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←xmode/⊆'while (MJH_',name,'_Index[i] > (_',name,'.Count + 1)) _',name,'.Add(new APLItem(""));'
+                             file,←xmode/⊆'_',name,'[MJH_',name,'_Index[i]] = value[i];'
+                         :Else
+                             file,←xmode/⊆'_',name,'[MJH_',name,'_Index[i]] = value[i];'
+                         :EndIf
+                         file,←xmode⊆'} '
+                         file,←xmode/⊆'OnItemsChanged("',name,'", MJH_',name,'_Index, MJH_',name,'_Shape);'
+                         file,←xmode/⊆'} '
+                     :Case 2
+                         file,←⊆'int r,c;'
+                         :If '{}'∊⍨1↑rt
+                             file,←xmode/⊆'bool chk = _',name,' == null || MJH_',name,'_Shape.Count != MJH_',name,'_ShapeOld.Count || (MJH_',name,'_Index.Count !=0 && MJH_',name,'_Index[0] < 0);   // Not same length'
+                             file,←⊆xmode/'if (!chk) for (int i=0; i < MJH_',name,'_Shape.Count; i++) if (MJH_',name,'_Shape[i] != MJH_',name,'_ShapeOld[i]) {chk = true;break;}'
+                             file,←xmode/⊆'if (chk) {   // Not same length'
+                         :ElseIf '<>'∊⍨1↑rt
+                             file,←xmode/⊆'if (_',name,' == null || (MJH_',name,'_Shape[0]*MJH_',name,'_Shape[1]) == MJH_',name,'_Index.Count || MJH_',name,'_Shape[0] != MJH_',name,'_ShapeOld[0] || 0 == MJH_',name,'_Index.Count || MJH_',name,'_Shape[1] != MJH_',name,'_ShapeOld[1] || (MJH_',name,'_Index.Count !=0 && MJH_',name,'_Index[0] < 0)) {   // Not same length'
+                         :Else
+                             file,←xmode/⊆'if (_',name,' == null || (MJH_',name,'_Shape[0]*MJH_',name,'_Shape[1]) == MJH_',name,'_Index.Count || MJH_',name,'_Shape[0] != MJH_',name,'_ShapeOld[0] || 0 == MJH_',name,'_Index.Count || MJH_',name,'_Shape[1] != MJH_',name,'_ShapeOld[1] || (MJH_',name,'_Index.Count !=0 && MJH_',name,'_Index[0] < 0)) {   // Not same length'
+                         :EndIf
+                         :If '<>{}'∊⍨1↑rt
+                             file,←⊂'if (1 == value.Count) {'
+                             file,←⊆'_',name,' = new List<List<APLItem>>();'
+                             file,←⊆'List<APLItem> val;'
+                         :Else
+                             file,←⊂'if (1 == value.GetLength(0)) {'
+                             file,←⊆'_',name,' = new APLItem[MJH_',name,'_Shape[0], MJH_',name,'_Shape[1]];'
+                         :EndIf
+                         file,←⊆'int k = 0;'
+                         file,←⊆'for (r = 0; r < MJH_',name,'_Shape[0]; r++) {'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←⊆'val = new List<APLItem>();'
+                         :EndIf
+                         file,←⊆'for (c = 0; c < MJH_',name,'_Shape[1]; c++) {'
+                         file,←⊆'if (k<value[0].Count)'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←⊆'val.Add(value[0][k]);'
+                         :Else
+                             file,←⊆'_',name,'[r, c] = value[0 , k];'
+                         :EndIf
+                         file,←⊆'else break;'
+                         file,←⊆'k++;'
+                         file,←⊆'} '
+                         file,←⊆'_',name,'.Add(val);'
+                         file,←⊆'} '
+                         file,←⊆'} else _',name,' = value;'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←⊆'MJH_',name,'_Shape[0] = _',name,'.Count;'
+                             file,←⊆'if (MJH_',name,'_Shape[0] > 0) MJH_',name,'_Shape[1] = _',name,'[0].Count;'
+                             file,←⊆'else MJH_',name,'_Shape[1] = 0;'
+                         :Else
+                             file,←⊆'MJH_',name,'_Shape[0] = _',name,'.GetLength(0);'
+                             file,←⊆'if (MJH_',name,'_Shape[0] > 0) MJH_',name,'_Shape[1] = _',name,'.GetLength(1);'
+                             file,←⊆'else MJH_',name,'_Shape[1] = 0;'
+                         :EndIf
+                         file,←⊆'OnPropertyChanged("',name,'");'
+                         file,←xmode/⊆'} else {'
+                         file,←⊆'// MJH_',name,'_Shape[0]=rows, MJH_',name,'_Shape[1]=max width, MJH_',name,'_Shape[2+]=indices'
+                         file,←xmode/⊆'for (int i = 0; i<MJH_',name,'_Index.Count;i++) {'
+                         file,←xmode/⊆'r = (int) Math.Floor((double) MJH_',name,'_Index[i] / MJH_',name,'_Shape[1]);'
+                         file,←xmode/⊆'c = MJH_',name,'_Index[i] - (r * MJH_',name,'_Shape[1]);'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←xmode/⊆'while (r >= _',name,'.Count) _',name,'.Add(new List<APLItem>());'
+                             file,←xmode/⊆'List<APLItem> val = _',name,'[r];'
+                             file,←xmode/⊆'while (c >= val.Count) val.Add(new APLItem(""));'
+                             file,←xmode/⊆'val[c] = value[0][i];'
+                             file,←xmode/⊆'_',name,'[r] = val;'
+                         :Else
+                             file,←xmode/⊆'_',name,'[r,c] = value[0,i];'
+                         :EndIf
+                         file,←xmode/⊆'} '
+                         file,←xmode/⊆'OnItemsChanged("',name,'", MJH_',name,'_Index, MJH_',name,'_Shape);'
+                         file,←xmode/⊆'} '
+                     :Else ⋄ 'Incorrect rank' ⋄ ⎕TRAP←0 'S' ⋄ ∘∘∘
+                     :EndSelect
+                     file,←⊆'__',name,' = true;'
+                 :Else
+                     :Select ⍬⍴rank
+                     :Case 0
+                         :Select type
+                         :CaseList 'JSON' 'String' 'Boolean' 'Int32' 'DateTime' 'Visibility' 'TextWrapping' 'FullAlign' 'HorizontalAlignment' 'VerticalAlignment'
+                             file,←xmode/⊂'if (_',name,' == null || _',name,' != value) {'
+                         :Case 'Double' ⍝ May need to consider fuzz
+                             file,←xmode/⊂'if (_',name,' == null || _',name,' != value) {'
+                         :Case 'Thickness'
+                             file,←xmode/⊂'if (_',name,' == null || _',name,'.Left != value.Left || _',name,'.Top != value.Top || _',name,'.Right != value.Right || _',name,'.Bottom != value.Bottom) {'
+                         :Case 'Point' ⍝⋄ new←'new Point(0,0)'
+                             file,←xmode/⊂'if (_',name,' == null || _',name,'.X != value.X || _',name,'.Y != value.Y) {'
+                         :Case 'Size' ⍝⋄ new←'new Size(0,0)'
+                             file,←xmode/⊂'if (_',name,' == null || _',name,'.Height != value.Height || _',name,'.Width != value.Width) {'
+                         :Case 'Event'
+                         :CaseList 'IconObject' 'GUIObject' ⍝ 'FontObject'  'TipObject'
+                             file,←xmode/⊂'if (_',name,' == null || _',name,' != value) {'
+                         :Else ⋄ ⎕TRAP←0 'S' ⋄ 'Invalid type' ⋄ type ⋄ ∘∘∘
+                         :EndSelect
+                         file,←⊆'_',name,' = value;'
+                         file,←⊂'OnPropertyChanged("',name,'");'
+                         file,←(xmode∧type≢'Event')/⊆'} '
+                     :Case 1
+                         file,←xmode/⊆'if (_',name,' == null || MJH_',name,'_Shape != MJH_',name,'_ShapeOld || 0 == MJH_',name,'_Index.Count || (MJH_',name,'_Index.Count !=0 && MJH_',name,'_Index[0] < 0)) {   // Not same length'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←⊆'_',name,' = new List<',type,'>();'
+                         :Else
+                             file,←⊆'_',name,' = new ',type,'[MJH_',name,'_Shape];'
+                         :EndIf
+                         file,←⊆'for (int i = 0; i < MJH_',name,'_Shape; i++) {'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←⊆'if (i < value.Count) _',name,'.Add(value[i]);'
+                             file,←⊆'else _',name,'.Add(default(',type,'));'
+                         :Else
+                             file,←⊆'if (i < value.Length) _',name,'[i] = value[i];'
+                             file,←⊆'else _',name,'[i] = default(',type,');'
+                         :EndIf
+                         file,←⊆'} '
+                         file,←⊆'OnPropertyChanged("',name,'");'
+                         file,←xmode/⊆'} else {'
+                         file,←xmode/⊆'for (int i = 0; i<MJH_',name,'_Index.Count;i++) {'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←xmode/⊆'while (MJH_',name,'_Index[i] > (_',name,'.Count + 1)) _',name,'.Add(new ',type,'());'
+                             file,←xmode/⊆'_',name,'[MJH_',name,'_Index[i]] = value[i];'
+                         :Else
+                             file,←xmode/⊆'_',name,'[MJH_',name,'_Index[i]] = value[i];'
+                         :EndIf
+                         file,←xmode/⊆'} '
+                    ⍝     :If ∨/'SB'∊∊fields[j;5]
+                         file,←xmode/⊆'OnItemsChanged("',name,'", MJH_',name,'_Index, MJH_',name,'_Shape);'
+                    ⍝     :EndIf
+                         file,←xmode/⊆'} '
+                     :Case 2
+                         file,←⊆xmode/'if (_',name,' == null || (MJH_',name,'_Shape[0]*MJH_',name,'_Shape[1]) == MJH_',name,'_Index.Count || MJH_',name,'_Shape[0] != MJH_',name,'_ShapeOld[0] || MJH_',name,'_Shape[1] != MJH_',name,'_ShapeOld[1] || 0 == MJH_',name,'_Index.Count || (MJH_',name,'_Index.Count !=0 && MJH_',name,'_Index[0] < 0)) {   // Not same length'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←⊆'_',name,' = new List<List<',type,'>>();'
+                         :Else
+                             file,←⊆'_',name,' = new ',type,'[MJH_',name,'_Shape[0], MJH_',name,'_Shape[1]];'
+                         :EndIf
+                         file,←⊆'int i = 0;'
+                         file,←⊆'for (int r = 0; r < MJH_',name,'_Shape[0]; r++) {'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←⊆'_',name,'.Add(new List<',type,'>());'
+                         :EndIf
+                         file,←⊆'for (int c = 0; c < MJH_',name,'_Shape[1]; c++) {'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←⊆'_',name,'[r].Add(value[0][i]);'
+                         :Else
+                             file,←⊆'_',name,'[r, c] = value[0,i];'
+                         :EndIf
+                         file,←⊆'i++;' '}}'
+                   ⍝      :If ∨/'SB'∊∊fields[j;5]
+                         file,←⊆'OnPropertyChanged("',name,'");'
+                   ⍝      :EndIf
+                         file,←xmode/⊆'} else {'
+                         file,←xmode/⊆'int r,c;'
+                         file,←xmode/⊆'for (int i = 0; i<MJH_',name,'_Index.Count;i++) {'
+                         file,←xmode/⊆'r = (int) Math.Floor((double) MJH_',name,'_Index[i] / MJH_',name,'_Shape[1]);'
+                         file,←xmode/⊆'c = MJH_',name,'_Index[i] - (r * MJH_',name,'_Shape[1]);'
+                         :If '<>{}'∊⍨1↑rt
+                             file,←xmode/⊆'while (r >=_',name,'.Count) _',name,'.Add(new List<',type,'>());'
+                             file,←xmode/⊆'List<',type,'> val = _',name,'[r];'
+                             file,←xmode/⊆'while (c >= val.Count) val.Add(new ',type,'());'
+                             file,←xmode/⊆'val[c] = value[0][i];'
+                             file,←xmode/⊆'_',name,'[r] = val;'
+                         :Else
+                             file,←xmode/⊆'_',name,'[r,c] = value[0,i];'
+                         :EndIf
+                         file,←xmode/⊆'} '
+                   ⍝      :If ∨/'SB'∊∊fields[j;5]
+                         file,←xmode/⊆'OnItemsChanged("',name,'", MJH_',name,'_Index, MJH_',name,'_Shape);'
+                   ⍝      :EndIf
+                         file,←xmode/⊆'} '
+                     :Else ⋄ 'Incorrect rank' ⋄ ⎕TRAP←0 'S' ⋄ ∘∘∘
+                     :EndSelect
+                     file,←⊆'__',name,' = true;'
+                 :EndIf
+             :EndIf
+             file,←⊆'}}'
+         :EndFor
+     :EndFor
+     :For l :In ⍸events[;1]∊⊂class
+         cfile,←⊂'public bool  ____on',(∊events[l;2]),' { get; set; } = false;   // For events start with on,        eg. onSelect'
+         cfile,←⊂'public bool  ____',(∊events[l;2]),' { get; set; } = false;     // For events not starting with on, eg. Select'
+     :EndFor
+
+     file,←⊂'public List<int> RunPropertyChangedOut(object s, string propertyName) {'
+     file,←⊂'List<int> collectionIndex = GetIndex(propertyName);'
+     file,←⊂'return RunPropertyChangedOut(s, propertyName, collectionIndex);'
+     file,←⊂'} '
+
+     file,←⊂'public List<int> RunPropertyChangedOut(object s, string propertyName, int index) {'
+     file,←⊆'List<int> collectionIndex = new List<int>() {index};'
+     file,←⊂'return RunPropertyChangedOut(s, propertyName, collectionIndex);'
+     file,←⊂'} '
+
+     file,←⊂'public List<int> RunPropertyChangedOut(object s, string propertyName, List<int> collectionIndex) {'
+     file,←⊂'CSHTML5.Extensions.WebSockets.WebSocket webSocket;'
+     file,←⊂'Boolean AllReady;'
+     file,←⊂'TransferString xstring = new TransferString();'
+     file,←⊂'string d = "";'
+     file,←∪⊆fouttypes
+     file,←⊆fout
+     file,←⊂'return collectionIndex;'
+     file,←⊂'} '
+     file,←⊂'public void RunPropertyChangedIn(TransferString ds, bool screenentry) {'
+    ⍝ file,←∪bfile
+     file,←fin
+     file,←⊂'} '
+
+     :If 0≠≢base
+         file,←⊂'public void OnBeforeItemRender(object e){'
+         file,←⊂'} '
+         file,←⊂'// public void DoRedraw(',class,' s, int redraw) {'
+         file,←⊂'// ',base,' obj = (',base,')s.MJH_Self;'
+         file,←⊂'// if (0 != redraw)'
+         file,←⊂'// {  // Redrawing set on'
+         file,←⊂'// obj.DataContext = s;'
+         :For a :In ∪a/⍨0≠≢¨a←¯1↓¨'.'(≠⊆⊢)¨basedonf[;3]⌿⍨basedonf[;1]∊⊂class
+             file,←⊂'// ((',(1⊃a),') obj.',(2⊃a),').DataContext = s;'
+         :EndFor
+         file,←⊂'// } else {'
+         file,←⊂'// obj.DataContext = s.MemberwiseClone();'
+         p←basedon[;1]⍳⊂class
+         p←⊃basedon[p;2]
+         file,←⊂'// ',p,' cl = (',p,')s.MJH_Class;'
+         file,←⊂'// if (obj.DataContext == s) {'
+         file,←⊂'// ',class,' inst = cl.CreateNewCopy(s);'
+         file,←⊂'// obj.DataContext = inst;'
+         file,←⊂'// }}'
+         file,←⊂'// } '
+     :EndIf
+     file,←⊂'} '
+     file,←⊂'} '
+     file,⍨←afile,∪cfile
+     x←(⊂file)⎕NPUT 1,⍨⊂dirbind,filename
+     '* File ',filename,' written'
+ :EndFor

@@ -1,0 +1,29 @@
+ GetFnsUnlock;tn;a;max;lf;cr;files;tns;ins;i;inst;ty;det;type;ind;b;c
+ ⍝
+ ⎕io ⎕ml←1 3
+ tns←⍬ ⋄ c←0⍴⊂'' ⋄ inst←#.MJH_WS
+ :Trap 0
+     det←1 ⎕NPARTS ⎕WSID
+     files←a←(⊆1⊃det),¨'WSF' 'WSC'
+     type←∊¯1↑¨files
+     files,¨←⊂'.mjh'
+     ins←#.MJH_WS #.MJH_WS
+     tns←files ⎕NTIE¨0
+     :For i :In ⍳≢tns
+         (tn inst)←i⊃¨tns ins
+         a←⎕NREAD tn,160,(⎕NSIZE tn),0
+         a←{a←⌽⍵/⍨(⍴⍵)⍴4 1/0 1 ⋄ nf←⍬⍴1↑a ⋄ cr←⍬⍴¯1↑a ⋄ a←1↓¯1↓a ⋄ a←(a≠nf)⊆a ⋄ a←(cr≠a)⊆¨a}a
+         :If 'F'=i⊃type
+             c←0⍴⊂''
+             :For ind :In ⍳≢a
+                 c,←⊂b←inst.⎕FX ind⊃a
+             :EndFor
+         :Else
+             b←inst.⎕FIX¨a
+         :EndIf
+     :EndFor
+ :Else
+     inst.⎕EX¨c
+     ⎕NUNTIE tns
+ :EndTrap
+ ⎕NUNTIE tns

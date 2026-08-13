@@ -1,0 +1,16 @@
+ source CopyAll target;files;i;dirs;j;f;a
+      files←GetFiles source,'*.*'
+      :For i :In ⍳≢files
+          f←i⊃files
+          :If 1=1⊃'INDEX'⍷Upper f  ⍝ If index is first character
+              a←⎕NGET 1,⍨⊂source,f
+              a ⎕NPUT 1,⍨⊂target,'I',Lower 1↓f
+          :Else
+              (source,f)CopyFile target,f
+          :EndIf
+      :EndFor
+      dirs←GetDirs source
+      :For j :In ⍳≢dirs
+          3 ⎕MKDIR target,j⊃dirs
+          (source,(j⊃dirs),'\')CopyAll target,(j⊃dirs),'\'
+      :EndFor

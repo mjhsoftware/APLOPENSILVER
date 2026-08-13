@@ -1,0 +1,11 @@
+ bool←mjh_FileExist filename
+ ⍝ Checks if a file or directory exists
+ ⍝
+ :Trap 0
+     :If ':'=2⊃filename
+     :AndIf ~'\/'∊⍨3⊃filename
+         filename←(2↑filename),'\',2↓filename
+     :EndIf
+ :EndTrap
+ ((filename='/')/filename)←'\'
+ bool←5<⍴⎕CMD'dir ',filename

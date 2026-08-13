@@ -1,0 +1,14 @@
+ HouseKeeping Server;now;m;i;p;timeout
+⍝ Check to see if any sessions have expired due to inactivity
+⍝ Call the application callback if necessary
+ :Access Public
+ now←Dates.DateToIDN ⎕TS
+ :If ∨/m←Common.Sessions.LastActive<now-timeout
+     :Hold 'Sessions'
+         :For i :In m/⍳⍴m
+             Page.onSessionEnd i⊃Common.Sessions
+             Page.Close i⊃Common.Sessions
+         :EndFor
+         Common.Sessions/⍨←~m
+     :EndHold
+ :EndIf

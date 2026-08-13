@@ -1,0 +1,18 @@
+ {id}SetUser name;ind;msg
+ ⍝
+ :If 900⌶0
+ :AndIf 0≠10|⎕DR ind←#.qConnectionIndex id
+     #.MJH_WS.DataBind.Users[ind;2]←⊂name
+ :ElseIf (≢#.MJH_WS.DataBind.Users)<ind←#.MJH_WS.DataBind.Users[;1]⍳id
+     :If 0≠⎕NC'GS'    ⍝ Keep global server in synch
+         msg←#.⎕NS''
+         msg.type←'SU'                      ⍝ instructs main server what to do with message
+         msg.qid←id      ⍝ find the main server id ref
+         msg.name←name
+         GS.SendMsgWS msg
+     :Else
+         'Invalid Id for setting Desc/Name'⎕SIGNAL 604
+     :EndIf
+ :Else
+     #.MJH_WS.DataBind.Users[ind;2]←⊂name
+ :EndIf

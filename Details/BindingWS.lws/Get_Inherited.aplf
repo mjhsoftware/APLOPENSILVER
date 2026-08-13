@@ -1,0 +1,30 @@
+ r←Get_Inherited am;name;User;⎕TRAP;instance
+⍝ Get APL only properties
+ :Access Public Instance
+ :Trap 0 ⋄ name←,MJH_Instance
+ :Else ⋄ name←'qwc_Root'
+ :EndTrap
+ :Trap 0
+     ⍎'r←_',am.Name
+ :Else
+     r←''
+ :EndTrap
+ :If 'qwc_Root'≡name
+ :OrIf name≡,'#'
+     :Return
+ :EndIf
+ :If 0=≢r
+     :Trap 0 ⋄ name←MJH_Parent
+     :Else ⋄ name←,'#'
+     :EndTrap
+     r←name #.qWG am.Name
+ :EndIf
+ ⍝:If (⊂am.Name)∊MJH_IOFlds
+ ⍝    r-←⎕IO=0
+ ⍝:EndIf
+ ⍝:if 9=⎕nc 'r'
+ ⍝:andif 2=r.⎕nc 'HowSet'
+ ⍝    :if 'N'=1↑r.HowSet
+ ⍝         r←r.InstanceName
+ ⍝    :endif
+ ⍝:endif

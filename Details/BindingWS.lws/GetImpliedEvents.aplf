@@ -1,0 +1,2 @@
+ r←GetImpliedEvents type
+ r←,⊂'Select'

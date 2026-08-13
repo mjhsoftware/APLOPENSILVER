@@ -1,0 +1,5 @@
+ r←Simple ra;⎕ML
+ ⍝ Returns 1 iff ra is simple
+ ⍝
+ ⎕ML←3
+ r←1≥|≡ra

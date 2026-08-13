@@ -1,0 +1,15 @@
+ r←Show ra;a;n;b
+⍝ Shows data in a TransferString namespace
+⍝ Does not show empty entries
+⍝
+ a←ra.⎕NL ¯2
+ a,←ra.⎕nl -9
+ r←0 2⍴⊂''
+ :For n :In a
+     :trap 0
+        b←⍎'ra.',n
+        :If 0≠≢b
+            r⍪←(n,':') ((⍕b),',')
+        :EndIf
+     :endtrap
+ :EndFor

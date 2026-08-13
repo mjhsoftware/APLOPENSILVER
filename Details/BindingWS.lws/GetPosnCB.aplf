@@ -1,0 +1,46 @@
+ r←GetPosnCB name;sz;coord;resize
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :If _Posn_Default
+         r←⌊0.5+0.5×sz-GetSize Name
+         resize←1
+     :Else
+         :Trap 0
+             r←_Posn
+             resize←0
+         :Else
+             r←⌊0.5+0.5×sz-GetSize Name
+             resize←1
+         :EndTrap
+         sz←GetSize Parent
+     :EndIf
+     :If resize
+     :AndIf (2↑_Margin)≢⌽r
+         (2↑Margin)←⌽r
+     :EndIf
+     r←0.01×⌊0.5+10000×r÷sz
+ :Case 'Pixel'
+     :If _Posn_Default
+         sz←GetSize Parent
+         r←⌊0.5+0.5×sz-GetSize Name
+         resize←1
+     :Else
+         :Trap 0
+             r←_Posn
+             resize←0
+         :Else
+             sz←GetSize Parent
+             r←⌊0.5+0.5×sz-GetSize Name
+             resize←1
+         :EndTrap
+     :EndIf
+     :If resize
+     :AndIf (2↑_Margin)≢⌽r
+         (2↑Margin)←⌽r
+     :EndIf
+ :Else  ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',coord,'''' ⋄ ∘∘∘
+ :EndSelect

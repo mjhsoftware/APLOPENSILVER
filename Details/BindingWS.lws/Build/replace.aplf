@@ -1,0 +1,2 @@
+ r←text replace(old new)
+ r←((old ⎕r new)⍠'Regex' 0) text

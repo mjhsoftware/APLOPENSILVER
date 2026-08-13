@@ -1,0 +1,16 @@
+ ServerHandler name;partialdata;partialcns;wres;⎕TRAP;data;finalop;datatype;cns;i;cmd;args;d;handler;pinggap;Stop;m;j;proc;t;ind;da;a;ind2;db;⎕IO;trans;maxt;li;k;transactions;pinggaps;timeout;ret;carryon;ServerName;ServerIndex;ServerType
+ ⎕IO←1
+ ServerName←name                        ⍝ Server Name
+ ServerIndex←ConnectionIndex ServerName ⍝ Index into Communications
+ ServerType←ConnectionType ServerName   ⍝ Type 1 = Main queue, 2=Direct queue
+ timeout←600000         ⍝  600 secs = 10 mins
+ Stop←0
+ :While ~Stop                       ⍝ So run while loop until Stop is set to 1 (Stop is local to RunServer)
+ :AndIf ~#.MJH_WS.ForceStop
+     :If ~Stop←ReadQueue timeout
+     :EndIf
+ :EndWhile
+ ServerStop
+ :Trap 4 debug 0
+     {}Server.Close ServerName
+ :EndTrap

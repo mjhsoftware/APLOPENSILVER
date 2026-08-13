@@ -1,0 +1,12 @@
+ la SendCommand in;ns;text;connection;⎕ML;⎕IO;⎕pp
+ ⎕IO ⎕ML←1
+ ⎕pp←18
+ la←,⊆,la
+ connection←⊃#.MJH_WS.Common.Connections[¯1+2×in]
+ ns←NewTransferString''
+ ns.Action←1⊃la
+ :If 1<≢la ⋄ ns.Data←⍕2⊃la
+ :EndIf
+ text←FromTransferString ns
+ {}Server.Send connection(text 1 1)      ⍝ Send data over link
+⍝ ⎕DL 0

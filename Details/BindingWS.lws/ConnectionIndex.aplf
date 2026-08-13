@@ -1,0 +1,15 @@
+ r←ConnectionIndex name;⎕IO
+ ⍝ Returns ServerIndex and ServerType
+ ⍝ r ←→ ServerIndex ServerType
+ ⍝ ServerIndex into the User Connections
+ ⍝ ServerType
+ ⍝            1 = Queue
+ ⍝            2 = Direct
+ ⍝
+ ⎕IO←1
+ :If 0≠r←(1+≢Common.Connections)|Common.Connections⍳⊂name
+     r÷←2
+     r,←2-r≠⌈r
+     r←⌈r
+ :EndIf
+ r←2↑r

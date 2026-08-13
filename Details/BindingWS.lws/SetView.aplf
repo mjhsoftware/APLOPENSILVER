@@ -1,0 +1,12 @@
+ r←SetView(name value)
+
+ :Select Upper value
+ :CaseList '' 'LIST'
+     r←'List'
+ :Case 'SMALLICON'
+     r←'SmallIcon'
+ :Case 'REPORT'
+     r←'Report'
+ :Else
+     'Invalid View'⎕SIGNAL 604
+ :EndSelect

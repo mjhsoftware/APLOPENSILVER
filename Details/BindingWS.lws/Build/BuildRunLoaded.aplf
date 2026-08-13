@@ -1,0 +1,33 @@
+ qwc BuildRunLoaded(instances fields);fn;fn1;types;t;cl;inst;class
+ ⍝ instances ←→ Instance Class IdName Mode
+ ⍝
+ inst class←↓[1]instances[;⍳2]
+ fn←⊂'{instances} RunLoaded index;User;instance;ns;inst;⎕trap'
+ fn,←⊂'User←0 GetUser index'
+ fn,←⊂':if 900⌶0 ⋄ instances←User.⎕nl -9.1 9.2'
+ fn,←⊂':else '
+ fn,←⊆'instances←,⊆instances'
+ fn,←⊂':endif'
+ fn,←⊂':for instance :in instances'
+ fn,←⊂':if 80=⎕dr inst←instance'
+ fn,←⊆'inst←FullNameToCSharp inst'
+ fn,←⊂'inst←⍎''User.'',inst'
+ fn,←⊆':endif'
+ fn,←⊂'inst._Refresh ''ALLPROPERTIES'''
+ fn,←⊂':If ~inst.IsRendered'
+ fn,←⊂'ns←#.MJH_WS.NewTransferString '''' (,inst.MJH_Instance)'
+ fn,←⊂'ns.Action←''EndRunLoaded'''
+ fn,←⊂'ns.Instance←inst.MJH_Instance'
+ fn,←⊂'ns.Class←inst.MJH_ClassType'
+ fn,←⊂'ns.Trans←index #.MJH_WS.SetTransaction'''''
+ fn,←⊂'index #.MJH_WS.SendNS ns'
+ fn,←⊂':EndIf'
+ fn,←⊂':EndFor'
+ 'RunLoaded'CheckDefined #.MJH_WS.⎕FX fn
+ fn←,⊆'RunSetIndex indx'
+ :If qwc
+     fn,←⊆'SetIndex indx'
+ :Else
+     fn,←⊆'''*** Non-qwc connection '',⍕indx'
+ :EndIf
+ 'RunSetIndex'CheckDefined #.MJH_WS.⎕FX fn

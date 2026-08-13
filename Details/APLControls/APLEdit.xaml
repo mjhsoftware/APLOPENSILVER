@@ -1,0 +1,23 @@
+﻿<Grid 	x:Class="APLControls.APLEdit"
+		xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+		Visibility="{Binding Visibility}" HorizontalAlignment="Left" VerticalAlignment="Top" 
+		Height="{Binding Height}" Width="{Binding Width}" ClipToBounds="true" Canvas.ZIndex="{Binding ZIndex}"
+		Margin="{Binding Margin}"		>
+        
+		<TextBox 		Visibility="{Binding TextVisibility}" BorderThickness="0,0,0,0" 	     
+						VerticalAlignment="Top" HorizontalAlignment="Left" Width="{Binding Width}" Height="{Binding Height}"  
+						Text="{Binding Text}"  AcceptsReturn = "false" TextWrapping="NoWrap" Padding="2,2,2,2"
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"
+						Foreground="{Binding FCol,Converter={StaticResource APLColorConverter}}"
+						LostFocus="UpdateBindingLostFocus" KeyDown="UpdateBindingKeyDown" 
+						IsReadOnly="{Binding ReadOnly}"
+						/>
+		<PasswordBox	Visibility="{Binding PassVisibility}" BorderThickness="0,0,0,0" 
+						VerticalAlignment="Top" HorizontalAlignment="Left" Width="{Binding Width}" Height="{Binding Height}"  
+						Password="{Binding Text}" Padding="2,2,2,2"
+						Background="{Binding BCol,Converter={StaticResource APLColorConverter}}"
+						Foreground="{Binding FCol,Converter={StaticResource APLColorConverter}}"
+						LostFocus="UpdateBindingLostFocusPW" KeyDown="UpdateBindingKeyDownPW"
+						/>
+</Grid>

@@ -1,0 +1,7 @@
+ {r}←{delay} TGet ra;no
+ r←⍬
+ :if 0≠≢no←ra~0
+ :If 900⌶0 ⋄ r←⎕tget ra
+ :else ⋄ r←delay ⎕tget ra
+ :endif
+  :endif

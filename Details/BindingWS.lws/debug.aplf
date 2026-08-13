@@ -1,0 +1,8 @@
+ r←{la} debug errcode
+ :if 900⌶0 ⋄ la←1
+ :endif
+:If 0=#.⎕NC'qDebug' ⋄ r←errcode
+:Else
+   la,←¯1/⍨#.qDebug∊¯1
+   r←errcode/⍨~∨/la∊#.qDebug
+:EndIf

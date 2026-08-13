@@ -1,0 +1,4 @@
+ mjh_ProfileAdd fn;list
+ list←⍪↓⎕CR fn
+ list,←⊂('(fn,'' '',(⍕⎕ts),'' ')∘,¨,(⍕¨0,⍳¯1+≢list),¨⊂''') ⎕nput ''',mjh_logfile,''' 2'
+ ⎕FX,list

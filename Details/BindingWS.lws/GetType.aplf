@@ -1,0 +1,8 @@
+ r←GetType inst
+ :Trap 2 debug 0
+     :If 80=⎕DR inst
+         r←inst #.qWG'Type'
+     :Else ⋄ r←inst.Type
+     :EndIf
+ :Else ⋄ r←''
+ :EndTrap

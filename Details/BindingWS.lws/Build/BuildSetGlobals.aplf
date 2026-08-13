@@ -1,0 +1,13 @@
+ BuildSetGlobals(names values);fn;i;v
+ fn←⊂'SetGlobals'
+ fn,←':if 0=⎕nc ''g''' 'g←⎕ns ''''' ':Endif'
+ :For i :In ⍳≢names
+     :If ##.Character v←i⊃values
+         v/⍨←1+v=''''
+         v←'''',v,''''
+     :Else
+         v←⍕,v
+     :EndIf
+     fn,←⊂'g.',(i⊃names),'←',v
+ :EndFor
+ 'SetGlobals'CheckDefined #.MJH_WS.⎕FX fn

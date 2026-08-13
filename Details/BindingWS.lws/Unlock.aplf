@@ -1,0 +1,10 @@
+ index Unlock trans;a;transactions;⎕io;⎕ml;no
+ ⎕io ⎕ml←1 3
+ :Hold 'Transactions',⍕index
+     transactions←index⊃#.MJH_WS.Transactions
+     a←⍸,transactions[;1]∊⊂trans
+     no←⊃,/transactions[a;7]
+     transactions[a;2]←⊂'remove'
+     (index⊃#.MJH_WS.Transactions)←transactions
+ :EndHold
+ SetTPut QTPut,no~0

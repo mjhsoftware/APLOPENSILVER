@@ -1,0 +1,12 @@
+ r←FromRC ra;⎕IO;a;b
+⍝ Converts letters:num to row and column
+⍝ ra  ←→ A1     AZ4
+⍝ r   ←→ (1 1)  (  )
+⍝
+ ⎕IO←1
+ r←(⌈0.5×≢ra),2⍴ra,1
+ a←⌈/r[;1]÷26
+ b←↓(' ',⎕A)[1+⍉(a⍴26)⊤r[;1]]
+ b,¨←⍕¨r[;2]
+ r←b~¨' '
+⍝ c mjh 8/Mar/19

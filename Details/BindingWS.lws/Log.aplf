@@ -1,0 +1,12 @@
+ r←Log ra;txt
+ :If 0≠⎕NC'LogOut'
+ :AndIf (,1)≡,LogOut
+ :andif 0≠×/⍴ra
+     txt←,⍕ra
+     txt⊆⍨←txt≠' '
+     txt←¯1↓⊃,/txt,¨' '
+     r←,'G⍞9999/99/99T99:99:99.999 ⍞'⎕FMT 10000 100 100 100 100 100 1000⊥⎕TS
+     r,←,txt
+ :Else
+     r←0 0⍴''
+ :EndIf

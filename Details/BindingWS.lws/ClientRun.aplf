@@ -1,0 +1,3 @@
+ con ClientRun inmsg;ret
+ ret←con ClientExe inmsg
+ (con inmsg) ClientResponse ret

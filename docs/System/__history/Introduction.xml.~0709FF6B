@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="../helpproject.xsl" ?>
+<topic template="Default" lasteditedby="micha" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../helpproject.xsd">
+  <title translate="true">Introduction</title>
+  <body>
+    <header>
+      <para styleclass="Heading1"><text styleclass="Heading1" translate="true">Introduction</text></para>
+    </header>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The system is developed to be as cross platform as possible. It is a Web Sockets solution between a client and a server, either locally or across any form of network, including the Internet.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The server side is written 100% using Dyalog APL.</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The client side is written in a mixture of C#, Javascript, HTML5 and CSS.</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The connection is served using the Dyalog Conga application to connect the APL at the server end to a C# web socket connction.</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The server static files and the dynamic JavaScript files are served up by a standard web server or by the internal web server in the Dyalog HTMLRenderer for local use.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The server is 100% Dyalog APL, including the Web Socket connection.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">The client end is C# compiled into HTML5, CSS and Javascript using a product from Userware (CSHTML5.com).</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">There are also embeded JavaScript calls in the C#</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Some of the controls are native to CSHTML5, these will be referred to as CSHTML5 controls</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Some of the controls are supplied by Syncfusion and used JQuery these are referred to as the EJ1 controls </text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Some of the controls are native JavaScript controls and are referred to as JS controls</text></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">Some of the controls WILL be the new Syncfusion controls which dont use JQuery, these will be referred to as EJ2 controls.</text></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text styleclass="Normal" translate="true">&#32;</text></para>
+  </body>
+</topic>

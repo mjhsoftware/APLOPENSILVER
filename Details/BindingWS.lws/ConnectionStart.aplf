@@ -1,0 +1,27 @@
+ in←d ConnectionStart (queue direct);ind;ind1;ind2
+ ⍝ ws ←→ Connection
+ ⍝ d  ←→ Data from browser, d.Data = full url definition
+ ⍝ Determine which connection in list
+ ⍝
+ (ind1 ind2)←⍳2
+ :If 0=in←ind1⊃ConnectionIndex queue   ⍝ If new (in is new index, one greater than list)
+     :Hold 'Connections'
+        AppendConnections queue direct  ⍝   Common.Connections,←queue direct  ⍝ Append connection to list to match new connection (Queue Direct)
+        in←⌈.5×≢Common.Connections
+     :EndHold
+ :Else
+     'Session already exists'  ⍝ If found, report error
+     ⎕TRAP←0 'S' ⋄ ∘∘∘         ⍝ and stop
+ :EndIf
+ 0 RunHandler'OnSessionStart'in
+ SessionStart in d
+
+ :If 0≠⎕nc 'GS'
+    GS.NewBrowserReg in           ⍝ Register browser with Global Server
+ :ElseIf 'Home'≡GetEdition
+    MaxId←1 ⋄ DataBind.Users[in;ind1]←MaxId     ⍝ MaxId is limited to 1 for Home Edition
+ :else
+    MaxId+←1 ⋄ DataBind.Users[in;ind1]←MaxId
+ :EndIf
+
+ in RunHandler'OnSession'in    ⍝ If OnSessionStart handler exists then

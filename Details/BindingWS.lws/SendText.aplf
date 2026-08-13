@@ -1,0 +1,10 @@
+ index SendText text;⎕IO
+ ⍝ Sends the text to the correct connection
+ ⍝ index ←→ Index ←→ Index into the Common.Connections
+ ⍝ text  ←→ Text to be transmitted
+ ⍝
+ ⎕IO←1
+ :if index=0 ⋄ 0 SendTextAct0 text
+ :Else ⋄ SendTextAct index text
+ :EndIf                               ⍝ Release hold on thread
+ ⍝ c mjh 18Jul2017

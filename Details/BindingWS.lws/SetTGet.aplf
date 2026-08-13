@@ -1,0 +1,4 @@
+ {delay}SetTGet ra
+ :If 900⌶0 ⋄ delay←1000
+ :EndIf
+ {}delay TGet∪ra         ⍝ Only need to hold for one token of any kind

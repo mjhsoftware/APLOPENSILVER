@@ -1,0 +1,27 @@
+ r←{svasenc}AI2String value;a;delims2;delims3;⎕PP;⎕ML;⎕IO
+⍝ Converts the value to an APLItem and then to a string
+⍝ Or it recurses on a nested value for APLItem[]
+⍝ {svasenc} ←→ If given and 1 then treat SV as enclosed
+⍝
+ (⎕ML ⎕IO ⎕PP)←1 1 34
+ r←''
+ :If 0≠≢value
+     delims2←'[mjh]'                                                ⍝ Between data items like SV (maybe use " " if all numbers)
+     delims3←'{mjh}'                                                ⍝ Between source data fields
+     :If 900⌶0 ⋄ svasenc←0
+     :EndIf
+     :Select 10|⎕DR value
+     :Case 0 ⋄ r←'S ',value                                         ⍝ String
+     :Case 1 ⋄ r←'B',('V'/⍨1≠≢,value),' ','FT'[1+value]              ⍝ Boolean
+     :Case 3 ⋄ r←'I',('V'/⍨1≠≢,value),' ',⍕value ⋄ ((r='¯')/r)←'-'  ⍝ Integer
+     :Case 5 ⋄ r←'D',('V'/⍨1≠≢,value),' ',⍕value ⋄ ((r='¯')/r)←'-'  ⍝ Integer
+     :Case 6                                                        ⍝ Enlosed [] or SV
+         :If ~svasenc
+         :AndIf 0=10|⎕DR⊃value                                     ⍝ String[] type of first or prototype
+             r←'SV ',(≢delims3)↓⊃,/delims3∘,¨value
+         :Else                                                      ⍝ []
+             r←AI2String¨value
+             r←(≢delims2)↓↑,/delims2∘,¨r
+         :EndIf
+     :EndSelect
+ :EndIf

@@ -1,0 +1,152 @@
+ r←{rank}BuildType(type no);flg;fnc;fna;a;c
+ :If 900⌶0 ⋄ rank←0
+ :EndIf
+ fnc←fna←0⍴⊂''
+ :Select type
+ :Case 'Double'
+     fna,←⊆':if 0=≢d ⋄ d←0⍴0.0'
+     fna,←⊆':Elseif ''[NULL]''≡#.MJH_WS.Upper d' 'd←double.NaN'
+     fna,←⊆':Elseif ''NAN''≡#.MJH_WS.Upper d' 'd←double.NaN' ':else'
+     fna,←⊂'((d=''-'')/d)←''¯''   ⍝ Low minus to High'
+     fna,←⊂'((d='','')/d)←'' ''   ⍝ Comma to space'
+     :If 0=rank
+         fna,←⊂'d←⍬⍴⊃(//)⎕VFI d       ⍝ Convert to scalar number'
+     :Else
+         fna,←⊂'d←⊃(//)⎕VFI d         ⍝ Convert to numbers'
+     :EndIf
+     fna,←⊂':endif'
+ :Case 'Int32' ⍝ Integers
+     fna,←⊆':if 0=≢d ⋄ d←0⍴0'
+     fna,←⊆':else'
+     fna,←⊂'((d=''-'')/d)←''¯''   ⍝ Low minus to High'
+     fna,←⊂'((d='','')/d)←'' ''   ⍝ Comma to space'
+     :If 0=rank
+         fna,←⊂'d←⍬⍴⊃(//)⎕VFI d       ⍝ Convert to scalar number'
+     :Else
+         fna,←⊂'d←⊃(//)⎕VFI d         ⍝ Convert to numbers'
+     :EndIf
+     fna,←⊆':EndIf'
+ :Case 'APLItem'
+     fna,←⊆':if 0=≢d ⋄ d←''''' ':Else'
+     :If 0=rank
+         fna,←⊂'d←''APLItem'' ConvertType d'
+     :Else
+         fna,←⊂'d←,⊆SplitData d'
+         fna,←⊂'d←ConvertType¨d'
+     :EndIf
+     fna,←⊆':EndIf'
+ :Case 'String' ⍝ 0= objtype case is default d
+     :If 0≠rank ⋄ fna,←⊂'d←,⊆SplitData d'
+     :EndIf
+ :Case 'Thickness'
+     fna,←⊂'((d=''-'')/d)←''¯''   ⍝ Low minus to High'
+     fna,←⊂'((d='','')/d)←'' ''    ⍝ Comma to space'
+     fna,←⊂'d←4↑⌊0.5+⊃(//)⎕VFI d    ⍝ Convert to number'
+ :CaseList 'Point' 'Position'
+     fna,←⊂'((d=''-'')/d)←''¯''   ⍝ Low minus to High'
+     fna,←⊂'((d='','')/d)←'' ''   ⍝ Comma to space'
+     fna,←⊂'d←⊃(//)⎕VFI d    ⍝ Convert to number'
+     :If 0≠rank ⍝ [] versions
+         fna,←⊂'d←((⌊.5×≢d),2)⍴d'
+     :Else
+         fna,←⊂'d←2↑d    ⍝ Convert to number'
+     :EndIf
+ ⍝:Case 'FontObject'
+ ⍝    fna,←⊂'⎕trap←0 ''S'' ⋄ ∘∘∘'
+ :case 'IconObject'
+     fna,←⊂'⎕trap←0 ''S'' ⋄ ∘∘∘'
+ ⍝:case 'HintObject'
+ ⍝    fna,←⊂'⎕trap←0 ''S'' ⋄ ∘∘∘'
+ :case 'GUIObject'
+     fna,←⊂'⎕trap←0 ''S'' ⋄ ∘∘∘'
+ ⍝:case 'TipObject'
+ ⍝    fna,←⊂'⎕trap←0 ''S'' ⋄ ∘∘∘'
+  :Case 'Size'
+     fna,←⊂'((d=''-'')/d)←''¯''   ⍝ Low minus to High'
+     fna,←⊂'((d='','')/d)←'' ''   ⍝ Comma to space'
+     fna,←⊂'d←⊃(//)⎕VFI d    ⍝ Convert to number'
+     :If 0≠rank ⍝ [] versions
+         fna,←⊂'d←⌽((⌊.5×≢d),2)⍴d  ⍝ Convert to Point or Position, 2 wide'
+     :Else
+         fna,←⊂'d←⌽2↑d    ⍝ Convert to Size (2 wide but rotated)'
+     :EndIf
+ :Case 'Boolean'
+     fna,←⊂'d←d∊''Tt'''
+ :Case 'DateTime'
+     :If 0≠rank ⍝ [] versions
+         fna,←⊂'d←⊃,/(⊂''YYYY MM DD HH MM ss fff''≠'' '')\¨'' ''(≠⊆⊢)d'
+         fna,←⊂'d←⊃(//)⎕VFI d         ⍝ Convert to number(s)'
+         fna,←⊂'d⍴⍨←7,⍨7÷⍨≢d          ⍝ Convert to matrix of dates'
+     :Else
+         fna,←⊂'d←(''YYYY MM DD HH MM ss fff''≠'' '')\d'
+         fna,←⊂'d←⊃(//)⎕VFI d         ⍝ Convert to numbers'
+     :EndIf
+ :Case 'Json'
+     fna,←⊂':if 0=≢d ⋄ d←0⍴'''''
+     fna,←⊂':else'
+     fna,←⊂'d←0 ⎕json d'
+     fna,←⊂':endif'
+ :Case 'Js'
+     fna,←⊂':if 0=≢d ⋄ d←0⍴'''''
+     fna,←⊂':else'
+     fna,←⊂'d←0 ⎕json d'
+     fna,←⊂'d←JSTo¨d'
+     fna,←⊂':endif'
+ :Case 'Visibility'
+     fna,←⊆':if 0=≢d ⋄ d←0⍴''''' ':Else'
+     :If 0=rank
+         fna,←⊂'d←''VC''⍳⍬⍴d'
+         fna,←⊂'d←d⊃''Visible'' ''Collapsed'' '''''
+     :Else
+         fna,←⊂'d←''VC''⍳d'
+         fna,←⊂'d←(''Visible'' ''Collapsed'' '''')[d]'
+     :EndIf
+     fna,←⊆':EndIf'
+ :Case 'TextWrapping'
+     fna,←⊆':if 0=≢d ⋄ d←0⍴''''' ':Else'
+     :If 0=rank
+         fna,←⊂'d←''NW''⍳⍬⍴d'
+         fna,←⊂'d←d⊃''NoWrap'' ''Wrap'' '''''
+     :Else
+         fna,←⊂'d←''NW''⍳d'
+         fna,←⊂'d←(''NoWrap'' ''Wrap'' '''')[d]'
+     :EndIf
+     fna,←⊆':EndIf'
+:Case 'FullAlign'
+     fna,←⊆':if 0=≢d ⋄ d←0⍴''''' ':Else'
+     :If 0=rank
+         fna,←⊂'d←''NTBLR''⍳⍬⍴d'
+         fna,←⊂'d←d⊃''None'' ''Top'' ''Bottom'' ''Left'' ''Right'' ''Bottom'''
+     :Else
+         fna,←⊂'d←''NTBLR''⍳d'
+         fna,←⊂'d←(''None'' ''Top'' ''Bottom'' ''Left'' ''Right'' ''Bottom'')[d]'
+     :EndIf
+     fna,←⊆':EndIf'
+ :Case 'HorizontalAlignment'
+     fna,←⊆':if 0=≢d ⋄ d←0⍴''''' ':Else'
+     :If 0=rank
+         fna,←⊂'d←''LCRS''⍳⍬⍴d'
+         fna,←⊂'d←d⊃''Left'' ''Center'' ''Right'' ''Stretch'' '''''
+     :Else
+         fna,←⊂'d←''LCRS''⍳d'
+         fna,←⊂'d←(''Left'' ''Center'' ''Right'' ''Stretch'' '''')[d]'
+     :EndIf
+     fna,←⊆':EndIf'
+ :Case 'VerticalAlignment'
+     fna,←⊆':if 0=≢d ⋄ d←0⍴''''' ':Else'
+     :If 0=rank
+         fna,←⊂'d←''TCBS''⍳⍬⍴d'
+         fna,←⊂'d←d⊃''Top'' ''Center'' ''Bottom'' ''Stretch'' '''''
+     :Else
+         fna,←⊂'d←''TCBS''⍳d'
+         fna,←⊂'d←(''Top'' ''Center'' ''Bottom'' ''Stretch'' '''')[d]'
+     :EndIf
+     fna,←⊆':EndIf'
+ :Case 'Event'
+    :If 0≠rank ⋄ fna,←⊂'d←,⊆SplitData d'
+    :EndIf
+ :Else         ⍝ Object or Object[]
+     ⎕TRAP←0 'S' ⋄ 'Invalid type '(type rank no) ⋄ ∘∘∘
+     fna,←⊂'d←1 ⎕JSON d   ⍝ If number is 12, copes with scalar 12 or singleton vector [12]'
+ :EndSelect
+ r←fna fnc

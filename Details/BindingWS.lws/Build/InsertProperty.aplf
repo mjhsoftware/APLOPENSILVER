@@ -1,0 +1,103 @@
+ InsertProperty(file field chgfield using special pcode);⎕IO;type;f;full;nfile;a;b;i;c;found;else;d;e;g;rows;valname;uvalname
+⍝ file     ←→ Object file to be updated
+⍝ apltype  ←→ Type of the APL class
+⍝ field    ←→ Property field
+⍝ chgfield ←→ boolean chg field
+⍝ special  ←→ special class code
+⍝ pcode    ←→ Property code to inserted after // Insert "field"
+⍝ using    ←→ extra using entries
+⍝
+ ⎕IO ⎕ML←1 3
+ f←1⊃full←⎕NGET 1,⍨⊂file
+ nfile←##.Upper¨f~¨⊂⎕UCS 9 32           ⍝ removing all tabs and spaces
+ a←'PUBLICVOIDCHANGEVALUE'
+ :if 1=≢i←⍸,a∘≡¨(≢a)↑¨nfile
+    a←i⊃f ⍝ public void ChangeValue(qwcBarCode_Data s, string propertyName, List<int> itemIndex)
+    a↓⍨←a⍳','
+    uvalname←##.Upper valname←2⊃(~a∊' ,')⊆a
+ :else ⋄ :return
+ :endif
+
+ b←'// Insert ',field
+ a←##.Upper b~⎕UCS 9 32
+ :If 0≠≢i←⍸,a∘≡¨(≢a)↑¨nfile
+     :If 1=≢i
+        :If ¯1=1↑rows←ChangeValueRows nfile
+             '? No ChangeValue function found'
+             :Return
+         :EndIf
+
+         ⍝ Updates done in reverse order so lookups correct for all insertions
+
+         found←0
+         c←'ELSEIF(',uvalname,'=='
+         i←⍸,c∘≡¨(≢c)↑¨nfile
+         i/⍨←(i≥1⊃rows)∧i≤2⊃rows
+         :If 0≠≢i
+             found←1
+             i←¯1↑i
+             i-←1
+             f←(i↑f),(⊂'else if (',valname,' == "',field,'") ',chgfield,' = true;'),i↓f      ⍝ c is property code
+         :EndIf
+
+         :If found=0
+             c←'ELSE'
+             i←⍸,c∘≡¨(≢c)↑¨nfile
+             i/⍨←(i≥1⊃rows)∧i≤2⊃rows
+             :If 0≠≢i
+                 i←¯1↑i
+                 i+←1
+                 :If '}'=1↑(i+1)⊃nfile
+                     else←''
+                 :Else
+                     else←' else'
+                     i+←1
+                 :EndIf
+                 c←'IF(',uvalname,'=='
+                 f←(i↑f),(⊂else,' if (',valname,' == "',field,'") ',chgfield,' = true;'),i↓f      ⍝ c is property code
+             :EndIf
+         :EndIf
+
+         c←a
+         rows←ChangeValueRows nfile
+         i←⍸,c∘≡¨(≢c)↑¨nfile
+         i/⍨←(i≥1⊃rows)∧i≤2⊃rows
+         :If 0≠≢i
+             i←1↑i
+             f←(i↑f),(⊆pcode),i↓f
+         :EndIf
+
+         rows←ChangeValueRows nfile
+         c←'IF(PL==0)'
+         i←⍸,c∘≡¨(≢c)↑¨nfile
+         i/⍨←(i≥1⊃rows)∧i≤2⊃rows
+         :If 0≠≢i
+             i←1↑i
+             i+←1
+             f←(i↑f),(⊂chgfield,' = false;'),i↓f                ⍝ (1⊃b) is chg false
+         :EndIf
+
+ ⍝ Update init chg and class special code
+         c←'PUBLICPARTIALCLASS'
+         i←⍸,c∘≡¨(≢c)↑¨nfile
+         :If 0≠≢i
+             i←1↑i
+             i+←1
+             f←(i↑f),(⊂'bool ',chgfield,' = false;'),(⊆special),i↓f
+         :EndIf
+
+ ⍝ Update Using
+         c←'NAMESPACE'
+         i←⍸,c∘≡¨(≢c)↑¨nfile
+         :If 0≠≢i
+             i←1↑i
+             i-←1
+             f←(i↑f),(⊆using),i↓f
+         :EndIf
+
+         (1⊃full)←f
+         full ⎕NPUT 1,⍨⊂file
+     :Else
+         '? Duplicate ''',b,''' tags found' ⋄ ⎕TRAP←0 'S' ⋄ ∘∘∘
+     :EndIf
+ :EndIf

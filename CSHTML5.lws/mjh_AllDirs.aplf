@@ -1,0 +1,7 @@
+ r←mjh_AllDirs ra
+ :If 0=×/⍴r←mjh_GetDirs ra
+     r←⊂ra
+ :Else
+     ra←(-'\/'∊⍨¯1↑ra)↓ra
+     r←(⊂ra),⊃,/mjh_AllDirs¨(⊂ra,'\'){⍺,(-+/⌽⍵=' ')↓⍵}¨↓r
+ :EndIf

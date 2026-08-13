@@ -1,0 +1,29 @@
+ ServerWaitCom rha;rc;msgns
+ SetNoInterupt 1
+ :While Stop=0
+     rc←#.GlobalServer.Wait'C2' 1000000
+
+     :Select 1⊃rc
+     :Case 0
+         :Select 3⊃rc
+         :Case 'Error'
+             ⎕TRAP←0 'S' ⋄ ∘∘∘ ⍝ Stop←1
+         :Case 'Timeout'
+
+         :Case 'Receive'
+             msgns←4⊃rc
+             :Select msgns.type
+             :Case 'IF'
+                 InfoRet msgns
+             :Case 'QF'
+                 #.MJH_WS.qForRequest msgns
+             :EndSelect
+         :Else
+             ⎕TRAP←0 'S' ⋄ ∘∘∘
+         :EndSelect
+     :Case 100 ⍝ timeout
+
+     :Else
+         ⎕TRAP←0 'S' ⋄ ∘∘∘
+     :EndSelect
+ :EndWhile

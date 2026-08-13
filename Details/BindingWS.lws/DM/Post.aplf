@@ -1,0 +1,34 @@
+ r←Post req;⎕TRAP;⎕IO;⎕ML;Data;Headers;flds;i;a
+ ⍝ req ←→ Request
+ ⍝
+ ⎕IO ⎕ML←1 3
+ :If '/APL'≡4↑req.Endpoint
+     Data←(⍳10),[1.5]10?100
+     Data,←
+     Headers←'Id' 'Amount' 'Third'
+     :If 0≠req.Payload.⎕NC'select'
+     :AndIf ~∧/'",*'∊⍨flds←⊃,/req.Payload.select
+         ((flds∊'[],')/flds)←' '
+         ((flds∊'"')/flds)←''''
+         i←Headers⍳⊆⍎flds
+         :If 0=⍴i/⍨←i≤⍴Headers
+             a←⎕NS¨(1↑⍴Data)⍴⊂''   ⍝ One namespace per row
+             ⍎'a.(',(⍕Headers),')←↓Data'
+         :Else
+             a←⎕NS¨(1↑⍴Data)⍴⊂''   ⍝ One namespace per row
+             ⍎'a.(',(⍕Headers[i]),')←↓Data[;i]'
+         :EndIf
+     :Else
+         a←⎕NS¨(1↑⍴Data)⍴⊂''   ⍝ One namespace per row
+         ⍎'a.(',(⍕Headers),')←↓Data'
+     :EndIf
+     r←'{ "result": ',(⎕JSON a),',"count": ',(⍕1↑⍴Data),'}'
+ :ElseIf '/SQL'≡4↑req.Endpoint
+     ⍝ Use SAQ to extract using SQL statements
+     ⎕TRAP←0 'S'
+     ∘∘∘
+ :Else
+     ⎕TRAP←0 'S'
+     ∘∘∘
+ :EndIf
+ ⍝ c mjh 15Jan2013

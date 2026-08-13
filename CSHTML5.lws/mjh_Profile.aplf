@@ -1,0 +1,11 @@
+ {logfile}mjh_Profile ns;nss
+ :If ~900⌶0
+     mjh_logfile←logfile
+     'LogFile '⎕NPUT mjh_logfile 1
+ :EndIf
+ :If 2=⎕NC'ns' ⋄ ns←⍎ns
+ :EndIf
+ :If 0≠≢nss←(ns.⎕NL ¯9.1)~(⊂,'#'),⊂'ns'
+     mjh_Profile¨ns.⍎¨nss
+ :EndIf
+ ⍎'{} ',(⍕ns),'.(mjh_ProfileAdd¨↓⎕nl 3 )'

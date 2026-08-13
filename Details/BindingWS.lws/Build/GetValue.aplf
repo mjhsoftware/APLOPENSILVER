@@ -1,0 +1,94 @@
+ r←GetValue ra;default;ind;type;value;ob;exec;no;v;m;rank
+ ⍝ ra ←→ flds[j;3 4]    Type Value
+ ⍝
+ r←''
+ (type value)←ra
+ exec←'⍎'=1↑value
+ value←exec↓value
+ (type rank no)←3↑GetType type
+ :Select type
+ :CaseList 'String' 'GUIObject' 'IconObject' ⍝ 'FontObject' 'HintOject' 'TipObject'
+     :If 0=rank ⋄ r←''''''
+     :Else ⋄ r←'0⍴⊂'''''
+     :EndIf
+ :CaseList 'Json' 'Js'
+     :If 0=rank ⋄ r←''''''
+     :Else ⋄ r←'0⍴⊂'''''
+     :EndIf
+ :CaseList 'Int32' 'Boolean'
+     r←(rank=0)↓',0'
+ :Case 'Double'
+     r←(rank=0)↓',0.0'
+ :Case 'APLItem'
+     :Select ,rank
+     :Case ,0 ⋄ r←'0⍴⊂'''''
+     :Case ,1 ⋄ r←'0⍴⊂'''''
+     :Else ⋄ r←'0 0⍴⊂'''''
+     :EndSelect
+ :Case 'Thickness'
+     :If 0=rank ⋄ r←'4⍴0.0'
+     :Else ⋄ r←'0 4⍴0.0'
+     :EndIf
+ :Case 'DateTime'
+     r←'7⍴0'
+     :If 0≠rank
+         r←'0 7⍴0'
+     :EndIf
+ :Case 'Visibility' ⋄ r←'''Visible'''
+ :Case 'TextWrapping' ⋄ r←'''NoWrap'''
+ :Case 'FullAlign' ⋄ r←'''None'''
+ :Case 'HorizontalAlignment' ⋄ r←'''Left'''
+ :Case 'VerticalAlignment' ⋄ r←'''Top'''
+ :Else ⍝ Object or Object[]
+     :If 0=rank ⋄ r←''''''
+     :Else ⋄ r←'0⍴⊂'''''
+     :EndIf
+ :EndSelect
+ :If 0≠≢' "'''~⍨default←⍕,value             ⍝ If default not empty
+     default←(+/∧\default∊' "')↓default     ⍝ Remove leading " and spaces
+     default←(-+/∧\⌽default∊' "')↓default   ⍝ Remove trailing " and spaces
+     :Select type
+     :Case 'APLItem'
+         r←default
+         :If ~('\'=1↑r)∧'\'≠1↑1↓r    ⍝ "\ means string starts as is - no adjustment  // means /
+             r←('\'=1↑r)↓r           ⍝ Remove first \
+             r←(1+r='''')/r          ⍝ Double any quotes
+             r←'''',r,''''
+         :Else
+             r←('\'=1↑r)↓r           ⍝ Remove first \
+         :EndIf
+         r←('\'=1↑r)↓r           ⍝ Remove first \
+     :CaseList 'String' 'Visibility' 'TextWrapping' 'HorizontalAlignment' 'VerticalAlignment' 'IconObject' 'GUIObject' ⍝ 'FontObject' 'HintObject' 'TipObject'
+         :If 0=rank
+             :If '0⍴'≡2↑r←default ⋄ r←''
+             :EndIf
+             :If ''''≠1↑r
+             :AndIf ~('\'=1↑r)∧'\'≠1↑1↓r ⍝ "/ means string starts as is - no adjustment  // means /
+                 r←('\'=1↑r)↓r           ⍝ Remove first /
+                 r←(1+r='''')/r          ⍝ Double any quotes
+                 r←'''',r,''''
+             :Else
+                 r←('\'=1↑r)↓r           ⍝ Remove first /
+             :EndIf
+         :Else
+             :If ''''≠1↑r←default
+             :AndIf ~('\'=1↑r)∧'\'≠1↑1↓r ⍝ "/ means string starts as is - no adjustment  // means /
+                 r←('\'=1↑r)↓r           ⍝ Remove first /
+                 r←(1+r='''')/r          ⍝ Double any quotes
+                 r←'''',r,''''
+             :Else
+                 r←('\'=1↑r)↓r           ⍝ Remove first /
+             :EndIf
+             :If ''''''≡r ⋄ r←'0⍴⊂'''''
+             :ElseIf ∧/r∊'''0⍴⊂' ⋄ r←'0⍴⊂'''''
+             :Else ⋄ r←',⊆',r
+             :EndIf
+         :EndIf
+     :Else  ⍝ Numeric + others
+         r←default
+     :EndSelect
+ :EndIf
+ :If exec
+     r←'⍎',r
+ :EndIf
+ r←,r

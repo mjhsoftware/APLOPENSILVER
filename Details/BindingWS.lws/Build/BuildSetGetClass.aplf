@@ -1,0 +1,43 @@
+ BuildSetGetClass(class flds);⎕IO;⎕ML;defined;fileg;ind;file;na;type;rk;sz;o;name;ioflds;m;a;value
+⍝
+ ⎕IO ⎕ML←1 3
+ flds⌿⍨←flds[;1]∊⊂class
+ defined←'D'∊¨flds[;5]
+⍝ ioflds←'O'∊¨flds[;5]
+ :If ∨/defined
+     fileg←⊂'r←Get_Derived_',class,' am;User'
+     fileg,←⊂'⍝ Defined properties'
+     fileg,←⊂':Access Public Instance'
+     fileg,←⊂':Select am.Name'
+     :For ind :In ⍸defined
+         fileg,←⊂':Case ''',(∊flds[ind;2]),''''
+         a←1⊃(a≠',')⊆a←∊flds[ind;4]
+         fileg,←⊂'r←',a,' ''',(∊flds[ind;2]),''''
+     :EndFor
+     fileg,←⊂':EndSelect'
+     ('Get_Derived_',class)CheckDefined #.MJH_WS.⎕FX fileg
+ :EndIf
+ :If ∨/defined
+     file←⊂'Set_Derived_',class,' am;am2;name;value;names;User;inst;ind;j;MJH_ProcessList'
+     file,←⊂':Access Public Instance'
+     file,←⊂'⍝ Defined properties'
+     file,←⊂'(name value)←am.(Name NewValue)'
+     file,←⊆'am2←⎕ns '''' ⋄ am2.Name←name'
+     file,←⊂':Select name'
+     :For ind :In ⍸defined
+         (type rk sz o)←GetType∊flds[ind;3]
+         na←∊flds[ind;2]
+         file,←⊂':Case ''',na,''''
+         :If 1=≢a←(a≠',')⊆a←∊flds[ind;4]
+             file,←⊂'(name,'' is a derived value so cannot be Set'')⎕SIGNAL 694'
+         :Else
+             a←2⊃(a≠',')⊆a←∊flds[ind;4]
+             a←(⌽~∧\⌽a∊'''"')/a
+             file,←⊂'am2.NewValue←',a,' name value'
+             file,←⊂'Set_',type,'_',(⍕rk),' am2'
+         :EndIf
+     :EndFor
+     file,←⊂':EndSelect'
+     ('Set_Derived_',class)CheckDefined #.MJH_WS.⎕FX file
+ :EndIf
+ #.MJH_WS.(⎕EX ⎕NL-2)

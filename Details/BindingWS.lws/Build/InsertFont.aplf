@@ -1,0 +1,29 @@
+r←InsertFont apltype;special;pcode;using;chgfield;field
+⍝ r ←→ field chgfield using special pcode
+⍝      field    = Property field
+⍝      chgfield = boolean chg field
+⍝      using    = any extra usings needed
+⍝      special  = special class code
+⍝      pcode    = Property code to inserted after // Insert "field"
+⍝
+field←'FontObj'
+chgfield←'fntchg'
+using←special←''
+
+pcode←⊆'if (fntchg || init) {' 'TransferString ds = new TransferString();'
+pcode,←⊆'ds.Instance = s.MJH_Instance;' 'ds.Class = APL.GetClassByName(ds.Instance);'
+pcode,←⊆'if (s.FontObj != null) ds.Extras = s.FontObj;'
+pcode,←⊆'else ds.Extras = "";'
+pcode,←⊆'qwcFont_Data font;' 'if (s.OldFontObj != null && 0 != s.OldFontObj.Length && !String.Equals(s.OldFontObj, s.FontObj)) {'
+pcode,←⊆'font = (qwcFont_Data)APL.GetInstance("DataBinding", "qwcFont_Data", s.OldFontObj, this);'
+pcode,←⊆'if (font != null && font.FontObjs.Contains(s.MJH_Instance)) font.FontObjs.Remove(s.MJH_Instance);'
+pcode,←⊆'} '	
+pcode,←⊆'if (s.FontObj != null && 0 != s.FontObj.Length && !String.Equals(s.OldFontObj, s.FontObj)) {'
+pcode,←⊆'font = (qwcFont_Data)APL.GetInstance("DataBinding", "qwcFont_Data", s.FontObj, this);'
+pcode,←⊆'if (font != null && !font.FontObjs.Contains(s.MJH_Instance)) font.FontObjs.Add(s.MJH_Instance);'
+pcode,←⊆'} '	
+pcode,←⊆'s.OldFontObj = s.FontObj;'
+pcode,←⊆'string sink = this.DoFontChanged(ds);'
+pcode,←⊆'}	'
+
+r←field chgfield using special pcode

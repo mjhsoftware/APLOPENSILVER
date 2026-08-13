@@ -1,0 +1,10 @@
+ r←SetSizeRoot(name value)
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     r←100 100
+ :Case 'Pixel'
+    r←_ScreenSize
+ :endselect

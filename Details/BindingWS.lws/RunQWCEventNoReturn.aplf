@@ -1,0 +1,7 @@
+ {r}←RunQWCEventNoReturn(id d);res
+ ⍝ Runs the Non-Return type QWC events
+ ⍝ id ←→ User Id
+ ⍝ d  ←→ Transfer namespace
+ ⍝
+ r←RunQWCEvent(id d)
+  ⍝ c mjh 19Feb2020

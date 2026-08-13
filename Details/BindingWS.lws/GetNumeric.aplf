@@ -1,0 +1,6 @@
+ r←GetNumeric ra
+ :If 1 3 5 7∊⍨10⊤⎕DR ra ⋄ r←ra
+ :ElseIf 'px'≡¯2↑ra ⋄ r←⊃(//)⎕VFI ¯2↓ra
+ :ElseIf '%'=¯1↑ra ⋄ r←0.01×⊃(//)⎕VFI ¯1↓ra
+ :Else ⋄ r←⊃(//)⎕VFI(ra∊'0123456789.')/ra
+ :EndIf

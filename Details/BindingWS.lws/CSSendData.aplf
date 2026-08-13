@@ -1,0 +1,10 @@
+r←index CSSendData data;⎕io;⎕ml;i;msg;con;retmsg;rc
+⎕io ⎕ml←1 3
+:if 0≠≢con←CSConnection index
+    msg←⎕NS''
+    data←#.MJH_WS.SerializeProps data
+    msg.(type r data)←'data' con data
+    retmsg←Serialize msg
+    rc←MJH_CSWS.Send con (retmsg 1 2)
+ :else ⋄ rc←¯1
+ :endif

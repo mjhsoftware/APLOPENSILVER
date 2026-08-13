@@ -1,0 +1,33 @@
+ r←SetSizeSF(name value);sz;coord;n;p;m
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ m←⍬ ⍬≢¨value
+ :Select coord
+ :Case 'Prop'
+     sz←GetSize Parent
+     :If ∧/m
+         r←⌊0.5+0.01×value×sz
+     :Else
+         r←SizePixel
+         (m/r)←⌊0.5+0.01×m/value×sz
+     :EndIf
+     :If ~MJH_NoUpdateDefault∊⍨⊂name
+         _MJH_Size←
+     :EndIf
+ :Case 'Pixel'
+     :If ∧/m r
+         r←⌊0.5+value
+     :Else
+         r←SizePixel
+         (m/r)←⌊0.5+m/value
+     :EndIf
+     :If ~MJH_NoUpdateDefault∊⍨⊂name
+         _MJH_Size←r
+     :EndIf
+ :EndSelect
+  _Size←r
+ :If _Size≢_Height,_Width
+     (Height Width)←_Size
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'_Size ¯1
+ :EndIf

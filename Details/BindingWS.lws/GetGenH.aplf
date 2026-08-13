@@ -1,0 +1,37 @@
+ r←{la}GetGenH name;ratio;coord;pix;⎕IO
+⍝ Prop based on horizontal (x) size
+⍝
+ ⎕IO←1
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :Trap  2 debug 0
+         pix←⍎'_',name
+     :Else
+         :If '%'=¯1↑la
+             pix←⍎¯1↓la
+             pix←0.01×pix×2⊃GetSize Parent
+         :ElseIf 'PX'≡Upper ¯2↑la
+             pix←⍎¯2↓la
+         :Else
+             pix←⍎'_',la
+         :EndIf
+     :EndTrap
+     r←0.01×⌊0.5+10000×pix÷2⊃GetSize Parent
+ :Case 'Pixel'
+     :Trap  2 debug 0
+         pix←⍎'_',name
+     :Else
+         :If '%'=¯1↑la
+             pix←⍎¯1↓la
+             pix←0.01×pix×2⊃GetSize Parent
+         :ElseIf 'PX'≡Upper ¯2↑la
+             pix←⍎¯2↓la
+         :Else
+             pix←⍎'_',la
+         :EndIf
+     :EndTrap
+     r←pix
+ :EndSelect

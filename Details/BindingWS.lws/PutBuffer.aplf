@@ -1,0 +1,27 @@
+ d PutBuffer(index type);a;transactions;ind;t;name;names
+ ⍝ Receives a full data mesage from the Server
+ ⍝ index ←→ Index into the User instance
+ ⍝ type  ←→ Type of Connection
+ ⍝          0 ←→ Not connected yet (processed as type 1)
+ ⍝          1 ←→ Queued connection (normal processing)
+ ⍝          2 ←→ Direct connection (fast one offs)
+ ⍝ d     ←→ TransferMessage data (one complete message from server)
+ ⍝
+ ⍝
+ :If 2≠type                 ⍝ Append message to normal processing queue
+     :Hold 'TransBuffer',⍕index
+         a←index⊃TransBuffer
+         d.Date←MakeDate
+         a,←⍬⍴d
+         (index⊃TransBuffer)←a
+         DataBind.LastSet[1;index]←d.Date    ⍝ Set date/time last set
+     :EndHold
+ :Else                      ⍝ Append message to direct processing queue
+     :Hold 'TransBufferD',⍕index
+         a←index⊃TransBufferD
+         d.Date←MakeDate
+         a,←⍬⍴d
+         (index⊃TransBufferD)←a
+         DataBind.Set[2;index]←d.Date   ⍝ Set date/time last set
+     :EndHold
+ :EndIf

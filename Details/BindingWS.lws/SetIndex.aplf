@@ -1,0 +1,12 @@
+ {la}SetIndex no;la;⎕io
+ ⍝ This should only be used in development
+ ⍝ Normally in development no is 1
+ ⍝ If in production/test Index should be set to
+ ⍝ the communication index
+ ⍝
+ ⎕io←1
+ _WSIndex←no     ⍝ Sets #.MJH_WS._WSIndex
+ :If 900⌶0
+ :OrIf la=1
+     '*** User Id set to ',,⍕DataBind.Users[_WSIndex;1]
+ :EndIf

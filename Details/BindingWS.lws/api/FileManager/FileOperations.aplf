@@ -1,0 +1,81 @@
+   r←req FileOperations payload;a;evmsg;instance;index;User;inst;rmchars
+  ⍝
+  r←''
+  rmchars←{⍵↓⍨¯2×13 10≡⎕ucs ¯2↑⍵}
+  instance←rmchars 1⊃payload.Instance.Content
+  index←⊃(//)⎕vfi rmchars 1⊃payload.ConnectionId.Content
+  User←#.MJH_WS.GetUser index
+  inst←#.MJH_WS.GetUserInstance instance
+
+
+  :If 0=≢inst.FileOperations
+  :AndIf 0=≢inst.onFileOperations
+		req.Response.Status←500
+		req.Response.StatusDescription←'FileOperations failed - no callback'
+		req.Response.StatusText←'500 FileOperations failed - no callback'
+		:Return
+  :Else
+		evmsg←⊂instance
+		evmsg,←⊂'FileOperations'
+		evmsg,←index
+		evmsg,←⊂rmchars 1⊃payload.FileData.Filename
+		evmsg,←⊂rmchars 1⊃payload.FileData.Content_Type
+		evmsg,←⊂rmchars 1⊃payload.FileData.Content
+		a←RunQWCEvent(index evmsg)
+		:Trap 8 debug 0
+			:If (,0)≡,1⊃a
+				req.Response.Status←500
+				req.Response.StatusDescription←'FileOperations failed'
+				req.Response.StatusText←'500 FileOperations failed'
+			:Else
+				req.Response.Status←200
+				req.Response.StatusDescription←'FileOperations successful'
+				req.Response.StatusText←'200 FileOperations failed'
+			:EndIf
+		:EndTrap
+  :EndIf
+ ⍝        {
+ ⍝           this.basePath = hostingEnvironment.ContentRootPath;
+ ⍝           this.operation = new PhysicalFileProvider();
+ ⍝           this.operation.RootFolder(this.basePath + "\\" + this.root);
+ ⍝       }
+ ⍝           if (args.Action == "delete" || args.Action == "rename")
+ ⍝           {
+ ⍝               if ((args.TargetPath == null) && (args.Path == ""))
+ ⍝              {
+ ⍝                  FileManagerResponse response = new FileManagerResponse();
+ ⍝                  response.Error = new ErrorDetails { Code = "401", Message = "Restricted to modify the root folder." };
+ ⍝                  return this.operation.ToCamelCase(response);
+ ⍝              }
+ ⍝          }
+ ⍝          switch (args.Action)
+ ⍝          {
+ ⍝              case "read":
+ ⍝                  // reads the file(s) or folder(s) from the given path.
+ ⍝                  return this.operation.ToCamelCase(this.operation.GetFiles(args.Path, args.ShowHiddenItems));
+ ⍝               case "delete":
+  ⍝                  // deletes the selected file(s) or folder(s) from the given path.
+⍝                    return this.operation.ToCamelCase(this.operation.Delete(args.Path, args.Names));
+⍝                case "copy":
+⍝                case "copy":
+⍝                case "copy":
+⍝                    // copies the selected file(s) or folder(s) from a path and then pastes them into a given target path.
+⍝                    return this.operation.ToCamelCase(this.operation.Copy(args.Path, args.TargetPath, args.Names, args.RenameFiles, args.TargetData));
+⍝                case "move":
+⍝                    // cuts the selected file(s) or folder(s) from a path and then pastes them into a given target path.
+⍝                    return this.operation.ToCamelCase(this.operation.Move(args.Path, args.TargetPath, args.Names, args.RenameFiles, args.TargetData));
+⍝                case "details":
+⍝                    // gets the details of the selected file(s) or folder(s).
+⍝                    return this.operation.ToCamelCase(this.operation.Details(args.Path, args.Names, args.Data));
+⍝                case "create":
+⍝                    // creates a new folder in a given path.
+⍝                    return this.operation.ToCamelCase(this.operation.Create(args.Path, args.Name));
+⍝                case "search":
+⍝                    // gets the list of file(s) or folder(s) from a given path based on the searched key string.
+⍝                    return this.operation.ToCamelCase(this.operation.Search(args.Path, args.SearchString, args.ShowHiddenItems, args.CaseSensitive));
+⍝                case "rename":
+⍝                    // renames a file or folder.
+⍝                    return this.operation.ToCamelCase(this.operation.Rename(args.Path, args.Name, args.NewName));
+⍝            }
+⍝            return null;
+⍝        }

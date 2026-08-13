@@ -1,0 +1,36 @@
+ r←{la}GetGen name;ratio;coord;pix;⎕IO
+⍝ Prop based on both horizontal and vertical (x & y) size
+⍝
+ ⎕IO←1
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :Trap 2 debug 0 ⋄ pix←⍎'_',name
+     :Else
+         :If '%'=¯1↑la
+             pix←⍎¯1↓la
+             pix←0.01×pix×GetSize Parent
+         :ElseIf 'PX'≡Upper ¯2↑la ⋄ pix←⍎¯2↓la
+         :Else ⋄ pix←⍎la
+         :EndIf
+     :EndTrap
+     :If 0=×/⍴pix ⋄ r←pix
+     :Else
+      r←0.01×⌊0.5+10000×pix÷[⍬⍴⍴⍴pix]GetSize Parent
+     :EndIf
+ :Case 'Pixel'
+     :Trap 2 debug 0 ⋄ pix←⍎'_',name
+     :Else
+         :If '%'=¯1↑la
+             pix←⍎¯1↓la
+             pix←0.01×pix×GetSize Parent
+         :ElseIf 'PX'≡Upper ¯2↑la
+             pix←⍎¯2↓la
+         :Else
+             pix←⍎la
+         :EndIf
+     :EndTrap
+     r←⌊0.5+pix
+ :EndSelect

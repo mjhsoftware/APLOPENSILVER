@@ -1,0 +1,19 @@
+ {dir}StartRestful ra;port;dir;path;x;indexfile;usezip
+ (port usezip)←2↑ra
+ :If 900⌶0 ⋄ dir←1⊃1 ⎕NPARTS ⎕WSID
+ :EndIf
+ SetNoInterupt 1
+ dir,←'\'/⍨~'\/'∊⍨¯1↑dir
+ :If 0=#.MJH_WS.⎕NC'Jarvis'
+     #.MJH_WS.⎕FIX 1⊃⎕NGET 1,⍨⊂dir,'Jarvis.dyalog'
+ :EndIf
+ #.MJH_WS.DM.rest←⎕NEW #.MJH_WS.Jarvis(port #.MJH_WS.DM'REST')
+ #.MJH_WS.DM.rest.UseZip←usezip
+  :Hold 'Conga'
+     x←#.MJH_WS.DM.rest.Start
+ :EndHold
+ :If 0≠1⊃x
+     '? 'x
+ :Else
+     '* Jarvis Restful started on port ',⍕port
+ :EndIf

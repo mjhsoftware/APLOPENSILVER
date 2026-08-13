@@ -1,0 +1,34 @@
+ r←SetSizeRibbon(name value);sz;coord;titlesz;User;p;m
+ titlesz←2↑GetTitleSize''
+ sz←(GetSize Parent)-titlesz
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ m←⍬ ⍬≢¨value
+ :Select coord
+ :Case 'Prop'
+     :If ∧/m
+         r←⌊0.5+0.01×value×sz
+     :Else
+         r←SizePixel
+         (m/r)←⌊0.5+0.01×m/value×sz
+     :EndIf
+ :Case 'Pixel'
+     :If ∧/m
+         r←⌊0.5+value
+     :Else
+         r←SizePixel
+         (m/r)←⌊0.5+0.01×m/value
+     :EndIf
+ :Else   ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',coord,'''' ⋄ ∘∘∘
+ :EndSelect
+ _Size←r
+ :If ~MJH_Update∊⍨⊂name
+     _MJH_Size←r
+ :EndIf
+ :If (_Height,_Width)≢r+titlesz
+     (Height Width)←r+titlesz
+     (ClientHeight ClientWidth)←r
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'_Size ¯1
+ :EndIf

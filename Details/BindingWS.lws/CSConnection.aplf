@@ -1,0 +1,3 @@
+r←CSConnection index;⎕io
+⎕io←1
+r←index⊃DataBind.CSConnection    ⍝ Client Server connection

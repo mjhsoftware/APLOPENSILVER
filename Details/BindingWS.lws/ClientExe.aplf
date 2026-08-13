@@ -1,0 +1,54 @@
+ mjh_r←con ClientExe mjh_rha;mjh_user;mjh_d;_WSIndex;mjh_i;mjh_ind2;mjh_ind1;⎕io;⎕ml;mjh_la
+⍝ Performs actions sent from the Client Server
+⍝ con ←→ Connection
+⍝ rha is the input namespace
+⍝ rha.obj is object eg 'f.b'
+⍝ rha.fn is function ef qWC
+⍝ rha.prop is properties eg ('Type' 'Form')
+⍝ Executes for connection id CSConnectionId
+ ⎕io←mjh_rha.IO             ⍝ To match the ⎕io of client when transaction requested
+ ⎕ml←3
+ :Trap 0 debug 0
+     _WSIndex←mjh_rha.ConnectionId
+     :Select mjh_rha.fn
+     :Case 'qWC'
+         mjh_r←0(mjh_rha.obj #.qWC mjh_rha.prop)¯1
+     :Case 'qWG'
+         mjh_r←0(mjh_rha.obj #.qWG mjh_rha.prop)¯1
+     :Case 'qWS'
+         mjh_r←0(mjh_rha.obj #.qWS mjh_rha.prop)¯1
+     :Case 'qWN'
+         mjh_r←0(mjh_rha.obj #.qWN mjh_rha.prop)¯1
+     :Case 'qWD'
+         :if mjh_rha.obj≡'Destructor'
+             mjh_rha.prop←⎕json mjh_rha.prop
+             mjh_r←0(#.qWD mjh_rha.prop)¯1
+         :else
+            mjh_r←0(#.qWD ⎕io⊃mjh_rha.prop)¯1
+         :endif
+     :Case 'qNQ'
+         mjh_r←0(mjh_rha.obj #.qNQ mjh_rha.prop)¯1
+     :Case 'qDQ'
+         mjh_r←0(mjh_rha.obj #.qDQ mjh_rha.prop)¯1
+     :Case 'mjh_refresh'
+         mjh_user←#.MJH_WS.GetUser _WSIndex
+         ⍎'mjh_d←mjh_user.',mjh_rha.obj
+         mjh_r←0((mjh_d.⎕NL ¯2)({0::'' ⋄ mjh_d.⍎⍵}¨mjh_d.⎕NL ¯2))¯1
+     :Case 'mjh_SetCSConnection'
+         (mjh_ind1 mjh_ind2)←⍳2
+         mjh_r←0 0 0
+         :If _WSIndex≤≢DataBind.CSConnection
+           ⍝  DataBind.CSConnection←(mjh_rha.prop⌈≢DataBind.CSConnection)↑DataBind.CSConnection
+             DataBind.CSConnection[mjh_rha.prop-⎕IO=0]←⊂con
+             mjh_r[mjh_ind2]←mjh_rha.prop
+             :If 0=≢mjh_rha.obj
+                 mjh_user←GetUser mjh_rha.prop
+                 mjh_r[mjh_ind2]×←~0∊mjh_user.⎕NC mjh_rha.obj
+             :EndIf
+         :EndIf
+     :Else
+         mjh_r←1 'Unknown Function' 604
+     :EndSelect
+ :Else
+     mjh_r←2 ⎕DM ⎕EN
+ :EndTrap

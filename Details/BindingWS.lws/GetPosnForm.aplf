@@ -1,0 +1,94 @@
+ r←GetPosnForm name;sz;coord;titlesz;p;resize
+ titlesz←2↑GetTitleSize''   ⍝ Includes MenuHeight and TitleSize
+ sz←GetSize Parent
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ resize←1
+ :Select coord
+ :Case 'Prop'
+     :Select ⍬⍴State
+     :Case 0  ⍝ Normal
+         :If _Posn_Default
+             r←⌊0.5+titlesz+0.5×sz-GetSize _Name
+             resize←1
+         :Else
+             :Trap 0
+                 r←_Posn
+                 resize←0
+             :Else
+                 r←⌊0.5+titlesz+0.5×sz-GetSize _Name
+                 resize←1
+             :EndTrap
+         :EndIf
+     :Case 1  ⍝  Minimized
+         :If _Posn_Default
+             r←⌊0.5+titlesz+0.5×sz-GetSize _Name
+             resize←1
+         :Else
+             :Trap 2 debug 0
+                 r←_Posn
+                 resize←0
+             :Else
+                 r←⌊0.5+titlesz+0.5×sz-GetSize _Name
+                 resize←1
+             :EndTrap
+         :EndIf
+     :Case 2   ⍝ Maximized
+         r←titlesz
+     :CaseList 3    ⍝ Full Page
+         r←titlesz
+     :Case 4
+         r←0 0
+     :EndSelect
+     p←⌽r-titlesz
+     :If resize
+     :AndIf p≢2↑_Margin
+         (2↑Margin)←p
+  ⍝       MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Posn'(⌽p) ¯1
+     :EndIf
+     r←0.01×⌊0.5+10000×r÷sz         ⍝ As proportionate
+ :Case 'Pixel'
+     :Select ⍬⍴State
+     :Case 0   ⍝ Normal
+         :If _Posn_Default
+             r←⌊0.5+titlesz+0.5×sz-GetSize _Name
+             resize←1
+         :Else
+             :Trap 0
+                 r←_Posn
+                 resize←0
+             :Else
+                 r←⌊0.5+titlesz+0.5×sz-GetSize _Name
+                 resize←1
+             :EndTrap
+         :EndIf
+     :Case 1  ⍝  Minimized
+         :If _Posn_Default
+             r←⌊0.5+titlesz+0.5×sz-GetSizeBtn _Name
+             resize←1
+         :Else
+             :Trap 0
+                 r←_Posn
+                 resize←0
+             :Else
+                 r←⌊0.5+titlesz+0.5×sz-GetSizeBtn _Name
+                 resize←1
+             :EndTrap
+         :EndIf
+     :Case 2    ⍝ Maximized
+         r←titlesz
+     :Case 3    ⍝ Full Page
+         r←titlesz
+     :Case 4
+         r←0 0
+     :EndSelect
+     :If resize
+         p←⌽r-titlesz
+         :If p≢2↑_Margin
+             (2↑Margin)←p
+         :EndIf
+     :EndIf
+ :Else  ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',coord,'''' ⋄ ∘∘∘
+ :EndSelect

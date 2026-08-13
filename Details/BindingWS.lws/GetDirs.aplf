@@ -1,0 +1,5 @@
+ names←GetDirs path
+ ⍝ List directories in a given directory
+ ⍝
+ ((path='/')/path)←'\'
+ names←⎕CMD'dir ',path,' /B /A:D-H'

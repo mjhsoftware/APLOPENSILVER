@@ -1,0 +1,18 @@
+ r←instance GetProperty prop
+ :If 9≠|⌊⎕NC ⊂'instance'
+     :If 0=≢instance~'#.' ⋄ instance←'qwc_Root'
+     :Else ⋄ instance↓⍨←2×'#.'≡2↑instance
+     :EndIf
+     instance←⍎'User.',instance
+ :EndIf
+ :trap 2 debug 0
+     r←⍎'instance._',prop
+ :else ⋄ r←''
+ :endtrap
+ :If 0=≢r
+ :AndIf instance.MJH_Instance≢'qwc_Root'
+     instance←instance.Parent
+     :If '#'=1↑instance ⋄ instance←'qwc_Root'
+     :EndIf
+     r←instance GetProperty prop
+ :EndIf

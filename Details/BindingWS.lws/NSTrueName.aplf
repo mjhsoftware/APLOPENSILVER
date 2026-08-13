@@ -1,0 +1,9 @@
+ r←NSTrueName ns;a
+ ⍝ Returns true name of the namespace
+ ⍝ ns ←→ Namespace
+ ⍝ r  ←→ Name of namespace not the Display Form
+ ⍝
+ a←ns.⎕df ⎕null
+ r←⍕ns
+ ns.⎕df a
+ ⍝ c mjh 12Oct2024

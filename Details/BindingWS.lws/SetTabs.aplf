@@ -1,0 +1,12 @@
+r←{len} SetTabs txt;m;a;i;b;⎕io;t
+⎕io←1
+:if 0=⎕nc 'len' ⋄ len←4
+:endif
+r←txt
+:while ∨/m←('/t'⍷r)∨r∊⎕ucs 9    ⍝ tabs
+    a←¯1+m⍳1
+    t←a↑r
+    t,←(4-len|≢t)⍴' '
+    r↓⍨←a
+    r←t,(1+'/'=1↑r)↓r
+:endwhile

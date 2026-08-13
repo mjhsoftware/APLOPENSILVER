@@ -1,0 +1,61 @@
+ Set_APL am;name;value;User;inst;a;v;i;ind;j;MJH_ProcessList;b;vd;ind2;ind1;ind3;ns;ns1
+⍝ APL properties
+ :Access Public Instance
+ (name value)←am.(Name NewValue)
+ ⍎'vd←_',name
+ :If (⊂name)∊MJH_IOFlds
+     value+←⎕IO=0
+ :EndIf
+ :If (⊂name)∊⊆MJH_SendData                              ⍝ If set even if same
+ :OrIf (⊂name)∊⊆MJH_ModeX                               ⍝ If Mode X = process always
+ :OrIf value≢vd                                         ⍝ Current value different to new
+     MJH_SendData~←⊂name
+     :If 0≠⎕NC'MJH_NoUpdate'
+     :AndIf MJH_NoUpdate∊⍨⊂name
+         MJH_NoUpdate~←⊂name
+         :Return
+     :EndIf
+     SendProcessList name
+     (ind1 ind2 ind3)←⍳3
+     :If 'Event'≡name                                   ⍝ Process event differently
+         :If MJH_Instance≡'qwcRoot' ⋄ ns←'#.'
+         :Else ⋄ ns←MJH_Instance↑⍨¯1↑⍸,MJH_Instance='.'
+         :EndIf
+         ns1←0⍴⊂''
+         :For v :In ,value
+             :If 0=10|⎕DR ind2⊃v                        ⍝ Character Action
+                 ns←ns/⍨'#'≠1↑ind2⊃v
+                 ns1,←⊂ns
+                 :If 2=≢v
+                     MJH_Event⍪⍨←(ind1⊃v)(v[ind2])ns
+                     ⍎(ind1⊃v),'←''',ns,(ind2⊃v),''''
+                 :Else
+                     MJH_Event⍪⍨←(ind1⊃v)(v[ind2,ind3])ns
+                     ⍎(ind1⊃v),'←(''',ns,(ind2⊃v),''') (ind3⊃v)'
+                 :EndIf
+             :Else                                      ⍝ Numeric Action
+                 ns1,←⊂''
+                 :If 2=≢v
+                     ⍎(ind1⊃v),'←ind2⊃v'
+                 :Else
+                     ⍎(ind1⊃v),'←(ind2⊃v)(ind3⊃v)'
+                 :EndIf
+             :EndIf
+         :EndFor
+
+         MJH_Event⍪⍨←((,ind1⊃¨value),[ind1+0.5]1↓¨value),ns1
+         b←{⍵↓⍨2×'on'≡2↑⍵}¨MJH_Event[;ind1]
+         MJH_Event←MJH_Event⌿⍨(b⍳b)=⍳≢b
+         MJH_Event←MJH_Event⌿⍨0≠≢¨MJH_Event[;ind2]
+     :Else
+         :If 0=⎕NC'MJH_NoUpdate'
+         :OrIf ~MJH_NoUpdate∊⍨⊂name
+             ⍎'_',name,'←value'                                      ⍝ Update value
+         :Else ⋄ MJH_NoUpdate~←⊂name
+         :EndIf
+     :EndIf
+     User←0 GetUser MJH_Index                           ⍝ Get User
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS name value ¯1
+     :If MJH_ProcessList ⋄ ProcessList←1
+     :EndIf
+ :EndIf

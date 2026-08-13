@@ -1,0 +1,34 @@
+ServerConnect;wsu;rc
+⍝ runs as part of the initailisation process of a qWC Server
+⍝ sets up the WS and command clients to the global server
+
+ :If 0≠#.⎕NC'GlobalServer'
+     #.⎕EX'GlobalServer'
+ :EndIf
+ #.GlobalServer←#.Conga.Init''
+ rc←#.GlobalServer.Clt'C1' 'localhost' ##.GSPortWS 'http' 1000000('Options'#.GlobalServer.Options.WSAutoUpgrade) ⍝ websocket connection
+ :if 0≠1⊃rc
+    '? error Global Server WS '
+    rc
+    ⎕trap←0 'S' ⋄∘∘∘
+ :endif
+ wsu←#.GlobalServer.SetProp'C1' 'WSUpgrade'('/' 'ws://localhost' '')  ⍝ upgrades connection to ws
+
+ :If 0=1⊃wsu
+⍝     'Client Started'
+     Stop←0
+     ServerWaitWS&0
+ :Else
+    'websocket upgrade error'
+     wsu
+     ⎕trap←0 'S' ⋄ ∘∘∘
+ :EndIf
+
+rc←#.GlobalServer.Clt 'C2' 'localhost' ##.GSPortCmd ⍝ command connection
+:if 0≠1⊃rc
+    '? error Global Server Cmd'
+    rc
+    ⎕trap←0 'S' ⋄ ∘∘∘
+ :endif
+
+ ServerWaitCom&0

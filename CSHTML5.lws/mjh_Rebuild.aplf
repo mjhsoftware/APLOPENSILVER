@@ -1,0 +1,49 @@
+ {ns}mjh_Rebuild(from to);dirs;dir;ver;d;f;a;fn;cl;type;obj;b;pr;op;var;na;⎕IO;⎕ML;from;to;path;inst;i
+ ⍝ Rebuilds workspace a bit like ]link.Import
+ ⍝ path ←→ path to Linked ws
+ ⍝         eg: 'D:\Dyalog\APLCSHTML5\Details\BindingWS.lws'
+ ⍝         If .lws omitted it is assumed
+ ⍝
+ ⎕IO ⎕ML←1 3
+ :If 900⌶0 ⋄ ns←'#'
+ :EndIf
+ from←1 ⎕NPARTS from
+ from[3]←⊂'.lws'
+ path←⊃,/from
+ ver←⊃(//)⎕VFI 1⊃'.'(≠⊆⊢)2⊃'#'⎕WG'APLVersion'
+ :If 17<ver
+     ⎕SE.UCMD'Link.Import ',ns,' ',path
+ :Else
+     ns←'.'(≠⊆⊢),ns
+     :For i :In 1↓⍳≢ns
+         :If 0=⍎(1↓⊃,/'.',¨(i-1)↑ns),'.⎕nc ''',(i⊃ns),''''
+             (1↓⊃,/'.',¨i↑ns)⎕NS''
+         :EndIf
+     :EndFor
+     ns←1↓⊃,/'.',¨ns
+     inst←⍎ns
+     :For d :In mjh_AllDirs path
+         :If 0≠⍴b←(1+⍴path)↓d
+             ((b∊'\/')/b)←'.'
+             :If 0=inst.⎕NC b ⋄ na←(ns,'.',b)⎕NS''
+             :EndIf
+             obj←⍎ns,'.',b
+         :Else ⋄ obj←inst
+         :EndIf
+         :For f :In ↓mjh_GetFiles d
+             type←mjh_Case(a←f⍳'.')↓f←f~' '
+             f←(a-1)↑f
+             :Select type
+             :Case 'APLF'
+                 fn←obj mjh_LoadFunction d mjh_Join f
+             :Case 'APLA'
+                 :If 0≠×/⍴var←obj mjh_LoadVariable d mjh_Join f
+                 :EndIf
+             :Case 'APLO'
+                 op←obj mjh_LoadOperator d mjh_Join f
+             :CaseList 'APLC' 'APLI'
+                 cl←obj mjh_LoadClass d mjh_Join f
+             :EndSelect
+         :EndFor
+     :EndFor
+ :EndIf

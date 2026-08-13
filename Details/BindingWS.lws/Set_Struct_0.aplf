@@ -1,0 +1,47 @@
+ Set_Struct_0 am;m;name;value;User;inst;n;olddata;j;MJH_ProcessList;a;ns;⎕PP;nosendback;i;da;instance;⎕IO;⎕ML
+⍝ Structure property
+⍝ MJH_SNames ←→ Structure property Names
+⍝ MJH_STypes ←→ Structure property Data Types
+⍝
+'To Do' ⎕signal 11
+ :Access Public Instance
+⎕IO ⎕ML←1 3
+ (name value)←am.(Name NewValue)
+ :If (⊂am.Name)∊⊆MJH_SendData                              ⍝ Is Name in list to update?
+ :OrIf (⊂am.Name)∊⊆MJH_ModeX                               ⍝ If Mode X = process always
+ :orif 0≠⎕nc '_',name
+	⍎'vd←_',name
+ :OrIf value≢vd                                            ⍝ Has it got a different value?:If n←(⊂am.Name)∊⊆MJH_SendData                      ⍝ Is Name in list to update?
+ :OrIf (⊂am.Name)∊⊆MJH_ModeX                         ⍝ If Mode X = process always
+     (name value)←am.(Name NewValue)
+     :If ⍎'value≢_',name                             ⍝ Has it got a different value?
+         MJH_SendData~←⊂name                         ⍝ Remove marked for update
+         SendProcessList name
+        :if 0=⎕nc 'MJH_NoUpdate'
+		:orif ~MJH_NoUpdate∊⍨⊂name
+			⍎'_',name,'←value'                               ⍝ Update value
+		:else ⋄ MJH_NoUpdate~←⊂name 	
+		:endif
+         instance←⎕THIS
+         :If 9=⎕NC'instance' ⋄ instance←instance.MJH_Instance
+         :EndIf
+     ⍝    MJH_ClassName←'qwcButtonPush_Data'
+         ns←NewTransferString MJH_ClassName instance name
+         value←,value
+         ns.Data←⍕value
+         :Trap 2 debug 0
+             ⍎'nosendback←0=MJH_MJH_',name     ⍝ nosendback = 0 means send data to server, 1 is don't
+         :Else ⋄ nosendback←1
+         :EndTrap
+         :If 0≠⎕NC⊂'MJH_SerialNo' ⋄ ns.SerialNo←MJH_SerialNo
+         :EndIf
+         :Trap 2 debug 0
+             (index nosendback)SendNS ns
+         :EndTrap
+         ⍎'MJH_MJH_',name,'←1'  ⍝ Set to return data sets to server
+         User←0 GetUser MJH_Index                    ⍝ Get User
+         MJH_Index #.MJH_WS.ChangeValue ⎕THIS name value ¯1
+         :If MJH_ProcessList ⋄ ProcessList←1
+         :EndIf
+     :EndIf
+ :EndIf

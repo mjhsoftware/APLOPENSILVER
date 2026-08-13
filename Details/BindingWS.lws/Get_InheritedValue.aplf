@@ -1,0 +1,51 @@
+ r←name Get_InheritedValue am;n;pos;name;parent;p;user;ns
+⍝ Get APL only properties
+ :Access Public Instance
+ name←FullNameToCSharp name
+ name↓⍨←2×'#.'≡2↑name
+:if (,'#')≡name
+:orif 'qwc_Root'≡name
+:orif 0=≢name
+    :Trap 0
+        ⍎'r←User.qwc_Root._',am.Name
+    :else ⋄ r←'Prop'
+    :endtrap
+:elseif 0=User.⎕nc name
+:orif 0=(ns←⍎'User.',name).⎕nc 'MJH_Instance'
+:orif 0=≢name←ns.MJH_Instance
+    name↓⍨←2×'#.'≡2↑name
+:orif 0=pos←¯1↑⍸'.'=name
+    :trap 0
+        r←⍎'User.qwc_Root._',am.Name
+    :else ⋄ r←'Prop'
+    :endtrap
+:else
+    parent←name↑⍨pos-⎕io=1
+    parent↓⍨←2×'#.'≡2↑parent
+    :Trap 2 debug 6
+        :if 0=≢parent
+        :orif 0=User.⎕nc parent
+        :orif 0=(ns←⍎'User.',parent).⎕nc 'MJH_Instance'
+        :orif 0=ns.⎕nc 'MJH_Instance'
+        :orif 0=≢name←ns.MJH_Instance
+            :trap 0
+                r←⍎'User.qwc_Root._',am.Name
+            :else ⋄ r←'Prop'
+            :endtrap
+        :else
+            :trap 0
+                r←⍎'ns._',am.Name
+            :else ⋄ r←''
+            :endtrap
+        :endif
+    :else
+        :trap 0
+            r←⍎'User.qwc_Root._',am.Name
+        :else ⋄ r←''
+        :endtrap
+    :endtrap
+    :If 0=≢r
+        p←parent↑⍨pos-⎕io=1
+        r←p Get_InheritedValue am
+    :EndIf
+:EndIf

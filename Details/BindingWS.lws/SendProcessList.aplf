@@ -1,0 +1,8 @@
+ SendProcessList name
+ MJH_ProcessList←0
+ :If IsProcessList
+ :AndIf name≢'ProcessList'
+ :AndIf ProcessList=1
+     MJH_ProcessList←1
+     ProcessList←0
+ :EndIf

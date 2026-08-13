@@ -1,0 +1,114 @@
+ file←{long}BuildSetClass(tmask tflds class flds psnd att events sndrcv typem yflds aflds);⎕IO;⎕ML;in;ma;ins;ms;action;ine;i;cl;pre;data;n;j;tflds;mask;ind;ai;n1;names;yflds;cv;ob;m
+ ⍝ Builds the common SetClass function called by all the different Property Set functions
+ ⍝ tflds ←→ mask where flds has property type T or B (Send data to Browser - Target)
+ ⍝          mask appied also takes account of yflds (also not sent to browser like S)
+ ⍝ Now there are two SendData functions - one for APLItem class and one for the rest
+ ⍝ SendData_AI_<class>  for APLItem properties
+ ⍝ SendData_<class>     for all other properties
+ ⍝ mask to applicable fields to send
+ ⍝ long ←→ 0 if A type, 1 if any other or long
+ ⍝ typem ←→ Settings
+ ⍝          typem[1] = Integer
+ ⍝          typem[2] = Matrix
+ ⍝
+ ⎕IO ⎕ML←1 3
+ mask←tmask∧tflds∧~yflds
+ file←0⍴⊂''
+ :If typem[2]
+     file←⊂':if ∨/m'
+ :EndIf
+ file,←⊂'⍎''_'',name,''←value'''
+ file,←⊂'User←0 GetUser MJH_Index'
+ cv←1
+ :If 900⌶0    ⍝ Monadic
+ :OrIf long=1
+     :If 0≠≢tflds←mask/flds[;2]
+         file,←⊂'names←User.⎕NL ¯9.2 ⋄ ⎕shadow names'
+         file,←⊂'⍎(⍕names),''←User.('',(⍕names),'')'''
+         file,←⊂'inst←⎕this   ⍝ inst←User.⍎MJH_Instance'
+         in←⍸att[;1]∊⊂class
+         in←in/⍨att[in;2]∊tflds
+         :For ma :In in/⍨att[in;3]∊⊂'ADJUST'
+             file,←⊂':If (⊂name)∊⊂''',(∊att[ma;2]),''''
+             file,←⊂'value+←',∊att[ma;4]
+             file,←⊂':EndIf'
+         :EndFor
+         ins←⍸sndrcv[;1]∊⊂class
+         :If 0≠≢ins
+             ⎕TRAP←0 'S' ⋄ 'Send/Receive? in DataBinding ??' ⋄ ∘∘∘
+         :EndIf
+         :For ms :In ins/⍨sndrcv[;2]∊⊂'Send'
+             file,←⊂':If (⊂name)∊⊂''',(∊sndrcv[ms;3]),''''
+             action←'value←',(∊sndrcv[ms;4])replace(∊sndrcv[ms;3])'value'
+             action/⍨←1+action=''''
+             file,←⊂action
+             file,←⊂':Endif'
+         :EndFor
+         :If ∨/ma←att[in;3]∊⊂'ROTATE'
+             file,←⊂':if (⊂name)∊⊆',,⍕(⊂''''),¨(ma/att[in;2]),¨⊂''''
+             file,←⊂'value←⌽value'
+             file,←⊂':Endif'
+         :EndIf
+         ine←⍸events[;1]∊⊂class
+         :If 0≠≢ine
+             names←∪events[ine;2]
+             names,←'on'∘,¨names
+             names←'''',¨names,¨''''
+             file,←⊂':if (⊂name)∊⊆',⍕names
+             file,←⊂':andif 6=10|⎕dr value'
+             file,←⊂'value←1⊃value'
+             file,←⊂':endif'
+         :EndIf
+
+         psnd←psnd[∪psnd[;⍳2]⍳psnd[;⍳2];]
+         psnd←psnd⌿⍨psnd[;2]∊tflds
+         :For i :In ⍳≢psnd
+             cl pre data←psnd[i;]
+             file,←⊂':if name≡''',pre,''''
+             data←,data
+             n←data∊ob
+             :For j :In ⍳≢data
+                 file,←⊂'MJH_Index SendData_',class,' ⎕this ''',(j⊃data),''' ',(j⊃data),' ¯1 ',(⍕j⊃n),' (⍴',(j⊃data),')'
+             :EndFor
+             file,←⊂':EndIf'
+         :EndFor
+         ai←'AI_'/⍨∨/∨/¨'APLItem'∘⍷¨flds[;3]/⍨flds[;2]∊tflds
+         :If typem[2]
+             file,←⊂':if ∧/m'
+             file,←⊂'ind←¯1'
+             ob←0⍴⊂''
+             :If 0=≢ob
+                 file,←⊂'MJH_Index SendData_',ai,class,' ⎕this name value ¯1 0 (⍴value)'
+             :Else
+                 file,←⊂'MJH_Index SendData_',ai,class,' ⎕this name value ¯1 ((⊂name)∊⊆',(⍕'''',¨'''',¨⍨ob),') (⍴value)'
+             :EndIf
+             file,←⊂':Else'
+             file,←⊂'ind←¯1+⍸m'
+             :If 0=≢ob
+                 file,←⊂'MJH_Index SendData_',ai,class,' ⎕this name (m/,value) ind 0 (⍴value)'
+             :Else
+                 file,←⊂'MJH_Index SendData_',ai,class,' ⎕this name (m/,value) ind ((⊂name)∊⊆',(⍕'''',¨'''',¨⍨ob),') (⍴value)'
+             :EndIf
+             file,←⊂':EndIf'
+             file,←⊂':if ∧/m ⋄ ind←¯1'
+             file,←⊂':else ⋄ ind←¯1+⍸m      ⍝ C# Indices are ⎕io 0'
+             file,←⊂':endif'
+         ⍝    :If ∨/m←'O'∊¨flds[;5]
+         ⍝        file,←⊂':if ⎕io=0'
+         ⍝        file,←⊂':andif (⊂name)∊',('⊂'/⍨1=+/m),⍕''''∘,¨∘,''''¨,m/flds[;2]
+         ⍝        file,←⊂'value-←1'
+         ⍝        file,←⊂':EndIf'
+         ⍝    :EndIf
+             file,←⊂'MJH_Index #.MJH_WS.ChangeValue ⎕this name value ind'
+         :Else
+             file,←⊂'MJH_Index SendData_',ai,class,' ⎕this name value ¯1 0 (⍴value)'
+             file,←⊂'MJH_Index #.MJH_WS.ChangeValue ⎕this name value ¯1'
+         :EndIf
+         cv←0
+     :EndIf
+ :EndIf
+ :If typem[2]
+     file,←⊂':EndIf'
+ :ElseIf cv∧∨/aflds∧~mask
+     file,←⊂'MJH_Index #.MJH_WS.ChangeValue ⎕this name value ¯1'
+ :EndIf

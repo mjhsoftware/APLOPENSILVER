@@ -1,0 +1,24 @@
+ r←{la}GetFileConfig file;a;spaces;bad;cols
+ ⍝ Gets config info from file
+ ⍝ file ←→ BaseDir,name,'\Input\NamespacesIncluded.txt'
+ ⍝ r    ←→ Nested matrix, 1 row per config details
+ ⍝         Width determined by row 1
+ ⍝ la   ←→ Determines whether // entries are used as bad    (la=0)
+ ⍝         or             non // entries are used as good   (la=1) default
+ ⍝
+ r←0 1⍴⊂'' ⋄ cols←6
+ :If 900⌶0 ⋄ la←1
+ :EndIf
+ bad←(,la)≡,0
+ spaces←⎕UCS 32 9
+ :If 0≠≢a←##.PutSpaces¨1⊃⎕NGET 1,⍨⊂file
+     a←(bad=∨\¨a⍷¨⍨⊂'//')/¨a
+     :If 0≠≢(a~¨⊂spaces)~⊂''
+         a←⊃,/a,¨' '
+         a←(~a∊spaces)⊆a
+         r←((⌊cols÷⍨⍴a),cols)⍴a
+         :If bad
+             r[;1]←2↓¨r[;1]
+         :EndIf
+     :EndIf
+ :EndIf

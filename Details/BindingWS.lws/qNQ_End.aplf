@@ -1,0 +1,6 @@
+ dsdata qNQ_End(ns index)
+ ⍝
+ ⍝ Runs the End command for qNQ and _NQ
+ ⍝ Puts result into general namespace for later use as return from qNQ or _NQ
+ ⍝
+ ns.Result←dsdata

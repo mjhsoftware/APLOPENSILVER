@@ -1,0 +1,9 @@
+ {mjh_ns}←MaintainNS mjh_obj;mjh_ns;mjh_i
+ mjh_obj←'.'(≠⊆⊢)mjh_obj
+ mjh_ns←'#'                       ⍝ 'qwc_Root'
+ :For mjh_i :In ⍳≢mjh_obj
+     mjh_ns,←'.',mjh_i⊃mjh_obj
+     :If 0=⎕NC mjh_ns
+         ⍎mjh_ns,'←⎕NS'''''
+     :EndIf
+ :EndFor

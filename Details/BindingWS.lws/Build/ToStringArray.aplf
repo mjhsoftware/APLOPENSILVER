@@ -1,0 +1,3 @@
+ r←ToStringArray ra
+ r←ToArray ra
+ r←1↓r ¯1↓r

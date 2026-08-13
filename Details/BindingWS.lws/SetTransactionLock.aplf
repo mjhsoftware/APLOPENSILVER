@@ -1,0 +1,26 @@
+ trans←{index}SetTransactionLock ra;a;⎕io
+ ⍝ Locks process until Transaction returns
+ ⍝ Appends a transaction to process with lock
+ ⍝ A lock does not prevent other tasks running, just holds current task
+ ⍝ Processing will Lock until the transaction returns from the server
+ ⍝ ra ←→ Command [RightArg [LeftArg]]
+ ⍝ Transactions
+ ⍝ [;1] = Transaction Id
+ ⍝ [;2] = Status (like wait) - see Process for full list
+ ⍝ [;3] = Command name to be executed after wait
+ ⍝ [;4] = Right argument to command
+ ⍝ [;5] = Starts empty, will be new transaction id for a chained process
+ ⍝ [;6] = Left argument to command
+ ⍝
+ ⎕io←1
+ :If 900⌶0 ⋄ index←Index
+ :EndIf
+ trans←GetTransaction index
+ a←,⊆ra
+ a←4↑a,4⍴⊂''
+ a[3 4]←a[4 3]
+ a←trans 'lock',a,⊂WaitsNew 1
+ a[5]←⊂''
+ :Hold 'Transactions',⍕index
+    (index⊃#.MJH_WS.Transactions)⍪←a
+ :EndHold

@@ -1,0 +1,5 @@
+-Version 17.1
+⎕pp=10
+⎕io=1
+⎕ml=3
+LX=#.mjh_BuildWS

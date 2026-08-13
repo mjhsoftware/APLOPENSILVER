@@ -1,0 +1,35 @@
+ {dir}StartJarvis ra;port;usezip;dir;path;x;indexfile
+ (port usezip)←2↑ra
+ :If 900⌶0 ⋄ dir←1⊃1 ⎕NPARTS ⎕WSID
+ :EndIf
+ SetNoInterupt 1
+ dir,←'\'/⍨~'\/'∊⍨¯1↑dir
+ :If 0=#.MJH_WS.⎕NC'Jarvis'
+     #.MJH_WS.⎕FIX 1⊃⎕NGET 1,⍨⊂dir,'Jarvis.dyalog'
+ :EndIf
+ #.MJH_WS.JSON.jsrv←⎕NEW #.MJH_WS.Jarvis(port #.MJH_WS 'JSON')
+ #.MJH_WS.JSON.jsrv.UseZip←usezip
+⍝ #.MJH_WS.JSON.jsrv.Port←port
+⍝ #.MJH_WS.JSON.jsrv.Paradigm←'JSON'
+⍝ #.MJH_WS.JSON.jsrv.Logging←0
+⍝ #.MJH_WS.JSON.jsrv.CodeLocation←#.MJH_WS  ⍝ functions for web server
+⍝ #.MJH_WS.JSON.jsrv.AllowFormData←1
+ :If ⎕NEXISTS dir,'Index.min.html'
+     indexfile←'Index.min.html'
+     path←dir,indexfile
+ :ElseIf ⎕NEXISTS dir,'Index.html'
+     indexfile←'Index.html'
+     path←dir,indexfile
+ :Else ⋄ 'Unable to start Jarvis - no Index.html'⎕SIGNAL 604
+ :EndIf
+ #.MJH_WS.JSON.jsrv.HTMLInterface←path
+ :Hold 'Conga'
+     x←#.MJH_WS.JSON.jsrv.Start
+ :EndHold
+ :If 0≠1⊃x
+     '? 'x
+ :Else
+     '* Jarvis started on port ',⍕port
+     '* Use http://localhost:',(⍕port),'/',indexfile,' in a browser window'
+     '* or use  qLocal '''' in the session'
+ :EndIf

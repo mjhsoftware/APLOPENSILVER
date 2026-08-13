@@ -1,0 +1,112 @@
+ r←mjh_BuildWS;to;from;a;m;k;lock;license;b;c;d;i;Upper;rtb;rlb;mjh_v;over;mjh_logfile;mjh_profile;mjh_wsid;wsid;Lower
+ Upper←{1(819⌶)⍵}
+ Lower←{0(819⌶)⍵}
+ rtb←{⍵↓⍨-+/∧\⌽⍵∊2↑⎕UCS 9}
+ rlb←{⍵↓⍨+/∧\⍵∊2↑⎕UCS 9}
+ ⎕LX←''   ⍝ Initialize
+ from←⍕2 ⎕NQ'.' 'GetEnvironment' 'mjhfrom'
+ to←⍕2 ⎕NQ'.' 'GetEnvironment' 'mjhto'
+ mjh_wsid←⍕2 ⎕NQ'.' 'GetEnvironment' 'mjhwsid'
+ over←⍕2 ⎕NQ'.' 'GetEnvironment' 'mjhover'
+ mjh_profile←'YES'≡Upper⍕2 ⎕NQ'.' 'GetEnvironment' 'mjhprofile'
+ mjh_logfile←'c:\Dyalog\LogFile.txt'
+ :If 0=≢to~' ' ⋄ to←from
+ :EndIf
+ wsid←''
+ ((from='⍉')/from)←' '
+ ((to='⍉')/to)←' '
+ :If mjh_FileExist from                 ⍝ Directory exists
+     lock←''                            ⍝ Do NOT lock by default
+     :If mjh_FileExist from,'/.defn'    ⍝ There is a .Defn file
+         a←,1⊃⎕NGET 1,⍨⊂from,'/.defn'   ⍝ Read from .Defn file
+         a←rlb¨a                        ⍝ remove leading blanks from each row
+         a←a/⍨'-'≠1⊃¨a                  ⍝ remove all extra - commands - only used by GitLoad
+         a←a↓¨⍨'⎕'=1↑¨a
+         a←a mjh_FixSysVars'PP'            ⍝ Is there a ⎕PP
+         a←a mjh_FixSysVars'IO'            ⍝ Is there a ⎕IO
+         a←a mjh_FixSysVars'ML'            ⍝ Is there a ⎕ML
+         wsid←⎕WSID
+         a←a mjh_FixSysVars'WSID'          ⍝ Is there a ⎕ML
+         :If wsid≡⎕WSID ⋄ wsid←''
+         :EndIf
+         m←(Upper(≢'LICENSE')↑¨a)≡¨⊂'LICENSE'         ⍝ License Expiration Date YYYYMMDD
+         :If ∨/m                          ⍝ Should code be locked
+             k←⌈/⍸m
+             license←⊃(//)⎕VFI(⌊/(k⊃a)⍳'= ')↓k⊃a
+         :Else
+             license←3↑⎕TS
+             license[2]+←3     ⍝ Add 3 months from today
+             :If license[2]>12
+                 license[1]+←1
+                 license[2]-←12
+             :EndIf
+             license←10000 100 100⊥license
+         :EndIf
+         a/⍨←~m
+         m←(Upper(≢'LX')↑¨a)≡¨⊂'LX'         ⍝ ⎕lx
+         :If ∨/m
+             ⎕LX←(⌊/(k⊃a)⍳'= ')↓a⊃⍨k←⌈/⍸,m
+             a/⍨←~m
+         :EndIf
+
+         m←(Upper(≢'⎕LOCK')↑¨a)≡¨⊂'⎕LOCK'         ⍝ Should code be locked
+         m∨←(Upper(≢'LOCK')↑¨a)≡¨⊂'LOCK'         ⍝ Should code be locked
+         :If ∨/m                          ⍝ Should code be locked
+             k←⌈/⍸m
+             lock←⊃(//)⎕VFI(⌊/(k⊃a)⍳'= ')↓k⊃a
+         :Else ⋄ lock←''
+         :EndIf
+         a/⍨←~m
+         :If '0 '∊⍨1↑rlb⍕over            ⍝ Don't lock if overridden
+         :Else ⋄ lock←''
+         :EndIf
+         a/⍨←(Upper(≢'VERSION')↑¨a)≢¨⊂'VERSION'        ⍝ Remove Version
+         :If 0=≢a                            ⍝ perform the default namespace mapping
+             '#'mjh_Rebuild from to
+             mjh_SortVersion'#'
+             mjh_UpdateDateExpire license
+             :If mjh_profile
+                 mjh_logfile mjh_Profile'#'
+             :EndIf
+             lock mjh_Lock'#'
+         :Else                               ⍝ Or Loop on mappings in .Defn
+             :For i :In ⍳≢a
+                 b←i⊃a
+                 c←b⍳' '
+                 d←(c-1)↑b
+                 b←rlb rtb c↓b
+                 :If b≡,'.'
+                 :OrIf 0=≢b
+                     b←from
+                 :EndIf
+
+                 d mjh_Rebuild from to
+                 (⎕IO ⎕ML ⎕PP)mjh_SetSysVars from d
+                 mjh_SortVersion d
+                 :If mjh_profile
+                     mjh_logfile mjh_Profile'#'
+                 :EndIf
+                 lock mjh_Lock d
+             :EndFor
+         :EndIf
+     :Else                                   ⍝ perform the default linkage
+         '#'mjh_Rebuild from to
+         (⎕IO ⎕ML ⎕PP)mjh_SetSysVars from'#'
+         mjh_SortVersion'#'
+         :If mjh_profile
+             mjh_logfile mjh_Profile'#'
+         :EndIf
+         lock mjh_Lock'#'
+     :EndIf
+     to←1 ⎕NPARTS to
+     to[3]←⊂'.dws'
+     ⎕EX{⍵⌿⍨'mjh_'≡⍤1⊢4↑[2]⍵}⎕NL 3
+     :If 0≠≢wsid ⋄ to[2]←⊂⎕WSID
+     :EndIf
+     ⎕WSID←⊃,/2↑to
+     0 ⎕SAVE⊃,/to
+     r←'* Linked ws ',(¯4↓from),' saved as ',⊃,/to
+     ⎕OFF
+ :Else
+     r←'? Linked ws ',(¯4↓from),' NOT found'
+ :EndIf

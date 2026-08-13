@@ -1,0 +1,26 @@
+ User DoResize(name old new);names;old;new;ratio;inst;p;i;j;a;m;index
+ index←User._Index
+ :If old∨.≠new
+ :AndIf 0∨.≠old
+ :AndIf 0≠≢names←⊃,/GetPropChildren¨⊆name
+     inst←⍎'User.(',(,⍕names),')'
+     :If ∨/m←~inst.MJH_Resizing
+         ratio←new÷old
+         inst←m/inst
+         inst.MJH_MJH_Resizing←1
+         p←inst.PropList
+         :If 0≠≢i←⍸(⊂⊂'Posn')∊¨⊂p
+             inst[i].Posn←inst[i].Posn×⊂ratio
+         :EndIf
+         :If 0≠≢i←⍸(⊂⊂'Size')∊¨⊂p
+             inst[i].Size←inst[i].Size×⊂ratio
+         :EndIf
+         :If 0≠≢i←⍸(⊂⊂'Points')∊¨⊂p
+             :For j :In ⍳≢i
+                 a←inst[j⊃i].Points
+                 inst[j⊃i].Points←a×[⍬⍴⍴⍴a]×ratio
+             :EndFor
+         :EndIf
+         inst.MJH_Resizing←0
+     :EndIf
+ :EndIf

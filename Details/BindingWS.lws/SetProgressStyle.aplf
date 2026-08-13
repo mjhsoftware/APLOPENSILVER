@@ -1,0 +1,12 @@
+ r←SetProgressStyle(name value)
+
+ :Select Upper value
+ :CaseList '' 'NORMAL'
+     r←'Normal'
+ :Case 'SMOOTH'
+     r←'Smooth'
+ :Case 'MARQUEE'
+     r←'Marquee'
+ :Else
+     'Invalid Progress Style'⎕SIGNAL 604
+ :EndSelect

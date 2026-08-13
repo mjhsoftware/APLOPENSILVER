@@ -1,0 +1,60 @@
+ Set_IconObject_2 am;m;name;value;names;User;inst;n;olddata;j;MJH_ProcessList;a;ns;⎕PP;nosendback;i;da;instance;vd;mi;ind
+⍝ Normal Integer scalar Set property
+ :Access Public Instance
+  (name value)←am.(Name NewValue)
+ value←⌊0.5+value
+ value←(¯2↑1 1,⍴value)⍴value
+ :If (⊂name)∊MJH_IOFlds
+			value+←⎕IO=0
+		:EndIf
+ :If (⊂am.Name)∊⊆MJH_SendData                                ⍝ Is Name in list to update?
+ :OrIf (⊂am.Name)∊⊆MJH_ModeX                                 ⍝ If Mode X = process always
+     mi←1 ⋄ ind←¯1
+ :Else
+     :If 0=⎕NC'_',name ⋄ ind←¯1 ⋄ mi←1
+     :Else
+         vd←⍎'_',name
+         :If (⍴value)≢⍴vd ⋄ ind←¯1 ⋄ mi←1
+         :ElseIf ∨/mi←,value≢¨vd ⋄ ind←⍸mi
+         :Else ⋄ mi←0 ⋄ ind←⍬
+         :EndIf
+     :EndIf
+     :If ∧/mi ⋄ mi←1 ⋄ ind←¯1
+     :EndIf
+ :EndIf
+ :If ∨/mi
+     MJH_SendData~←⊂name                                   ⍝ Remove marked for update
+     SendProcessList name
+    :if 0=⎕nc 'MJH_NoUpdate'
+	 :orif ~MJH_NoUpdate∊⍨⊂name
+		⍎'_',name,'←value'                                      ⍝ Update value
+     :else ⋄ MJH_NoUpdate~←⊂name 	
+	 :endif
+     ⎕PP←34
+     instance←⎕THIS
+     :If 9=⎕NC'instance' ⋄ instance←instance.MJH_Instance
+     :EndIf
+     ns←NewTransferString MJH_ClassName instance name
+     ns.Extras←⍕⍴value
+     ns.Data←⍕vd←mi/,value
+     ns.Index←AdjToIO ind
+     ns.Extras←⍕⍴value
+     :If Numeric vd ⋄ ns.Data←LowMinus ns.Data
+     :Else ⋄ 'Should be integer <',(,⍕vd),'>'⎕SIGNAL 11
+     :EndIf
+ ⍝ Index is a Global in the namespace, index into sessions
+     :Trap 2 debug 0
+         ⍎'nosendback←0=MJH_MJH_',name                     ⍝ nosendback = 0 means send data to server, 1 is don't
+     :Else ⋄ nosendback←1
+     :EndTrap
+     :If 0≠⎕NC⊂'MJH_SerialNo' ⋄ ns.SerialNo←MJH_SerialNo
+     :EndIf
+     :Trap 2 debug 0
+         (MJH_Index nosendback)SendNS ns
+     :EndTrap
+     ⍎'MJH_MJH_',name,'←1'                                 ⍝ Set to return data sets to server
+     User←0 GetUser MJH_Index                              ⍝ Get User
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS name value ind
+     :If MJH_ProcessList ⋄ ProcessList←1
+     :EndIf
+ :EndIf

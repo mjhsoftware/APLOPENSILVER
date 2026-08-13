@@ -1,0 +1,2 @@
+r←HighMinus r
+((r='-')/r)←'¯'

@@ -1,0 +1,21 @@
+ index WaitTransNQ trans;transactions;i;no;⎕IO;⎕ML
+ ⍝ la ←→ index com
+ ⍝       index = Index for communication
+ ⍝       com = communication link
+ ⍝             1 = Main
+ ⍝             2 = Direct
+ ⍝
+ ⎕IO ⎕ML←1 3
+ :Repeat
+     transactions←index⊃#.MJH_WS.Transactions
+     :If 0=≢i←(i≤≢transactions)/i←transactions[;1]⍳⊆trans
+         no←⍬
+     :ElseIf 0≠≢i←i/⍨transactions[i;2]∊'nqlock' 'nqprocess' 'nqprocessing'
+         no←0~⍨⊃,/transactions[i;7]
+     :Else ⋄ no←⍬
+     :EndIf
+     :If 0≠≢no
+         1000 SetTGet no
+     :Else ⋄ :Leave
+     :EndIf
+ :EndRepeat

@@ -1,0 +1,55 @@
+ r←SetPosnPixel(name value);p;type;m
+ m←⍬ ⍬≢¨value
+ :Select type←GetType MJH_Instance
+ :Case 'MJH_MinForm'
+     r←0 0
+ :CaseList 'Form' 'SubForm'
+     r←PosnPixel
+     :If 0=_State
+         _LastPosn←r
+     :EndIf
+     (m/r)←m/⌊0.5+value
+     _Posn←r
+     :If ~MJH_NoUpdateDefault∊⍨⊂name  ⍝ Set so no need for default
+         _Posn_Default←0
+     :EndIf
+     p←⌽_Posn-2↑GetTitleSize''
+     :If p≢2↑_Margin
+         (2↑Margin)←p
+     :EndIf
+ :Case 'ProgressBar'
+     r←PosnPixel
+     :If ∨/m
+         (m/r)←m/⌊0.5+value
+     :EndIf
+     _Posn←r
+    :If ~MJH_NoUpdateDefault∊⍨⊂name
+         _Posn_Default←0         ⍝ Set so no need for default
+     :EndIf
+     p←⌽_Posn-2↑GetTitleSize''
+     :If p≢2↑_Margin
+         (2↑Margin)←p
+     :EndIf
+ :Case 'StatusBar'
+     r←PosnPixel
+     (m/r)←m/⌊0.5+value
+     _Posn←r
+     :If ~MJH_NoUpdateDefault∊⍨⊂name
+         _Posn_Default←0         ⍝ Set so no need for default
+     :EndIf
+     p←⌽r
+     :If p≢2↑_Margin
+         (2↑Margin)←p
+     :EndIf
+ :Else
+     r←PosnPixel
+     (m/r)←m/⌊0.5+value
+     _Posn←r
+    :If ~MJH_NoUpdateDefault∊⍨⊂name
+         _Posn_Default←0         ⍝ Set so no need for default
+     :EndIf
+     p←⌽r-2↑GetTitleSize''
+     :If p≢2↑_Margin
+         (2↑Margin)←p
+     :EndIf
+ :EndSelect

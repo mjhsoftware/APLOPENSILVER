@@ -1,0 +1,14 @@
+ r←obj mjh_LoadFunction ra;a
+ ⍝ r ←→ Name of function/operator fixed
+ ⍝
+ r←''
+ :Trap 0
+     a←1⊃⎕NGET 1,⍨⊂ra,'.aplf'
+     :If 0=1↑0⍴obj.⎕FX a
+         mjh_Out'? Function ',ra,' not defined'
+     :Else
+         r←ra
+     :EndIf
+ :Else
+     mjh_Out'? Function ',ra,' not defined'
+ :EndTrap

@@ -1,0 +1,6 @@
+r←GetEJ1Details (qwc instances classes fields basedon);a;m
+r←0 2⍴⊂''
+:if 0≠≢a←⍸(fields[;2]∊⊂'IsEJ1')∧'1'∊¨fields[;4]
+:andif ∨/m←basedon[;1]∊fields[a;1]
+    r←m⌿basedon[;1 3]
+ :endif

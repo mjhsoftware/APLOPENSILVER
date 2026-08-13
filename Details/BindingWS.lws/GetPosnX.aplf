@@ -1,0 +1,17 @@
+ r←GetPosnX name;coord
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :Trap r←⍎'_',name
+     :Else ⋄ r←0⍴0
+     :EndTrap
+     r←0.01×⌊0.5+10000×r÷2⊃GetSize Name
+ :Case 'Pixel'
+     :Trap r←⍎'_',name
+     :Else ⋄ r←0⍴0
+     :EndTrap
+ :Else  ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',Coord,'''' ⋄ ∘∘∘
+ :EndSelect

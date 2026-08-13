@@ -1,0 +1,39 @@
+ r←SetAlign(name value);⎕IO;n;User;inst;inst2;children
+ ⎕IO←1
+ :If 'Menu' 'MenuItem'∊⍨⊂_Type
+     :Select Upper value
+     :CaseList 'LEFT' '' 'NONE'
+         r←'Left'
+     :Case 'RIGHT'
+         r←'Right'
+         User←0 GetUser #.qConnectionId
+         children←⍎'User.',MenuBar,'.Children'
+         :For n :In children~⊂MJH_Instance
+             :If 2=⎕NC'n'
+                 :If 0=≢n
+                 :OrIf n≡'qwc_Root'
+                 :OrIf n≡,'#'
+                     n←'qwc_Root'
+                 :EndIf
+                 ⍎'inst←User.',FullNameToCSharp n
+             :Else ⋄ inst←n
+             :EndIf
+             :If MJH_Instance≢n
+             :AndIf 'Right'≡inst.Align
+                 inst._Align←''
+             :EndIf
+
+         :EndFor
+     :Else
+         'Invalid setting for Align'⎕SIGNAL 604
+     :EndSelect
+ :Else
+     :Select Upper value
+     :CaseList '' 'NONE' ⋄ Attach←'None' 'None' 'None' 'None' ⋄ r←'None'
+     :Case 'LEFT' ⋄ Attach←'Top' 'Left' 'Bottom' 'Left'       ⋄ r←'Left'
+     :Case 'RIGHT' ⋄ Attach←'Top' 'Right' 'Bottom' 'Right'   ⋄ r←'Right'
+     :Case 'TOP' ⋄ Attach←'Top' 'Left' 'Top' 'Bottom'        ⋄ r←'Top'
+     :Case 'BOTTOM' ⋄ Attach←'Bottom' 'Left' 'Bottom' 'Right'  ⋄ r←'Bottom'
+     :Else ⋄ 'Invalid setting for Align'⎕SIGNAL 604
+     :EndSelect
+ :EndIf

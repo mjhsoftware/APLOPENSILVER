@@ -1,0 +1,23 @@
+ id RunDataBinding data;var;d;instance;User;inst;ind;shape;delims6;m
+⍝ Runs all the databinding
+⍝ data ←→ Transfer Namespace (from TranferMessage)
+⍝ index ←→ User Instance
+⍝
+
+ :If 0=≢' '~⍨instance←FullNameToCSharp data.Instance ⋄ :Return ⋄ :EndIf ⍝ Exit if no instance
+ :If 0=≢' '~⍨var←data.Name ⋄ :Return ⋄ :EndIf          ⍝ Exit if no variable
+ (d ind shape)←data.(Data Index Extras)                  ⍝ Data / Index for Fragment fields (partial data sent)
+ delims6←'#mjh#'
+ :If ∨/m←delims6⍷d
+     (ind d)←2↑d⊆⍨~m
+     d↓⍨←¯1+≢delims6
+ :EndIf
+ ind←{⎕ML←3 ⋄ ⊃⍵}(//)⎕VFI HighMinus ind
+ shape←{⎕ML←3 ⋄ ⊃⍵}(//)⎕VFI shape
+ User←0 GetUser id                                      ⍝ User is instance of all instances from User instance
+ :Trap 3 debug 0
+    instance←FullNameToCSharp instance
+     inst←⍎'User.',instance                             ⍝ Get instance holding data
+     inst._RunDataBinding inst var d ind shape          ⍝ Runs its personal Data Binding
+ :Else ⋄ ⎕←'? [RunDataBinding] Error receiving'instance var d
+ :EndTrap

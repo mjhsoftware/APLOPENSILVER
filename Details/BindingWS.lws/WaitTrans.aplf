@@ -1,0 +1,23 @@
+ index WaitTrans trans;i;transactions;no;x;⎕IO;⎕ML;m
+ ⍝ Waits for a transaction to return from the server
+ ⍝ {index} ←→ User Instance, if omitted global Index is used (ie) current User
+ ⍝ trans   ←→ Transaction Id waited for (will return from server when task is complete in Client)
+ ⍝
+ ⎕IO ⎕ML←1 3
+ :Repeat                                                    ⍝ Wait until cleared
+     :Hold 'Transactions',⍕index
+         transactions←index⊃#.MJH_WS.Transactions
+         i←transactions[;1]⍳⊆trans                               ⍝ Locate transaction in queue
+         i←i/⍨i≤≢transactions                                    ⍝ End Wait if tranaction has been removed from queue
+         :If ∨/m←transactions[i;2]∊⊆'wprocessed' 'processed'
+             transactions[m/i;2]←⊂'remove'
+             (index⊃#.MJH_WS.Transactions)←transactions
+             SetTPut 0~⍨⊃,/transactions[m/i;7]
+         :EndIf
+     :EndHold
+     i←i/⍨transactions[i;2]∊'wait' 'lock' 'wprocess' 'process' 'wprocessing' 'processing'
+     no←0~⍨∊transactions[i;7]
+     :If 0=≢no ⋄ :Leave
+     :EndIf
+     1000 SetTGet no
+ :EndRepeat

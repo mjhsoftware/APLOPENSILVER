@@ -1,0 +1,8 @@
+ r←Get_Event am;User
+⍝ Get APL only properties
+ :Access Public Instance
+  :if 'Event'≡am.Name
+    r←,↓2↑[1+⎕io] MJH_Event
+ :Else
+    r←⍎'_',am.Name
+ :EndIf

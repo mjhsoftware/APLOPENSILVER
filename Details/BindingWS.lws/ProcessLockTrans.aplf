@@ -1,0 +1,40 @@
+ index ProcessLockTrans transaction;transactions;i;cmd;args;da;transno;j;trans;data;tputs;indexio
+ ⍝ Process the normal transactions
+ ⍝ transaction ←→ Transaction
+ ⍝                [;1] = Transaction Id
+ ⍝                [;2] = Transaction Status
+ ⍝                [;3] = Command
+ ⍝                [;4] = Right argument
+ ⍝                [;5] = Next transaction
+ ⍝                [;6] = Left argument
+ ⍝                [;7] = optional TPut to release the Wait
+ ⍝ index       ←→ Index of User instance adjusted for ⎕io
+ ⍝
+ ⍝
+ indexio←index-⎕io=0
+ #.MJH_WS.⎕SHADOW'MJH_HandlerIndex'
+ #.MJH_WS.MJH_HandlerIndex←⍬⍴index                        ⍝ Picked up by any qWC qWS qNQ etc used
+ trans←''                                                 ⍝ trans is empty, in case no command or no result from command
+ (transno cmd args data)←transaction[1 3 4 6-⎕io=0]
+ tputs←⍬
+ :If 0≠≢cmd                                               ⍝ Command to run when ready to process returned transaction
+     :If 0=(1 1-⎕io=0)⊃⎕AT cmd                            ⍝ Check signature
+         ⍎'data ',cmd,' args'                             ⍝ If no result
+     :Else
+         trans←⍎'data ',cmd,' args'                       ⍝ next Transaction Id is result if Command returns result. Trans must be added to queue with status Wait
+     :EndIf
+ :EndIf
+ :Hold 'Transactions',⍕index
+     transactions←indexio⊃Transactions
+     j←transactions[;1-⎕io=0]⍳⊆transno                    ⍝ Locate old transaction
+     :If 0≠≢trans
+     :AndIf 'w'=1↑{⎕ml←3 ⋄ ⊃⍵} transactions[j;2-⎕io=0]                ⍝ A Wait transaction
+         transactions[j;2 5-⎕io=0]←'wprocessed'trans
+         tputs,←{⎕ml←3 ⋄ ⊃⍵},/transactions[j;7-⎕io=0]
+     :Else
+         transactions[j;2-⎕io=0]←⊂'remove'                ⍝ If new transaction mark as continuing
+         tputs,←{⎕ml←3 ⋄ ⊃⍵},/transactions[j;7-⎕io=0]
+     :EndIf
+     (indexio⊃Transactions)←transactions
+ :EndHold
+ SetTPut QTPut,tputs

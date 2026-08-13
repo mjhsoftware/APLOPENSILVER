@@ -1,0 +1,12 @@
+index DoIt (cs handler data);names;User
+#.MJH_WS.⎕shadow 'MJH_HandlerIndex'
+#.MJH_WS.MJH_HandlerIndex←⍬⍴index
+
+cs.⎕shadow 'User'
+cs.User←0 #.MJH_WS.GetUser index
+
+:if 0=1 2⊃cs.⎕at handler
+ cs.⍎handler
+:Else
+ (cs.⍎handler) data
+:EndIf

@@ -1,0 +1,76 @@
+ r←GetPosnSF name;sz;coord;resize
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ sz←GetSize Parent
+ :Select coord
+ :Case 'Prop'
+     :If _Posn_Default
+         :Select Attach
+         :Case 'Top' 'Left' 'Top' 'Right'
+             r←0 0
+         :Case 'Bottom' 'Left' 'Bottom' 'Right'
+             r←2↑1⊃sz-GetSize Name
+         :Case 'Top' 'Left' 'Bottom' 'Left'
+             r←0 0
+         :Case 'Top' 'Right' 'Bottom' 'Right'
+             r←¯2↑2⊃sz-GetSize Name
+         :EndSelect
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             r←_Posn
+             resize←0
+         :Else
+             :Select Attach
+             :Case 'Top' 'Left' 'Top' 'Right'
+                 r←0 0
+             :Case 'Bottom' 'Left' 'Bottom' 'Right'
+                 r←2↑1⊃sz-GetSize Name
+             :Case 'Top' 'Left' 'Bottom' 'Left'
+                 r←0 0
+             :Case 'Top' 'Right' 'Bottom' 'Right'
+                 r←¯2↑2⊃sz-GetSize Name
+             :EndSelect
+             resize←1
+         :EndTrap
+     :EndIf
+     r←0.01×⌊0.5+10000×r÷sz
+ :Case 'Pixel'
+     :If _Posn_Default
+         :Select Attach
+         :Case 'Top' 'Left' 'Top' 'Right'
+             r←0 0
+         :Case 'Bottom' 'Left' 'Bottom' 'Right'
+             r←2↑1⊃sz-GetSize Name
+         :Case 'Top' 'Left' 'Bottom' 'Left'
+             r←0 0
+         :Case 'Top' 'Right' 'Bottom' 'Right'
+             r←¯2↑2⊃sz-GetSize Name
+         :EndSelect
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             r←_Posn
+             resize←0
+         :Else
+             :Select Attach
+             :Case 'Top' 'Left' 'Top' 'Right'
+                 r←0 0
+             :Case 'Bottom' 'Left' 'Bottom' 'Right'
+                 r←2↑1⊃sz-GetSize Name
+             :Case 'Top' 'Left' 'Bottom' 'Left'
+                 r←0 0
+             :Case 'Top' 'Right' 'Bottom' 'Right'
+                 r←¯2↑2⊃sz-GetSize Name
+             :EndSelect
+             resize←1
+         :EndTrap
+     :EndIf
+ :Else  ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',coord,'''' ⋄ ∘∘∘
+ :EndSelect
+ :If resize
+ :AndIf (2↑_Margin)≢⌽r
+     (2↑Margin)←⌽r
+ :EndIf

@@ -1,0 +1,13 @@
+ {version}mjh_SortVersion ns;nss;version
+⍝ Allows code per version
+⍝ ⍝∇⍝Version: -version ⍝                code up to and including version
+⍝ ⍝∇⍝Version: version- ⍝                code after and including version
+⍝ ⍝∇⍝Version: version a - version b ⍝   code used between and including version
+⍝
+⍝
+ :If 900⌶0 ⋄ version←{⊃(//)⎕VFI ⍵/⍨2>+\'.'=⍵}2⊃'#'⎕WG'APLVersion'
+ :EndIf
+ :If 0≠≢nss←⍎ns,'.⎕nl ¯9'
+     version mjh_SortVersion¨(⊂ns,'.'),¨nss
+ :EndIf
+ version mjh__SortVersion ns

@@ -1,0 +1,32 @@
+ r←InsertTip apltype;field;chg;using;special;pcode
+
+ field←'TipObj'
+ chg←'tipchg'
+ using←''
+
+ special←⊆'void OnBeforeRenderTip(object arg)' '{ '
+ special,←⊆' string x = "mjhtip";'
+ special,←⊆'} '
+
+ pcode←⊆'if (tipchg || init) {'
+ pcode,←⊆apltype,' afm = (',apltype,') s.MJH_Self;'
+ pcode,←⊆'if (0 == s.Tip.Length)' '{ '
+ pcode,←⊆'if (afm.MJH_ToolTipInstance != null)'
+ pcode,←⊆'Interop.ExecuteJavaScript("$0.opensOn = ''Custom''", afm.MJH_ToolTipInstance);' '} ' 'else ' '{ '
+
+ pcode,←⊆'if (afm.MJH_ToolTipInstance == null)' '{ '
+ pcode,←⊆'afm.MJH_ToolTipInstance = Interop.ExecuteJavaScript(@"new ej.popups.Tooltip({ beforeRender: $0})", (Action<object>) OnBeforeRenderTip);'
+ pcode,←⊆'Interop.ExecuteJavaScript("$0.appendTo(''#'' + $1)", afm.MJH_ToolTipInstance, afm.Id);'
+ pcode,←⊆'} '
+
+ pcode,←⊆'Interop.ExecuteJavaScript("$0.opensOn = ''Hover''", afm.MJH_ToolTipInstance);'
+	
+ pcode,←⊆'string contentmsg = "";'
+ pcode,←⊆'for(int itip=0;itip<s.Tip.Length;itip++)' '{ '
+ pcode,←⊆'contentmsg += s.Tip[itip];'
+ pcode,←⊆'if (itip != s.Tip.Length-1) contentmsg += "\n";'
+ pcode,←⊆'} '
+ pcode,←⊆'Interop.ExecuteJavaScript("$0.content = $1", afm.MJH_ToolTipInstance,contentmsg);'
+ pcode,←⊆'}}'
+
+r←field chg using special pcode

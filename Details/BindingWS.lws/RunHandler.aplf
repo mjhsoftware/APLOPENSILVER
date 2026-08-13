@@ -1,0 +1,55 @@
+ index RunHandler(name data);handler;cs;fn;names;a;b;sender;flg;num;Index;thread;uname;lname;unc;lnc;ind2;ind1
+ #.MJH_WS.⎕SHADOW'MJH_HandlerIndex'
+ #.MJH_WS.MJH_HandlerIndex←⍬⍴index
+ thread←'&'=¯1↑name
+ name←(-thread)↓name
+ name←(2×'#.'≡2↑name)↓name
+ unc←⍬⍴#.⎕NC uname←(Upper 1↑name),1↓name
+ lnc←⍬⍴#.⎕NC lname←(Lower 1↑name),1↓name
+ :Select (lnc×lnc≠0)+unc+3×(unc≠0)∧lnc=0
+ :Case 2 ⋄ handler←⍎'#.',lname   ⍝ onevent variable
+ :Case 3 ⋄ handler←'#.',lname    ⍝ onevent function
+ :Case 5 ⋄ handler←⍎'#.',uname    ⍝ Onevent variable
+ :Case 6 ⋄ handler←'#.',uname     ⍝ Onevent function
+ :Else ⋄ :Return
+ :EndSelect
+ cs←¯1↓handler↓⍨-⊥⍨'.'≠handler
+ handler←((0≠≢cs)+≢cs)↓handler
+ :If 0=≢cs ⋄ cs←#
+ :Else ⋄ cs←⍎cs
+ :EndIf
+ :If 3=cs.⎕NC handler
+     flg←0
+     :If 2=≢data
+     :AndIf ~Simple data
+         flg←1
+         (sender data)←data
+     :EndIf
+     (ind1 ind2)←⍳2
+     :If 9=⎕NC'data'
+         :If 0=≢data.Extras ⋄ data←⎕NS''
+         :Else
+             a←#.MJH_WS.SplitData data.Extras
+             a←((⌊0.5×≢a),2)⍴a
+             data←⎕NS''
+             ⍝ Numeric
+             :If 0≠≢b←⍸num←,⊃,/{W←⍵ ⋄ ((W=',')/W)←' ' ⋄ (∧/ind1⊃⎕VFI W)}¨a[;ind2]
+                 a[b;ind2]←{W←⍵ ⋄ ((W=',')/W)←' ' ⋄ W}¨a[b;ind2]
+             :EndIf
+             :If 0≠≢b←⍸,~num∨~⊃,/{'''"'∊⍨1↑⍵}¨a[;ind2]     ⍝ Not numeric and not starting quotation
+                 a[b;ind2]←(1+a[b;ind2]='''')/¨a[b;ind2]
+                 a[b;2]←'''',¨a[b;2],¨''''
+             :EndIf
+             ⍎'data.(',(⍕a[;ind1]),')←',⍕,⊃,/'(',¨a[;ind2],¨')'
+         :EndIf
+     :EndIf
+     :If flg
+         data←sender data
+     :EndIf
+     :If thread
+         index DoIt&cs handler data
+     :Else
+         index DoIt cs handler data
+     :EndIf
+ :EndIf
+ ⍝ c mjh 28Feb2018

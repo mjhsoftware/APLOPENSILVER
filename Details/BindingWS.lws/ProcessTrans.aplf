@@ -1,0 +1,38 @@
+ {r}←Index ProcessTrans d;handler;transactions
+ ⍝ Runs the Transactions for the Connections
+ ⍝
+ ⍝
+ r←1 ''
+ #.MJH_WS.⎕SHADOW'MJH_HandlerIndex'
+ #.MJH_WS.MJH_HandlerIndex←⍬⍴Index
+ Process Index
+ :Select d.Type                             ⍝ Check request type
+
+ :Case 'Command'                            ⍝ Process Command
+     handler←d.Data                         ⍝ Sets data to binding
+
+ :Case 'Event'                               ⍝ Process Event
+     handler←d.Data                         ⍝ Get handler name
+     RunEvent Index handler d               ⍝ Run handler
+
+ :Case 'QWCEvent'
+     r←RunQWCEventNoReturn Index d
+
+ :Case 'QWCEventNoReturn'
+     r←RunQWCEventNoReturn Index d
+
+ :Case 'QWCEventReturn'
+     r←RunQWCEventReturn Index d
+
+ :Case 'RequestRedraw'                      ⍝ Used by Grid
+     d.Instance #.qWS'ActionRedraw'(~d.Instance #.qWG'ActionRedraw')
+
+ :Case 'EnQueue'
+ :Else
+     Index RunDataBinding d                 ⍝ Runs Generic DataBinding if needed
+ :EndSelect
+ :Hold 'DataBind'
+     DataBind.Threads←DataBind.Threads×~DataBind.Threads∊⎕TID
+     DataBind.Threads←DataBind.Threads×DataBind.Threads∊⎕TNUMS
+ :EndHold
+ SetTPut QTPut

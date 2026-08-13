@@ -1,0 +1,21 @@
+ r←{la}GetAllFiles(ra mode);type;info;dirs;dir;top
+⍝ ra ←→ Directory
+⍝
+ :If top←900⌶0 ⋄ la←0⍴⊂''
+ :EndIf
+ ra,←'/'↑⍨~'/\'∊⍨¯1↑ra
+ :Trap 3 debug 0
+     info type←(0 1)⎕NINFO⍠1⊢ra,'*'
+ :Else
+     info←0⍴⊂''
+ :EndTrap
+ :If 0=≢info
+     r←la
+ :Else
+     r←la,(type=2)/info
+     dirs←(type=1)/info
+     :For dir :In dirs
+         r←r GetAllFiles dir mode
+     :EndFor
+ :EndIf
+ r/⍨←(⊂'.',mode)≡¨(-1+≢mode)↑¨r

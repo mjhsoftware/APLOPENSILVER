@@ -1,0 +1,6 @@
+SendMsgWS msg;retmsg
+⍝ Sends a message to the global server via WS connection
+⍝ message contains rha as a JSON string
+⍝
+ retmsg←⎕json msg
+ #.GlobalServer.Send 'C1' (retmsg 1 1)

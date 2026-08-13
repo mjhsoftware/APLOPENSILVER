@@ -1,0 +1,4 @@
+SetNoInterupt ra 
+⍝ ra ←→ 1 = thread
+⍝       2 = children
+{}2503⌶ra

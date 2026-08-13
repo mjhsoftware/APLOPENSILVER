@@ -1,0 +1,10 @@
+ r←GetAbsolutePosn instance;⎕io;⎕ml;a
+ ⍝ r ←→ Rows Columns
+ ⍝
+ 'Not Used' ⋄ ∘∘∘
+ ⎕io ⎕ml←1 3
+ :if 9=⎕nc 'instance' ⋄ instance←instance.MJH_Instance
+ :endif
+ instance←instance,⍨'#.'/⍨'#'≠1↑instance
+ a←1↓(1+≢instance),⍨⍸,instance='.'
+ r←⊃+/((a-1)↑¨⊂instance)#.qWG¨⊂'PosnPixel'

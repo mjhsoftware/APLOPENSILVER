@@ -1,0 +1,4 @@
+ SetTPut ra;a
+ ⍝:If 0≠≢a←∪a~0,⎕TPOOL ⋄ TPut a,(3>+/⎕TPOOL∊QTPut)/3⍴QTPut
+ ⍝:EndIf
+ a←∪ra~0,⎕TPOOL ⋄ TPut a,(3>+/⎕TPOOL∊QTPut)/3⍴QTPut

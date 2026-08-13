@@ -1,0 +1,68 @@
+ r←{ns} GetFullName name;⎕IO;⎕ML;a;b;pre;elem
+⍝ Converts namespace list name based on context (where run) and possibly relative name
+⍝ name ←→ relative or full name
+⍝ {ns} ←← If given assumes it needs to include a namespace called name
+⍝ If called from NS #.aa.bb.cc.dd
+⍝ and name is #.ee     ←→ r = #.ee
+⍝             ee       ←→ r = #.aa.bb.cc.dd.ee
+⍝             ##.##.ee ←→ r = #.aa.bb.ee
+⍝             ##.##.## ←→ r = #.aa
+⍝             '.'      ←→ r = '#'
+⍝ Anything else is a domain error
+⍝
+ ⎕IO ⎕ML←1 3
+ :If 326≢⎕DR r←name    ⍝ Bypass if already a namespace
+     'DOMAIN ERROR: Invalid format for instance name'⎕SIGNAL 11/⍨∨/'..'⍷name
+     :if (,name)≡,'.' ⋄ name←,'#'
+     :endif
+     :If 'QWC_ROOT'≡Upper 8↑name
+         name←'#',8↓name
+     :EndIf
+     :If 'WSINTERNALS'≡Upper 11↑name
+         name←'#.WSInternals'
+     :EndIf
+     :If 0=a←+/∧\name∊'#.'
+         :if 0=⎕nc 'ns' ⋄ elem←2⊃⎕RSI,#
+         :else
+            :if 80 80∊⍨⎕dr ns ⋄ elem←ns
+            :else ⋄ elem←ns.MJH_Instance
+            :Endif
+         :endif
+         :if elem≡'qwc_Root'
+         :orIf (,#)≡,elem
+         :orIf (,'#')≡,elem
+             name←'#.',name
+         :Else
+             :trap 0
+                 name←(elem.MJH_Instance),name,⍨'.'/⍨0≠≢name
+             :else
+                 :trap 0
+                    name←(⍕elem),name,⍨'.'/⍨0≠≢name
+                 :else
+                    ⎕trap←0 'S' ⋄ 'Check name' ⋄ ⎕dm ⋄ ∘∘∘
+                :endtrap
+             :endtrap
+         :EndIf
+     :Else
+         b←≢¨'.'(≠⊆⊢)a↑name
+         name←a↓name
+         :If 1∊b
+             name,⍨←'#.'
+         :ElseIf ∧/2∊b
+             :If #≡elem←2⊃⎕RSI,#
+                 name←'#.',name
+             :ElseIf 0=⎕nc 'MJH_Instance'
+                 name,⍨←'#.[Namespace].'
+             :else
+                 pre←'.'(≠⊆⊢)elem.MJH_Instance
+                 pre↓⍨←-≢b
+                 name,⍨←'#.',⊃,/pre,¨'.'
+             :EndIf
+         :Else
+             'DOMAIN ERROR: Invalid format for instance name'⎕SIGNAL 11
+         :EndIf
+     :EndIf
+     r←name↓⍨-'.'=¯1↑name
+     'Invalid name'⎕SIGNAL 604/⍨~∧/r∊'_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.#0123456789'
+     'Invalid name - function or variable already defined'⎕SIGNAL 604/⍨2 3∊⍨⎕NC r
+ :EndIf

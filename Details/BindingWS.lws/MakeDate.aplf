@@ -1,0 +1,5 @@
+ r←MakeDate
+ ⍝ Returns internal TimeStamp
+ ⍝
+  r←(6 1/100 1000)⊥⎕TS-7↑2020
+  ⍝

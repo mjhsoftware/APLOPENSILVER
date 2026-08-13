@@ -1,0 +1,24 @@
+MJH_name_Shape [rank]   Shape of array
+MJH_name_Index []		Indices, prefix -1 new object created, all data
+                                        -2 new object created, staggered data, nos are length of data 
+										=3 new object created, staggered data, nos are indices of data
+                                 no-prefix = indices 	
+                                 empty is same as -1
+								 
+								 
+								 
+								 
+								 
+								 
+String
+Boolean
+Int32
+Visibility
+
+
+String[]
+
+
+
+String<>
+Int32<>								 

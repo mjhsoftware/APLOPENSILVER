@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="../helpproject.xsl" ?>
+<topic template="Default" lasteditedby="micha" version="2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../helpproject.xsd">
+  <title>Class structures_2</title>
+  <body>
+    <header>
+      <para styleclass="Heading1">qWC</para>
+    </header>
+    <para styleclass="Normal">qWC is an application built using APLCSHTML5. It uses all of the facilities and adds an extra concept, a trio of instances collectively called the <text style="font-weight:bold;">qwc</text> instance.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">A <text style="font-weight:bold;">qwc</text> instance consists of three instances, <text style="font-weight:bold;">Main</text>, <text style="font-weight:bold;">Data</text> and <text style="font-weight:bold;">Display</text>. These four instances will be referred to by <text style="font-weight:bold;">qwc</text>, <text style="font-weight:bold;">Main</text>, <text style="font-weight:bold;">Data</text> and <text style="font-weight:bold;">Display</text>. A single qWC control instance is an instance of <text style="font-weight:bold;">qwc</text>. The qwc Control will be referred to as <text style="font-weight:bold;">Control</text>. </para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Main</text> is the instance containing the logic for the control.</para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Data</text> is the instance containing the data properties and the mechanism for the Data Binding.</para>
+    <para styleclass="Normal"><text style="font-weight:bold;">Display</text> is the instance that inherits from CSHTML5, EJ1, JS and soon EJ2. </para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">We shall use the qWC control Grid as an example but all qWC controls have the same structure, just different content. Though most of the content is standard and pre-built by the APLCSHTML5 compiler system on which its built.</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">The <text style="font-weight:bold;">qwc</text> trio is built by qWC such that qWC &apos;<text style="font-weight:bold;">Control</text>&apos;</para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">qWC first creates an instance <text style="font-weight:bold;">Main</text> called qwcControl as in qwcGrid. </para>
+    <para styleclass="Normal"></para>
+    <para styleclass="Normal">so &apos;f.g&apos; qWC &apos;Grid&apos; first creates an instance <text style="font-weight:bold;">Main</text> called qwcGrid. The <text style="font-weight:bold;">Main</text> constructor creates the two other instances <text style="font-weight:bold;">Data</text> and <text style="font-weight:bold;">Display</text> of the trio. <text style="font-weight:bold;">Data</text> gets the name which is the name of <text style="font-weight:bold;">Main</text> with the suffix _Data &#160;</para>
+  </body>
+</topic>

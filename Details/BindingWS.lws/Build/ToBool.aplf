@@ -1,0 +1,19 @@
+ r←ToBool ra
+ r←(∨/'"'''∊⍨1↑ra)↓ra
+ r←(-∨/'"'''∊⍨¯1↑r)↓r
+ :If '0⍴'≡2↑r
+ :OrIf '0↑'≡2↑r
+     r←''
+ :EndIf
+ :If 0≠≢r
+     :If (,r)≢,'1'
+     :OrIf (,r)≡,1
+     :OrIf (,'T')≡1↑##.Upper r
+     :OrIf 'TRUE'≡##.Upper r
+     :OrIf (,'Y')≡1↑##.Upper r
+     :OrIf 'YES'≡##.Upper r
+         r←'true'
+     :Else
+         r←'false'
+     :EndIf
+ :EndIf

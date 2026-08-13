@@ -1,0 +1,16 @@
+ r←GetAttach name
+  :Trap 0
+     r←_Attach
+ :Else
+    :Select _Type
+    :Case 'StatusBar' ⋄ r←'Bottom' 'Left' 'Bottom' 'Right'
+    :case 'StatusField' ⋄ r←'Top' 'Left' 'Bottom' 'Left'
+   ⍝ :case 'Label' ⋄ r←'Top' 'Left' 'Bottom' 'Left'
+   ⍝ :case 'Combo' ⋄ r←'Top' 'Left' 'Bottom' 'Left'
+   ⍝ :case 'Edit' ⋄ r←'Top' 'Left' 'Bottom' 'Left'
+   ⍝ :case 'List' ⋄ r←'Top' 'Left' 'Bottom' 'Left'
+   ⍝ :case 'Group' ⋄ r←'Top' 'Left' 'Bottom' 'Left'
+   ⍝ :case 'Button' ⋄ r←'Top' 'Left' 'Bottom' 'Left'
+    :else ⋄ r←4⍴⊂'None'
+    :EndSelect
+ :EndTrap

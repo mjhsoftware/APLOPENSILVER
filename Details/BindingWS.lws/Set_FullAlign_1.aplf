@@ -1,0 +1,46 @@
+ Set_FullAlign_1 am;m;name;value;User;inst;olddata;j;MJH_ProcessList;a;ns;nosendback;i;da;instance;vd;delims2
+⍝ Normal Integer scalar Set property
+ :Access Public Instance
+ (name value)←am.(Name NewValue)
+ :If (⊂name)∊⊆MJH_SendData                                  ⍝ Is Name in list to update?
+ :OrIf (⊂name)∊⊆MJH_ModeX                                   ⍝ If Mode X = process always
+ :OrIf 0≠⎕NC'_',name
+     ⍎'vd←_',name                                            ⍝ Protected by previous :OrIf
+ :OrIf value≢vd                                             ⍝ Has it got a different value?
+     MJH_SendData~←⊂name                                    ⍝ Remove marked for update
+     SendProcessList name
+     value←,⊆,value
+     :If 6∊i←'TOP' 'BOTTOM' 'LEFT' 'RIGHT' 'NONE'⍳Upper value
+         604 ⎕SIGNAL⍨'Invalid value <',(,⍕value),'>'
+     :EndIf
+     value←'Top' 'Bottom' 'Left' 'Right' 'None'[i]
+     :If 0=⎕NC'MJH_NoUpdate'
+     :OrIf ~MJH_NoUpdate∊⍨⊂name
+         ⍎'_',name,'←value'                                      ⍝ Update value
+     :Else
+         MJH_NoUpdate~←⊂name
+         :Return
+     :EndIf
+     instance←⎕THIS
+     :If 9=⎕NC'instance' ⋄ instance←instance.MJH_Instance
+     :EndIf
+     ns←NewTransferString MJH_ClassName instance name
+     value←,value
+     ns.Extras←⍕≢value
+     delims2←'[mjh]' ⍝ Between data items (use " " if all numbers)
+     ns.Data←(-≢delims2)↓⊃,/value,¨⊂delims2
+     :Trap 2 debug 0
+         ⍎'nosendback←0=MJH_MJH_',name                      ⍝ nosendback = 0 means send data to server, 1 is don't
+     :Else ⋄ nosendback←1
+     :EndTrap
+     :If 0≠⎕NC⊂'MJH_SerialNo' ⋄ ns.SerialNo←MJH_SerialNo
+     :EndIf
+     :Trap debug 0
+         (MJH_Index nosendback)SendNS ns
+     :EndTrap
+     ⍎'MJH_MJH_',name,'←1'                                  ⍝ Set to return data sets to server
+     User←0 GetUser MJH_Index                               ⍝ Get User
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS name value ¯1
+     :If MJH_ProcessList ⋄ ProcessList←1
+     :EndIf
+ :EndIf

@@ -1,0 +1,8 @@
+ r←GetAlign name
+⍝ Gets Align for given Menu or MenuItem
+⍝
+ :Trap 0
+     r←_Align
+ :Else
+     r←'None'
+ :EndTrap

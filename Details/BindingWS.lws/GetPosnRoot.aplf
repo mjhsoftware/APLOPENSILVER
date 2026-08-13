@@ -1,0 +1,9 @@
+ r←GetPosnRoot name;coord
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :if (⊂coord)∊'Pixel' 'Prop'
+   r←0 0
+ :Else  ⍝ Invalid Coord
+     ⎕TRAP←0 'S' ⋄ 'Invalid Coord value ''',coord,'''' ⋄ ∘∘∘
+ :EndIf

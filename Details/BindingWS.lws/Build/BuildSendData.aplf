@@ -1,0 +1,116 @@
+ BuildSendData(classes fields att sndrcv events);fn;cls;i;class;clind;att;ma;in;ms;action;ins;names;ine;type2;type3;fnai;type;sz;rnk;m;a
+ att[;3]←##.Upper att[;3]
+ :For i :In ⍳≢cls←∪fields[;1]
+     class←i⊃cls
+     fn←⊂'index SendData_',class,' (instance name value ind ob shape);ns;⎕PP;nosendback;i;da'
+     fn,←⊂'⍝ Sends data to browser'
+     fn,←⊂'⍝ instance ←→ Name of the instance'
+     fn,←⊂'⍝ name     ←→ Property name'
+     fn,←⊂'⍝ value    ←→ Data for property (ravelled)'
+     fn,←⊂'⍝ ind      ←→ Indices being updated, ¯1 if all'
+     fn,←⊂'⍝ ob       ←→'
+     fn,←⊂'⍝ shape    ←→ full size to which indices into ravelled apply'
+     fn,←⊆'⎕PP←34'
+     fn,←⊆':if 9=⎕nc ''instance'' ⋄ instance←instance.MJH_Instance'
+     fn,←⊆':EndIf'
+     fn,←⊆'ns←NewTransferString ''',class,''' instance name'
+     fn,←⊂'ns.Index←{a←⍕⍵ ⋄ ((''¯''=a)/a)←''-'' ⋄ a }ind'
+     a←Upper fields[;3]~¨' '
+     :If ∨/m←(fields[;1]∊⊂class)∧('SV'∘≡¨¯2↑¨a)∨('<STRING>'∘≡¨¯8↑¨a)∨'STRING[]'∘≡¨¯8↑¨a
+         fn,←⊂':If 2=≢shape'
+         fn,←⊂':AndIf (⊂name)∊⊆',⍕,'''',¨(m/fields[;2]),¨''''
+         fn,←⊆'value←↓value'
+         fn,←⊂':Else'
+         fn,←⊆'value←,value'
+         fn,←⊂':EndIf'
+     :Else
+         fn,←⊆'value←,value'
+     :EndIf
+     clind←⍸fields[;1]∊⊂class
+     type←clind/⍨(∨/¨'APLItem'∘⍷¨fields[clind;3])∧~','∊¨fields[clind;3]
+     :If 0≠≢type
+         fnai←⊂'index SendData_AI_',class,' (instance name value ind ob shape);ns;⎕PP;nosendback;i;da;⎕pp'
+         fnai,←⊂'⎕pp←18'
+         fnai,←1↓fn
+         fnai,←⊂':If 1<⍴shape'
+         fnai,←⊂':andif 6≠10|⎕dr value'
+         fnai,←⊂'value←,¨value'
+         fnai,←⊂':EndIf'
+     :EndIf
+     type2←clind/⍨fields[clind;3]∊'Json' 'Js'
+     type3←clind/⍨fields[clind;3]∊⊂'Js'
+     :If 0≠≢type2
+         fn,←⊆':If 0=≢value' 'ns.Data←''''' ':Else'
+         fn,←⊆'da←1 ⎕json value'
+         :If 0≠≢type3
+             fn,←⊆':if (⊂name)∊⊆',⍕'''',¨fields[type3;2],¨''''
+             fn,←⊆'da←JSFrom¨da'
+             fn,←⊆':EndIf'
+         :EndIf
+         fn,←⊆'ns.Data←JoinData da'
+         fn,←⊆':EndIf'
+     :EndIf
+     :If 0≠≢type2
+         fn,←⊆':elseIf 6=10|⎕DR value'
+     :Else
+         fn,←⊆':If 6=10|⎕DR value'
+     :EndIf
+     :If 0≠≢type
+         fnai,←⊂'ns.Data←(1<⍴shape)SendValue_AI value'
+     :EndIf
+     fn,←⊆'da←dt¨value'
+     fn,←⊆':If ob'
+     fn,←⊆'value←da,¨⍕¨value'
+     fn,←⊆'ns.Data←JoinData value'
+     fn,←⊂':ElseIf 0=≢da'
+     fn,←⊆'ns.Data←⍕value'
+     fn,←⊆':ElseIf ∨/da[1]≢¨da'
+     fn,←⊆'value←da,¨⍕¨value'
+     fn,←⊆'ns.Data←JoinData value'
+     fn,←⊆':ElseIf ''S''≠1↑1⊃da'
+     fn,←⊂':if 2≤|≡value'
+     fn,←⊆'value←da,¨⍕¨value'
+     fn,←⊆'ns.Data←JoinData value'
+     fn,←⊂':Else'
+     fn,←⊆'ns.Data←⍕value'
+     fn,←⊂':EndIf'
+     fn,←⊆'((ns.Data=''¯'')/ns.Data)←''-'''
+     fn,←⊆':Else'
+     fn,←⊆'ns.Data←JoinData value'
+     fn,←⊆':Endif'
+     fn,←⊆':Else'
+     fn,←⊆'ns.Data←⍕value'
+     fn,←⊆':Endif'
+     fn,←⊆':If Numeric value ⋄ ((ns.Data=''¯'')/ns.Data)←''-'''
+     fn,←⊆':EndIf'
+     fn,←⊆':If ''[NULL]''≡#.MJH_WS.Upper ns.Data'
+     fn,←⊆':OrIf ''NAN''≡#.MJH_WS.Upper ns.Data'
+     fn,←⊆'ns.Data←''[Null]'''
+     fn,←⊆':EndIf'
+     sz←≢fn
+     fn,←⊆'⍝ Index is a Global in the namespace, index into sessions'
+     fn,←⊆':Trap 2 debug 0'
+     fn,←⊆'⍎''nosendback←0=MJH_MJH_'',name     ⍝ nosendback = 0 means send data to server, 1 is don''t'
+     fn,←⊆':else'
+     fn,←⊆'nosendback←1'
+     fn,←⊆':EndTrap'
+     fn,←⊆':if 0≠⎕nc ⊂''MJH_SerialNo''' 'ns.SerialNo←MJH_SerialNo' ':EndIf'
+     fn,←⊆':Trap 2 debug 0'
+     rnk←+/¨fields[clind;3]∊¨⊂','
+     :If ∨/m←rnk>0    ⍝ rnk = 1 , true rank = 2
+         fn,←⊂':If (⊂name)∊⊆',,⍕(⊂''''),¨fields[m/clind;2],¨⊂''''
+         fn,←⊂'ns.Extras←⍕(0≠≢shape)×¯2↑1 1,shape   ⍝ Shape of data sent'
+         fn,←⊂':EndIf'
+     :EndIf
+   ⍝ :If ∨/m←'Y'∊¨fields[clind;5]
+   ⍝     fn,←⊂'nosendback←(⊂'',name,'')∊⊆',⍕,'''',¨fields[m/clind;2],¨''''
+   ⍝ :EndIf
+     fn,←⊆'(index nosendback)SendNS ns'
+     fn,←⊂':EndTrap'
+     fn,←⊆'⍎''MJH_MJH_'',name,''←1''  ⍝ Set to return data sets to server'
+     ('SendData_',class)CheckDefined #.MJH_WS.⎕FX fn
+     :If 0≠≢type
+         fnai,←sz↓fn
+         ('SendData_AI_',class)CheckDefined #.MJH_WS.⎕FX fnai
+     :EndIf
+ :EndFor

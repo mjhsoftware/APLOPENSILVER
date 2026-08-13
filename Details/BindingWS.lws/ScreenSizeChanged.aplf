@@ -1,0 +1,22 @@
+ index ScreenSizeChanged(inst parent);new;old;fmx
+ ⍝ SizeChanged event - run by RunHandler so User present
+ ⍝ inst ←→ Instance as object not Name
+ ⍝         If State 4 then FullScreenSize used
+ :If 0∧.≠inst.ScreenSize
+ :AndIf 0≠inst.⎕NC⊂'MJH_Instance'    ⍝ System not initialized yet
+    :if 0≠≢inst.FullScreenId
+        fmx←⍎'parent.',inst.FullScreenId
+        :If (⊂'State')∊fmx.PropList
+        :AndIf 4=fmx.State
+            (new old)←inst.(FullScreenSize MJH_Size) ⋄ inst.MJH_Size←new
+        :Else
+            (new old)←inst.(ScreenSize MJH_Size) ⋄ inst.MJH_Size←new
+        :EndIf
+     :Else
+         (new old)←inst.(ScreenSize MJH_Size) ⋄ inst.MJH_Size←new
+     :EndIf
+     :If new≢old
+     :AndIf 0=inst.MJH_SizeRun
+         (0.25 index) ScreenSizeChangedHandler&inst parent new old
+     :EndIf
+ :EndIf

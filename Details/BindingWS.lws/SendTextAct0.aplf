@@ -1,0 +1,17 @@
+ Index SendTextAct0 text;con;i;r;⎕ML;⎕IO;indices
+ ⍝ Sends actual text, excluding Index on left
+ ⍝
+ ⎕IO ⎕ML←1
+ :If ∨/' '≠text
+    indices←(⍳≢#.MJH_WS.Common.Connections)~|¯1 0∘.+2×Index~0  ⍝ For each of the connections
+    :For i :In indices/⍨1=2|indices
+        :Trap 5 debug 0
+            con←⊃#.MJH_WS.Common.Connections[i]    	⍝ Get connection
+            {}#.MJH_WS.Server.Send con(text 1 1)    ⍝ Send data over link
+        :Else
+            ⎕←'? Error sending [SendTextAct]' con text
+        :EndTrap
+      ⍝  ⎕DL 0
+    :EndFor
+ :EndIf
+ ⍝ c mjh 18May2017

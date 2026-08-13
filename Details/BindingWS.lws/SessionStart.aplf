@@ -1,0 +1,10 @@
+ SessionStart (in d);index;tokenid;i
+ tokenid←d.Data↓⍨d.Data⍳'?'
+ tokenid←tokenid⊆⍨~tokenid∊',='
+ i←(Upper tokenid)⍳⊂'TOKENID'
+ tokenid←(i+1)⊃tokenid,2⍴⊂''
+ :Hold 'DataBind'
+    :If in>≢DataBind.Users ⋄ DataBind.Buffer,←⊂⍬ ⋄  DataBind.DQ,←⊂0 6⍴(0⍴⊂'') 0 0 0 '' 0 ⋄ DataBind.Binding,←⊂⎕NS'' ⋄ DataBind.Hidden,←⊂⎕NS'' ⋄ DataBind.BufferFlg,←0 ⋄ DataBind.Users⍪←1 2⍴0 ''  ⋄ DataBind.LastSet,←0 ⋄ DataBind.Threads,←0 ⋄ DataBind.DQThreads,←0 ⋄ DataBind.Connect,←0 ⋄ DataBind.CSConnection,←⊂''
+    :Else ⋄ DataBind.Buffer[in]←⊂⍬ ⋄ DataBind.DQ[in]←⊂0 6⍴(0⍴⊂'') 0 0 0 '' 0 ⋄  DataBind.Binding[in]←⊂⎕NS'' ⋄ DataBind.Hidden[in]←⊂⎕NS'' ⋄  DataBind.BufferFlg[in]←0 ⋄ DataBind.Users[in;]←0 '' ⋄ DataBind.LastSet[;in]←0 ⋄ DataBind.Threads[;in]←0 ⋄ DataBind.DQThreads[;in]←0 ⋄ DataBind.Connect[in]←0 ⋄ DataBind.CSConnection[in]←⊂''
+    :EndIf
+ :EndHold

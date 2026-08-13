@@ -1,0 +1,10 @@
+ r←SetPixelRootH(name value)
+ :if (⊂Coord)∊'Pixel' 'Prop'
+   :if name≡'Height'
+      r←⎕io⊃_ScreenSize
+   :else
+      'Not defined yet'  ⋄ ∘∘∘∘
+   :Endif
+ :Else
+     'Incorrect Coord set' ⎕signal 604
+ :endif

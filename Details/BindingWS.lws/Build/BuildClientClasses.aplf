@@ -1,0 +1,64 @@
+ workdir BuildClientClasses fields;m;cl;fn;⎕IO;⎕ML;f;a;inpdir;n
+ ⎕IO ⎕ML←1 3
+ inpdir←⍸'Working'⍷workdir
+ inpdir←((inpdir-1)↑workdir),'Input',(inpdir+¯1+⍴'Working')↓workdir
+ inpdir ##.CopyAll workdir
+ 3 ⎕MKDIR workdir,'MJH_CS/Triggers'
+ a←⎕NGET 1,⍨⊂workdir,'MJH_CS/WaitsNew.aplf'
+ :For cl :In fields[;1]
+     m←fields[;1]∊⊂cl
+     f←m⌿fields
+     n←'C'∊¨f[;5]
+     :If cl≡'qwc_Root'
+         fn←⊂cl,'_Trigger mjh_args;mjh_newvalue;mjh_error;RunGlobalTrigger'
+         fn,←⊂':Implements Trigger ',¯1↓,' '~⍨⍕',',¨⍨f[;2]/⍨~'C'∊¨f[;5]
+         fn,←⊂':if ~mjh_newvalue←0=mjh_args.⎕nc ''OldValue'''
+         fn,←⊂':if ≡/mjh_args.(NewValue OldValue) ⋄ :return'
+         fn,←⊂':endif'
+         fn,←⊂':endif'
+         fn,←⊂'mjh_error←'''''
+         :If ∨/n
+             fn,←⊂':if (⊂mjh_args.Name)∊⊆',⍕'''',¨(n/f[;2]),¨''''
+             fn,←⊂'⍎mjh_args.Name,''←mjh_args.OldValue'''
+             fn,←⊂'mjh_error←''Cannot set constant '',mjh_args.Name'
+             fn,←⊂':else'
+         :EndIf
+         fn,←⊂':trap 0'
+         fn,←⊂'''#'' #.qWS mjh_args.(Name NewValue)'
+         fn,←⊂':else'
+         fn,←⊂':if mjh_newvalue'
+         fn,←⊂'⎕ex mjh_args.Name'
+         fn,←⊂':else'
+         fn,←⊂'⍎mjh_args.Name,''←mjh_args.OldValue'''
+         fn,←⊂':endif'
+         fn,←⊂':EndTrap'
+         :If ∨/n
+             fn,←⊂':Endif'
+         :EndIf
+         fn,←⊂'mjh_error ⎕signal 604/⍨0≠≢mjh_error'
+         (1⊃a)←fn
+         a ⎕NPUT 1,⍨⊂workdir,'MJH_CS/Triggers/',cl,'_Trigger.aplf'
+     :Else
+     ⍝    fn←⊂cl,'_Trigger mjh_args;mjh_newvalue;mjh_error'
+     ⍝    fn,←⊂':Implements Trigger *'
+     ⍝    fn,←⊂'mjh_error←'''''
+     ⍝    :If ∨/n
+     ⍝        fn,←⊂':if (⊂mjh_args.Name)∊⊆',⍕'''',¨(n/f[;2]),¨''''
+     ⍝        fn,←⊂'⍎mjh_args.Name,''←mjh_args.OldValue'''
+     ⍝        fn,←⊂'mjh_error←''Cannot set constant '',mjh_args.Name'
+     ⍝        fn,←⊂':else'
+     ⍝    :EndIf
+     ⍝    fn,←⊂':trap 0'
+     ⍝    fn,←⊂'MJH_Instance #.qWS mjh_args.Name (⍎mjh_args.Name)'
+     ⍝    fn,←⊂':else'
+     ⍝    fn,←⊂'mjh_error←⎕DM⊃⍨1-⎕IO=0'
+     ⍝    fn,←⊂'MJH_Instance #.MJH_CS.ClientRefresh mjh_args.Name'
+     ⍝    fn,←⊂':EndTrap'
+     ⍝     :If ∨/n
+     ⍝        fn,←⊂':Endif'
+     ⍝    :EndIf
+     ⍝    fn,←⊂'mjh_error ⎕signal 604/⍨0≠≢mjh_error'
+     ⍝    (1⊃a)←fn
+     ⍝    a ⎕NPUT 1,⍨⊂workdir,'MJH_CS/Triggers/',cl,'_Trigger.aplf'
+     :EndIf
+ :EndFor

@@ -1,0 +1,2 @@
+ mjh_UpdateDateExpire license
+ ⎕SE.UCMD'Locate MJH_LicenseDate ',(⍕license),' -replace'

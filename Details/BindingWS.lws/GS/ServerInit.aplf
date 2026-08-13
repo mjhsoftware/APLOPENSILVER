@@ -1,0 +1,51 @@
+ServerInit;rc
+ ⍝ ⎕lx run on startup
+ ⎕SE.UCMD'Boxing on'
+ TNB←0   ⍝ Total Number of Browsers initalise
+ BL←4 0⍴0  ⍝ Browser List
+ ⍝ [1;] = The browser ID
+ ⍝ [2;] = The connection the request has come from
+ ⍝ [3;] = The Connection name set by SetUser
+ ⍝ [4:] =
+ TrN←0 ⍝ transaction number
+
+ RL←5 0⍴0   ⍝ RL(RequestList) is a 3 row matrix
+ ⍝ [1;] = connection ID of the requester...
+ ⍝ [2;] = connection of the requestion session...
+ ⍝ [3;] = TPut number
+ ⍝ [4;] = Data from the requesting session...
+ ⍝ [5;] = Data returned from the the target session
+
+⍝ load Conga workspace
+ :If 0=⎕NC'Conga'
+     'Conga'⎕CY'conga'
+ :EndIf
+
+ :If 0≠⎕NC'GS'
+     ⎕EX'GS'
+ :EndIf
+
+⍝ initialise Conga
+ GS←Conga.Init''
+
+⍝ Set up server
+ ⍝ websocket server
+ rc←GS.Srv'S1' 'localhost' 8081 'http' 1000000('Options'GS.Options.WSAutoUpgrade)
+ :if 0≠1⊃rc
+    'Error init WS' ⋄ rc
+    ⎕trap←0 'S' ⋄ ∘∘∘
+ :EndIf
+ ⍝ command server
+ rc←GS.Srv'S2' 'localhost' 8082
+ :if 0≠1⊃rc
+    'Error init cmd' ⋄ rc
+    ⎕trap←0 'S' ⋄ ∘∘∘
+ :EndIf
+ 
+⍝ stop default
+ stop←0
+ cstop←0
+ ServerWaitWS&0
+ 'WS Server Started'
+ ServerWaitCom&0
+ 'Command Server Started'

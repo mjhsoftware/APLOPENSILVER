@@ -1,0 +1,25 @@
+{notpreset} BatchSendEnd (index redraw);t;i;⎕io
+⎕io←1
+:If 900⌶0 ⋄ notpreset←1
+:EndIf
+:If notpreset∧1=|redraw     ⍝ Redraw starts at ¯1 to avoid this Batching to cause a flicker at Initial use
+    :if index=0
+        :Hold 'BatchSend0'
+            t←#.MJH_WS.DataBind.Buffer0
+            #.MJH_WS.DataBind.Buffer0←⍬
+            #.MJH_WS.DataBind.Buffer0Flg←0
+        :EndHold
+    :Else
+        :Hold 'BatchSend',⍕index
+            t←index⊃#.MJH_WS.DataBind.Buffer
+            (index⊃#.MJH_WS.DataBind.Buffer)←⍬
+            #.MJH_WS.DataBind.BufferFlg[index]←0
+        :EndHold
+    :EndIf
+    :If 0≠≢t
+        t←SendLaunder t
+        :if 0≠≢t
+            index SendText (-≢'<mjh>')↓⊃,/{'<mjh>',⍨FromTransferString ⍵}¨t
+        :EndIf
+    :EndIf
+:EndIf

@@ -1,0 +1,18 @@
+ trans←{index}SetTransactionLockNQ ra;a;⎕IO
+ ⍝ Appends a transaction to process
+ ⍝ ra ←→ Command [RightArg [LeftArg]]
+ ⍝
+ ⎕IO←1
+ :If 900⌶0 ⋄ index←Index
+ :EndIf
+ trans←GetTransaction index
+ :If 0≠×/⍴ra
+     a←,⊆ra
+     a←4↑a,4⍴⊂''
+     a[3 4]←a[4 3]
+     a←trans'nqlock',a,⊂WaitsNew 1
+     a[5]←⊂''
+     :Hold 'Transactions',⍕index
+         (index⊃Transactions)⍪←a
+     :EndHold
+ :EndIf

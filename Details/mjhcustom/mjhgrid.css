@@ -1,0 +1,130 @@
+  	.e-spreadsheet .e-table tbody tr .e-cell {
+		vertical-align: middle
+	}
+	
+	.e-spreadsheet .e-active-cell.e-mjhreadonlycell {
+      border-right: none !important;
+	  border-left: none !important;
+	  border-top: none !important;
+      border-bottom: none !important;
+	  border-color: green !important;
+	  display: none !important;
+    }
+	.e-spreadsheet .e-active-cell.mjh-hide {
+      border-right: none !important;
+	  border-left: none !important;
+	  border-top: none !important;
+      border-bottom: none !important;
+	  border-color: yellow !important;
+	  display: none !important;
+    }
+	
+   .e-spreadsheet .e-mjhhighlightcell {
+		background-color: lightgreen !important;
+    }
+	
+    .e-spreadsheet .e-mjhhighlightcurcell {
+	  border-right: 1px !important;
+	  border-left: 1px !important;
+	  border-top: 1px !important;
+      border-bottom: 1px !important;
+	  border-color: blue !important;
+    }
+	.e-spreadsheet .e-mjhinvisible {
+		display: none !important;
+    }
+	
+/* Maintains full headers over columns */
+
+  .e-spreadsheet {
+	 border-width: 0px;
+  }
+  
+/*   .e-spreadsheet .e-sheet-panel {
+	 height: 100%;
+	 width: 100%;
+  }
+*/  
+  .e-spreadsheet .e-header-panel {
+	  width: 100% !important;
+   }
+ 
+   .e-spreadsheet .e-frozen-row {
+	  width: 100% !important;
+   }    
+  
+   .e-spreadsheet .e-frozen-column {
+	  height: 100% !important;
+   }    
+/* Sets the horizontal scrollbar invisible */	
+	.e-spreadsheet .e-main-panel { 
+        overflow-x: hidden !important;
+        overflow-y: hidden !important;		
+        height: 100% !important; 
+    } 
+	.e-spreadsheet .e-scrollbar {
+      display: none !important;
+	  height: 0px !important;
+    }
+/* End Sets the horizontal Scrollbar invisible */ 
+
+/* centre vectically */
+.mjh-vertical-centre {
+  position: absolute;
+  top: 50%;
+  -ms-transform: translateY(-50%);
+  transform: translateY(-50%);
+}
+
+/* Custom CSS to remove the underborder */
+      .mjh-no-underline.e-input-group:not(.e-float-icon-left),
+      .mjh-no-underline.e-input-group:hover:not(.e-disabled):not(.e-success):not(
+          .e-warning
+        ):not(.e-error):not(.e-float-icon-left),
+      .e-input-group.e-control-wrapper:hover:not(.e-disabled):not(
+          .e-success
+        ):not(.e-warning):not(.e-error):not(.e-float-icon-left),
+      .e-float-input:hover:not(.e-disabled):not(.e-success):not(.e-warning):not(
+          .e-error
+        ),
+      .mjh-no-underline.e-input-group.e-input-focus:not(.e-float-icon-left):not(
+          .e-success
+        ):not(.e-warning):not(.e-error),
+      .mjh-no-underline.e-input-group.e-control-wrapper.e-input-focus:not(
+          .e-float-icon-left
+        ):not(.e-success):not(.e-warning):not(.e-error),
+      .mjh-no-underline.e-float-input.e-input-focus:not(.e-float-icon-left):not(
+          .e-success
+        ):not(.e-warning):not(.e-error) {
+        border-width: 0;
+      }
+      .mjh-no-underline.e-input-group:not(.e-float-icon-left):not(
+          .e-float-input
+        )::before,
+      .mjh-no-underline.e-input-group:not(.e-float-icon-left):not(
+          .e-float-input
+        )::after {
+        background: none;
+      }
+	  
+	/* Custom CSS to make the Input Edit/Label object to fit inside Grid cell */ 
+	.mjh-fit-Edit.e-input-group.e-input-focus:not(.e-float-icon-left):not(.e-success):not(.e-warning):not(.e-error),
+	.mjh-fit-Edit.e-input-group.e-input-focus:not(.e-float-icon-left):not(.e-success):not(.e-warning):not(.e-error):hover {
+                border-width: 0;
+	}
+ 
+	.mjh-fit-Edit.e-input-group.e-control-wrapper,
+	.mjh-fit-Edit.e-input-group input.e-input,
+	.mjh-fit-Edit.e-input-group input.e-input:focus,
+	.mjh-fit-Edit.e-input-group.e-input-focus,
+	.mjh-fit-Edit.e-input-group.e-input-focus input.e-input {
+                height: 100%;  /* Ensure the TextBox fits within the cell */
+                width: 100%;
+                padding: 0;    /* Remove any extra padding */
+                margin: 0;     /* Remove margin that could affect cell size */
+                border: none;
+                border-width: 0;
+                min-height: 18px; /* Modify the default minimum height*/
+	}         
+
+	

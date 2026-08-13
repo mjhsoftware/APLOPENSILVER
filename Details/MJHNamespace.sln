@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 14
+VisualStudioVersion = 14.0.25420.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MJHNamespace", "MJHNamespace\MJHNamespace.csproj", "{D5829210-42C0-443E-B298-5DAF4E0B8847}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "APLControls", "APLControls\APLControls.csproj", "{4995F80F-63D9-4AFA-B517-E0C3DB3985FE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "APLExtension", "APLExtension\APLExtension.csproj", "{893A43E0-4D33-46D0-962E-89B4BA76858C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataBinding", "DataBinding\DataBinding.csproj", "{B85A0B92-DCFC-424E-9F9F-21889F4BFF8D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MJHSoftware.Common", "MJHSoftware.Common\MJHSoftware.Common.csproj", "{DDCF305E-EA65-4CCB-ACCB-E1D74334F139}"
+EndProject
+
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D5829210-42C0-443E-B298-5DAF4E0B8847}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D5829210-42C0-443E-B298-5DAF4E0B8847}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4995F80F-63D9-4AFA-B517-E0C3DB3985FE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4995F80F-63D9-4AFA-B517-E0C3DB3985FE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{893A43E0-4D33-46D0-962E-89B4BA76858C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{893A43E0-4D33-46D0-962E-89B4BA76858C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B85A0B92-DCFC-424E-9F9F-21889F4BFF8D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B85A0B92-DCFC-424E-9F9F-21889F4BFF8D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DDCF305E-EA65-4CCB-ACCB-E1D74334F139}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DDCF305E-EA65-4CCB-ACCB-E1D74334F139}.Debug|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

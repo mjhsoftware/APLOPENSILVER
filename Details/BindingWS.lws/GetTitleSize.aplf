@@ -1,0 +1,28 @@
+ r←GetTitleSize instance;v
+ :Trap 0
+     :If 0=≢instance
+         v←'Visible'≡_TitleVisibility
+     :Else
+         v←'Visible'≡instance #.qWG'TitleVisibility'
+     :EndIf
+ :Else
+     v←1
+ :EndTrap
+ :Trap 0
+     :If 0=≢instance
+         r←v×_HeightOfTitle
+         :trap 0
+             r+←_MenuHeight
+         :EndTrap
+     :Else
+         r←0
+         :Trap 0
+             r+←v×instance #.qWG'HeightOfTitle'
+         :EndTrap
+         :Trap 0
+             r+←instance #.qWG'MenuHeight'
+         :EndTrap
+     :EndIf
+ :Else
+     r←0
+ :EndTrap

@@ -1,0 +1,37 @@
+ r←InsertHint apltype;special;using;pcode;chg;field
+
+ field←'HintObj'
+ chg←'hintchg'
+ using←⊂'using Windows.UI.Xaml.Input;'
+
+ special←⊆'bool HintSet = false;'
+ special,←⊆'void OnMouseHintEnter(object e, PointerRoutedEventArgs args)' '{ ' 'if (contentrootinstance.HintObj != null && contentrootinstance.Hint.Length != 0) {'
+ special,←⊆'APL.SetProperty(contentrootinstance.HintObj.ToString(), "Caption", this, contentrootinstance.Hint);'
+ special,←⊆'APL.SetProperty(contentrootinstance.HintObj.ToString(), "Text", this, contentrootinstance.Hint);'
+ special,←'}}' 'void OnMouseHintLeave(object e, PointerRoutedEventArgs args)' '{ '
+ special,←⊆'if (contentrootinstance.HintObj != null) {'
+ special,←⊆'APL.SetProperty(contentrootinstance.HintObj.ToString(), "Caption", this, "");'
+ special,←⊆'APL.SetProperty(contentrootinstance.HintObj.ToString(), "Text", this, "");' '}}'
+
+
+
+ pcode←⊂'if (hintchg || init) {'
+ pcode,←⊆'if (0 == s.Hint.Length) {'
+ pcode,←⊆'if (HintSet) {'
+ pcode,←⊆apltype,' afm = (',apltype,') s.MJH_Self;'
+⍝	pcode,←⊆'Interop.ExecuteJavaScript("document.getElementById($0).removeEventListener(''mouseenter'', $1)", afm.Id, (Action<object>)OnMouseHintEnter);'
+⍝	pcode,←⊆'Interop.ExecuteJavaScript("document.getElementById($0).removeEventListener(''mouseleave'', $1)", afm.Id, (Action<object>)OnMouseHintLeave);'
+ pcode,←⊆'afm.PointerEntered += OnMouseHintEnter;'
+ pcode,←⊆'afm.PointerExited += OnMouseHintLeave;'
+ pcode,←⊆'HintSet = false;'
+ pcode,←⊆'}} else {'
+ pcode,←⊆'if (!HintSet) {'
+ pcode,←⊆apltype,' afm = (',apltype,') s.MJH_Self;'
+⍝	pcode,←⊆'Interop.ExecuteJavaScript("document.getElementById($0).addEventListener(''mouseenter'', $1)", afm.Id, (Action<object>)OnMouseHintEnter);'
+⍝	pcode,←⊆'Interop.ExecuteJavaScript("document.getElementById($0).addEventListener(''mouseleave'', $1)", afm.Id, (Action<object>)OnMouseHintLeave);'
+ pcode,←⊆'afm.PointerEntered -= OnMouseHintEnter;'
+ pcode,←⊆'afm.PointerExited -= OnMouseHintLeave;'
+ pcode,←⊆'HintSet = true;'
+ pcode,←⊆'}}}'
+
+ r←field chg using special pcode

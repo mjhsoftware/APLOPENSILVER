@@ -1,0 +1,154 @@
+ r←{SN}RunServer portsecurity;port;security;ServerName;xserver;Stop;wres;⎕TRAP;Index;name;data;d;pdata;finalop;datatype;pinggap;pinggaps;handler;Type
+⍝ Simple Web Socket Server framework
+⍝ Assumes Conga available in #.Conga
+⍝ arg: 0 = non-secure, 1 = secure
+⍝ certs: RootCertDir, ServerCert, ServerKey (optional: runs Secure server)
+⍝
+ SetNoInterupt 1
+ port security←portsecurity
+ :If 900⌶0 ⋄ ServerName←'WebSocket'
+ :Else ⋄ ServerName←SN
+ :EndIf
+ :Hold 'Conga'
+     Server←#.Conga.Init ServerName
+ :EndHold
+ {}Server.SetProp'.' 'EventMode' 1
+ :If security
+     :If ∧/(~0∊⍴)¨Config.(CertFile KeyFile)
+     :AndIf ⊃∧/Files.Exists¨Config.(CertFile KeyFile)
+         {}Server.SetProp'.' 'RootCertDir'Config.RootCertDir
+         xserver←Server.X509Cert.ReadCertFromFile Config.CertFile
+         xserver.KeyOrigin←'DER'Config.KeyFile
+         r←Server.Srv ServerName''port'http'('X509'xserver)('SSLValidation'Config.SSLFlags)('Options'Server.Options.WSAutoUpgrade) ⍝ ipv
+     :EndIf
+ :Else ⋄ r←Server.Srv ServerName''port'http'('Options'Server.Options.WSAutoUpgrade) ⍝ ipv
+ :EndIf
+
+ ServerStart ServerName
+
+ 0 RunHandler'OnServerStart'ServerName                                  ⍝ If the OnServerStart exists
+
+ RunLoadedShared
+
+ r←0                                                                    ⍝ Not Stop so continue
+ pinggap←0                                                              ⍝ Ping counter
+ pinggaps←1                                                             ⍝ Number of timeouts before Ping sent (600 secs/10mins)
+ data←''
+
+ #.MJH_WS.ForceStop←Stop←0                                              ⍝ Sets Stop to run server
+ :While ~Stop∨#.MJH_WS.ForceStop                                        ⍝ So run while loop until Stop is set to 1
+     wres←Server.Wait ServerName 1000                                   ⍝ Tick every 1 sec
+   ⍝ wres: (return code) (object name) (command) (data)
+     :Select 1⊃wres                                                     ⍝ Check return
+     :Case 0                                                            ⍝ Good data from RPC.Wait
+         :Select 3⊃wres
+         :Case 'Error'                                                  ⍝ Stop←ServerName≡(⍴ServerName)↑2⊃wres
+             'Error detected'
+             wres
+         :Case 'WSReceive'                                              ⍝ Data received
+             name←2⊃wres                                                ⍝ Connection.Id
+             (pdata finalop datatype)←4⊃wres                            ⍝ Possibly Partial Data
+             data,←pdata                                                ⍝ Append to full string
+             :If finalop=1                                              ⍝ If final op - we now have full string to process
+             :AndIf datatype=1                                          ⍝ Text
+                 d←ToTransferString data                                ⍝ Rebuild data
+                 data←''                                                ⍝ Reset data for further loops
+                 :Select d.Type
+                 :Case 'SessionStart'
+                     Index←d ConnectionStart name name                  ⍝ Sets Global Index for User Instance
+                     :Hold 'Transactions',⍕Index                        ⍝ Create Transaction processing variables
+                         Transactions,←(0⌈Index-≢Transactions)⍴⊂0 7⍴⊂'' ⍝ Transaction queue for User Instance
+                         MaxTransaction,←(0⌈Index-≢MaxTransaction)⍴0    ⍝ MaxTransaction number for User Instance
+                     :EndHold
+                     :Hold 'TransBuffer',⍕Index                         ⍝ Create Transaction processing variables
+                         TransBuffer,←(0⌈Index-≢TransBuffer)⍴⊂''        ⍝ Normal buffer for TransferMessage namespaces
+                         TransBufferD,←(0⌈Index-≢TransBufferD)⍴⊂''      ⍝ Direct buffer for Transfer Messages
+                     :EndHold
+                     ('Loaded'Index)SendCommand Index                   ⍝ Set Initialization chain off
+                     0 SetIndex Index
+                     RunSetupLate Index                                 ⍝ Builds Hidden classes
+                     RunSetup Index                                     ⍝ Sets up the individual Instances in the User Instance (type M classes) from DataBinding.txt
+                     RunLoadedShared                                    ⍝ Loads the shared instances (type S classes) from DataBinding.txt
+                 :Case 'Index'                                          ⍝ Runs in Direct Server Handler as client
+                     Index←⊃(//)⎕VFI d.Data                             ⍝ Gets index back from client (supplied  by Normal Queue)
+                     Common.Connections[2×Index]←⊂name                  ⍝ Sets the Direct Queue connection name into correct position
+                     DataBind.Connect[Index]←DataBind.Connect[Index]+1
+                     :If DataBind.Connect[Index]=2                      ⍝ Both Web Sockets Connected - proceed
+                         RunSetIndex Index                              ⍝ Sets User Index (only in development)
+                         :If 'Home'≢GetEdition
+                             Index RunHandler'onLoaded&'(⍬ ⍬)
+                         :EndIf
+                     :EndIf
+                 :Case 'Ping' ⋄ '* Ping received'Index ⎕TS
+                 :Case 'SetupComplete'                                  ⍝ Finally finished setup
+                     (Index Type)←ConnectionIndex name
+                     DataBind.Connect[Index]←DataBind.Connect[Index]+1
+                     :If DataBind.Connect[Index]=2                      ⍝ Both Web Sockets Connected - proceed
+                         RunSetIndex Index
+                         :If 'Home'≢GetEdition                              ⍝ Sets User Index (only in development)
+                             Index RunHandler'onLoaded&'(⍬ ⍬)
+                         :EndIf
+                     :EndIf
+                 :Case 'MJH_CloseServer'                                ⍝ Do Nothing request to Close Server
+                 :Case ''
+                     (Index Type)←ConnectionIndex name
+                     Index ProcessStatus d
+                     Index RunDataBinding d                             ⍝ Runs Generic DataBinding if needed
+                     Process&Index
+                 :Case 'EnQueue'
+                     (Index Type)←ConnectionIndex name
+                     Index ProcessStatus d
+                     Process&Index
+                 :Else
+                     (Index Type)←ConnectionIndex name
+                     :If 0≠Index
+                         Index ProcessStatus d
+                         d PutBuffer Index Type
+                     :EndIf
+                 :EndSelect
+             :EndIf
+             Index←1⊃ConnectionIndex name
+             :If 0≠Index ⋄ SetTPut QTPut
+             :EndIf
+         :Case 'Closed'                                                 ⍝ Close the connections
+             Index←1⊃ConnectionIndex 2⊃wres
+             0 RunHandler'OnClose'Index                                 ⍝ Run it
+             r←1
+         :Case 'Timeout'                                                ⍝ Time out - put "housekeeping" code here
+             :If 0≠Index←1⊃ConnectionIndex 2⊃wres
+                 SetTPut QTPut
+                 pinggap+←1
+                 pinggap←pinggaps|pinggap
+                 :If 0=pinggap ⋄ 'Ping'∘SendCommand¨⍸,0≠≡Common.Connection
+                 :EndIf
+             :EndIf
+         :EndSelect
+
+     :Case 1010
+         '*** Server stopping (1010)'
+         :Trap 4 debug 0
+             #.MJH_WS.ForceStop←Stop←1
+         :EndTrap
+    ⍝ wres
+     :CaseList 1006 1105
+         '*** Server stopping (1006/1105)'
+         :Trap 4 debug 0
+             #.MJH_WS.ForceStop←Stop←1
+         :EndTrap
+  ⍝ wres
+     :Else
+         ServerName,'.Wait failed:'
+         Out wres
+         {}Server.Close ServerName
+         ⎕TRAP←0 'S' ⋄ ∘∘∘
+     :EndSelect
+ :EndWhile
+ :Trap debug 0
+     '*** Closing Server (0)'
+     :Trap 4 debug 0
+         {}Server.Close ServerName
+     :EndTrap
+ :EndTrap
+ 0 RunHandler'OnServerClose'ServerName                                  ⍝ If OnServerClose handler exists
+ r←'WebSocket server ''',ServerName,''' stopped '
+ ⍝ c mjh 18May2017

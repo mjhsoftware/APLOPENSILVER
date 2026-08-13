@@ -1,0 +1,120 @@
+ r←GetSizePixel name;ratio;type;sz;titlesz;m;a;b;sbsize;resize;align;s
+ resize←1
+ :Select type←GetType MJH_Instance
+ :Case 'MJH_MinForm'
+     r←Height,Width
+ :CaseList 'Form' 'SubForm'
+     titlesz←2↑GetTitleSize''
+     sz←GetSize Parent
+     :Select ⍬⍴State
+     :Case 0 ⍝ Normal
+         :If ¯1∊_MJH_Size
+             ratio←GetSizeType _Type
+             r←⌊0.5+ratio×sz
+             resize←1
+         :Else
+             :Trap 2 debug 0
+                 r←_Size
+                 resize←0
+             :Else
+                 ratio←GetSizeType _Type
+                 r←⌊0.5+ratio×sz
+                 resize←1
+             :EndTrap
+         :EndIf
+         _LastSize←r
+     :Case 1 ⍝ Minimize
+         r←0 0
+     :Case 2       ⍝ Maximize
+         r←sz
+     :Case 3
+         User←GetUser MJH_Index
+         r←User.qwc_Root.User.qwc_Root.FullScreenSize   ⍝ (FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+     :Case 4       ⍝ Full
+         User←GetUser MJH_Index
+         r←titlesz+User.qwc_Root.FullScreenSize         ⍝ (FullScreenSize××{0::1 ⋄ ((÷⍵)×1>⍵)+(⍵×1≤⍵)}PixelRatio)
+     :EndSelect
+     :If resize
+         (Height Width)←r+titlesz+2↑_MenuHeight
+         (ClientHeight ClientWidth)←r-2↑_MenuHeight
+         MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'r ¯1
+     :EndIf
+ :Case 'StatusBar'
+     titlesz←2↑GetTitleSize''
+     sz←GetSize Parent
+     :If ¯1∊_MJH_Size
+         ratio←GetSizeType _Type
+         :Trap 0 ⋄ align←Align
+         :Else ⋄ align←'None'
+         :EndTrap
+         ratio[1]←|ratio[1]-∨/align∘≡¨'Bottom' 'Right'
+         ratio←(∨/align∘≡¨'Left' 'Right')⌽ratio
+         r←⌊0.5+ratio×sz
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             r←_Size
+             resize←0
+         :Else
+             ratio←GetSizeType _Type
+             :Trap 0 ⋄ align←Align
+             :Else ⋄ align←'None'
+             :EndTrap
+             ratio[1]←|ratio[1]-∨/align∘≡¨'Bottom' 'Right'
+             ratio←(∨/align∘≡¨'Left' 'Right')⌽ratio
+             r←⌊0.5+ratio×sz
+             resize←1
+         :EndTrap
+     :EndIf
+     :If resize
+     :AndIf (_Height,_Width)≢r+titlesz
+         (Height Width)←r+titlesz
+         (ClientHeight ClientWidth)←r
+         MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'r ¯1
+     :EndIf
+ :Case 'ProgressBar'
+     titlesz←2↑GetTitleSize''
+     :If ¯1∊MJH_Size
+         ratio←GetSizeType _Type
+         r←⌊0.5+ratio×GetSize Parent
+         resize←1
+     :Else
+         :Trap 0
+             s←_Size
+             ratio←GetSizeType _Type
+             r←⌊0.5+ratio×GetSize Parent
+             resize←1
+         :Else
+             ratio←GetSizeType _Type
+             r←⌊0.5+ratio×GetSize Parent
+             resize←1
+         :EndTrap
+     :EndIf
+     _LastSize←r
+     :If resize
+     :AndIf (_Height,_Width)≢r+titlesz
+         (Height Width)←r+titlesz
+         MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'r ¯1
+     :EndIf
+ :Else
+     :If ¯1∊MJH_Size
+         ratio←GetSizeType _Type
+         r←⌊0.5+ratio×GetSize Parent
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             r←_Size
+             resize←0
+             MJH_Size←r
+         :Else
+             ratio←GetSizeType _Type
+             r←⌊0.5+ratio×GetSize Parent
+             resize←1
+         :EndTrap
+     :EndIf
+     :If resize
+     :AndIf r≢Height,Width
+         (Height Width)←r
+         MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size'r ¯1
+     :EndIf
+ :EndSelect

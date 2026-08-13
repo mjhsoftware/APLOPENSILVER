@@ -1,0 +1,7 @@
+ r←Lower s
+⍝ Returns Lower case version of string s, ok for Unicode
+⍝
+ :if 19≤qAPLVer ⋄ r←0 ⎕c s
+ :else ⋄ r←(819⌶)s
+ :endif
+⍝ c mjh 16Sep2011

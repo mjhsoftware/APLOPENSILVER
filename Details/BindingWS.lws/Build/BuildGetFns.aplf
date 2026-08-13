@@ -1,0 +1,280 @@
+ BuildGetFns(classes flds amethods cmethods);ctypes;fn;am;cm;ti;pi;i;a;b;type;cl;e;j;list;det;types;t;styles;c;cla;r;d;st;cdone;ty;f;uty;def;tp;m
+ ⍝ Builds GetPropList GetEventList GetMethodList GetAMethodList GetHPropList
+ ⍝ classes ←→ classname mode                           ⍝ Class definitions
+ ⍝ flds    ←→ class fieldname type default mode ObjProp
+ ⍝
+ amethods[;1]←##.Upper amethods[;1]
+ cmethods[;1]←##.Upper cmethods[;1]
+ styles←flds⌿⍨flds[;2]∊⊂'Style'
+ def←flds⌿⍨flds[;2]∊⊂'DefaultStyle'
+ def←def⌿⍨∨/¨'1T'∘∊¨##.Upper def[;4]
+ types←flds⌿⍨flds[;2]∊⊂'Type'
+ types[;4]←types[;4]~¨⊂'''"'
+ styles[;4]←styles[;4]~¨⊂'''"'
+ def[;4]←def[;4]~¨⊂'''"'
+
+ styles←styles[⍋styles[;1];]
+ a←styles[;1]⍳def[;1]
+ styles←∪styles[a;]⍪styles
+
+ fn←⊂'r←GetStyles type;⎕IO;⎕ML'
+ fn,←⊂'⍝ Returns the styles for a given Type'
+ fn,←⊂'⍝ If list, first one is default style for tha given type'
+ fn,←⊂'⍝ type ←→ Name of Type'
+ fn,←⊂'⍝ r    ←→ Vector of Styles (first is the default)'
+ fn,←⊂'⍝ '
+ fn,←⊂'⎕IO ⎕ML←1 3'
+ fn,←⊂'r←0⍴⊂'''''
+ fn,←⊂':Select ,Upper type    ⍝ Upper case type'
+ :For t :In ∪types[;4]/⍨types[;1]∊styles[;1]
+     :If (⊂##.Upper t)∊'ROOT' 'QWC_ROOT'
+         fn,←⊂':CaseList ''ROOT'' ''QWC_ROOT'''
+     :Else
+         fn,←⊂':Case ,''',(##.Upper t),''''
+     :EndIf
+     st←styles[;4]/⍨styles[;1]∊types[;1]/⍨types[;4]∊⊂t
+     :If 0=≢st ⋄ fn,←⊂'r←0⍴⊂'''''
+     :Else ⋄ fn,←⊂'r←,⊆',,⍕,'''',¨st,¨''''
+     :EndIf
+ :EndFor
+ fn,←⊂':EndSelect'
+ ('GetStyles')CheckDefined #.MJH_WS.⎕FX fn
+ fn←⊂'r←GetTypeName type;⎕IO;⎕ML;uty;ty;typ'
+ fn,←⊂'⍝ Returns the Type correctly capitalized from any capitailization'
+ fn,←⊂'⍝ type ←→ Type with any capitialization'
+ fn,←⊂'⍝ r    ←→ Type with correct capitalization or empty if invalid type'
+ fn,←⊂'⍝ '
+ fn,←⊂'⎕IO ⎕ML←1 3'
+ ti←⍸flds[;2]∊⊂'Type'
+ ty←flds[ti;4]
+ ty←ty~¨⊂''' "'
+ uty←##.Upper ty
+ i←⍸uty∊'ROOT' 'QWC_ROOT'
+ ty,←2⍴ty[i]
+ ty←(⊂''''),¨ty
+ ty←⍕ty,¨⊂''''
+ uty←##.Upper ty
+ fn,←⊂'uty←',uty
+ fn,←⊂'ty←',ty
+ fn,←⊂'r←↑(ty,⊂'''')[uty⍳⊆{1(819⌶)⍵},type]'
+ fn,←⊂':If 0=≢r ⋄ 694 ⎕signal⍨''Invalid Type <'',(⍕type),''>'''
+ fn,←⊂':EndIf'
+ ('GetTypeName')CheckDefined #.MJH_WS.⎕FX fn
+ fn←⊂'r←GetNSProps class;⎕IO;⎕ML'
+ fn,←⊂'⍝ Returns the currently non-supported properties for a given class'
+ fn,←⊂'⍝ class ←→ Type, Style if Style valid'
+ fn,←⊂'⍝ r    ←→ Vector of non-supported properties'
+ fn,←⊂'⍝ '
+ fn,←⊂'⎕IO ⎕ML←1 3'
+ fn,←⊂'r←0⍴⊂'''''
+ fn,←⊂':Select ,1(819⌶) class'
+ cdone←0⍴⊂''
+ :For c :In ∪flds[;1]
+     cla←flds⌿⍨flds[;1]∊⊂c
+     c←(¯5×'_Data'≡¯5↑c)↓c  ⍝ Remove _Data
+     c←(3×'qwc'≡3↑c)↓c      ⍝ Remove qwc
+     c←('_'=1↑c)↓c          ⍝ Remove _qwc
+     :If ~((⊂c)∊cdone)
+         cdone,←⊂c
+         a←⍎⍕cla[;4]/⍨cla[;2]∊⊂'PropList'
+         a~←cla[;2]
+         a~←(0≠≢##.GetImpliedEvents c)/⊂'Event'
+         fn,←⊂':Case ,''',(##.Upper c),''''
+         :If 0=≢a ⋄ fn,←⊂'r←0⍴⊂'''''
+         :Else ⋄ fn,←⊂'r←,⊆',,⍕'''',¨a,¨''''
+         :EndIf
+     :EndIf
+ :EndFor
+ fn,←⊂':EndSelect'
+ ('GetNSProps')CheckDefined #.MJH_WS.⎕FX fn
+
+ fn←⊂'r←GetPropList class;⎕IO;⎕ML;m'
+ fn,←⊂'⍝ Returns the properties for a given class, excludes not supported and hiddden'
+ fn,←⊂'⍝ class ←→ Type, Style if Style valid'
+ fn,←⊂'⍝          or just Type when a union is provided'
+ fn,←⊂'⍝ r     ←→ Vector of hidden properties'
+ fn,←⊂'⍝ '
+ fn,←⊂'⎕IO ⎕ML←1 3'
+ fn,←⊂'r←0⍴⊂'''''
+ fn,←⊂':Select ,1(819⌶) class'
+ cdone←0⍴⊂''
+ :For c :In ∪flds[;1]
+     cla←flds⌿⍨(flds[;1]∊⊂c)∧~'V'∊¨flds[;5]
+     type←##.Upper 4⊃,(cla[;2]∊⊂'Type')⌿cla
+     c←(¯5×'_Data'≡¯5↑c)↓c  ⍝ Remove _Data
+     c←(3×'qwc'≡3↑c)↓c      ⍝ Remove qwc
+     c←('_'=1↑c)↓c          ⍝ Remove _qwc
+     :If ~(⊂c)∊cdone
+         cdone,←⊂c
+         a←⍎⍕cla[;4]/⍨cla[;2]∊⊂'PropList'                    ⍝ Prop List
+         :If 0=≢b←cla[;4]/⍨cla[;2]∊⊂'HPropList' ⋄ b←0⍴⊂''    ⍝ HProp List
+         :Else ⋄ b←⍎⍕b
+         :EndIf
+         m←⊃,/'~'=1↑¨b
+         a~←m/b                        ⍝ Add not Prop List to include
+         a,←(~m)/b                     ⍝ Add not Prop List to include
+         a←(⊃,/'~'≠1↑¨a)/a
+         a←,cla[;2]                    ⍝ List of props in class to be appended
+         :If (⊂##.Upper c)∊'QWC_ROOT' 'ROOT'
+             fn,←⊂':CaseList ''ROOT'' ''QWC_ROOT'''
+         :Else
+             fn,←⊂':Caselist ''',type,''' ''',(##.Upper c),''''
+         :EndIf
+         a←∪a
+         :If 0=≢a ⋄ fn,←⊂'r←0⍴⊂'''''
+         :Else ⋄ fn,←⊂'r←,⊆',,⍕'''',¨a,¨''''
+         :EndIf
+     :EndIf
+ :EndFor
+ fn,←⊂':EndSelect'
+ ('GetPropList')CheckDefined #.MJH_WS.⎕FX fn
+ fn←⊂'r←GetHPropList class;⎕IO;⎕ML'
+ fn,←⊂'⍝ Returns the hidden properties for a given class'
+ fn,←⊂'⍝ class ←→ Type, Style if Style valid'
+ fn,←⊂'⍝          or just Type when a union is provided'
+ fn,←⊂'⍝ r     ←→ Vector of hidden properties'
+ fn,←⊂'⍝ '
+ fn,←⊂'⎕IO ⎕ML←1 3'
+ fn,←⊂'r←0⍴⊂'''''
+ fn,←⊂':Select ,1(819⌶) class'
+ cdone←0⍴⊂''
+ :For c :In ∪flds[;1]
+     cla←flds⌿⍨(flds[;1]∊⊂c)∧~'V'∊¨flds[;5]
+     type←##.Upper 4⊃,(cla[;2]∊⊂'Type')⌿cla
+     c←(¯5×'_Data'≡¯5↑c)↓c  ⍝ Remove _Data
+     c←(3×'qwc'≡3↑c)↓c      ⍝ Remove qwc
+     c←('_'=1↑c)↓c          ⍝ Remove _qwc
+     :If ~((⊂c)∊cdone)
+         cdone,←⊂c
+         a←⍎⍕cla[;4]/⍨cla[;2]∊⊂'PropList'
+             :If 0=≢b←cla[;4]/⍨cla[;2]∊⊂'HPropList' ⋄ b←0⍴⊂''    ⍝ HProp List
+         :Else ⋄ b←⍎⍕b
+         :EndIf
+         a,←1↓¨(⊃,/'~'=1↑¨b)/b         ⍝ Add not HProp List to exclude
+         b←(⊃,/'~'≠1↑¨b)/b             ⍝ Ones to be included in HPropList
+         b←,cla[;2]                    ⍝ List of props in class to be appended
+         b~←a                          ⍝ Give actual HPropList priority over rest not settled
+         :If (⊂##.Upper c)∊'QWC_ROOT' 'ROOT'
+             fn,←⊂':CaseList ''ROOT'' ''QWC_ROOT'''
+         :Else
+             fn,←⊂':Caselist ''',type,''' ''',(##.Upper c),''''
+         :EndIf
+         b←∪b
+         :If 0=≢b ⋄ fn,←⊂'r←0⍴⊂'''''
+         :Else ⋄ fn,←⊂'r←,⊆',,⍕'''',¨b,¨''''
+         :EndIf
+     :EndIf
+ :EndFor
+ fn,←⊂':EndSelect'
+ ('GetHPropList')CheckDefined #.MJH_WS.⎕FX fn
+ fn←⊂'r←GetSizeType type;⎕IO;⎕ML'
+ fn,←⊂'⍝ Returns the default size ratio or .5 .5 if invalid Type '
+ fn,←⊂'⍝ type ←→ Name of Type'
+ fn,←⊂'⍝ r    ←→ Vector of Height Width ratio of Parent Size'
+ fn,←⊂'⍝ '
+ fn,←⊂'⎕IO ⎕ML←1 3'
+ ti←⍸flds[;2]∊⊂'Type'
+ cl←flds[ti;1]
+ ty←flds[ti;4]
+ ty~¨←⊂'''"'
+ f←flds[;4]
+ f~¨←⊂'''"'
+ det←ty,[1.5](f,⊂'50 50')[flds[;1 2]⍳cl,[1.5]⊂'DefaultSize']
+ fn,←⊂':Select ,Upper type'
+ det←det[⍸(⍳≢det)=det[;1]⍳det[;1];]
+ m←~(1(819⌶)det[;1])∊'ROOT' 'QWC_ROOT'
+ :If ∨/m
+     fn,←':Case ,Upper'''∘,¨(m/det[;1]),¨''' ⋄ r←'∘,¨(m/det[;2])
+ :ElseIf ∨/~m
+     i←(~m)⍳1
+     fn,←':CaseList ''ROOT'' ''QWC_ROOT'' ⋄ r←',,⍕det[i;2]
+ :EndIf
+ fn,←⊂':Else ⋄ r←50 50'
+ fn,←⊂':EndSelect'
+ fn,←⊂'r←0.01×r'
+ ('GetSizeType')CheckDefined #.MJH_WS.⎕FX fn
+ :For type :In 'Prop' 'Event' 'Method' 'AMethod'
+     fn←⊂'r←Get',type,'List type;⎕IO;⎕ML'
+     fn,←⊂'⍝ Returns the ',type,'List of a Type or empty if invalid Type '
+     fn,←⊂'⍝ type ←→ Name of Type'
+     fn,←⊂'⍝ r    ←→ Vector of strings, names in order'
+     fn,←⊂'⍝         0⍴⊂'' indicates invalid Type'
+     fn,←⊂'⍝ '
+     fn,←⊂'⎕IO ⎕ML←1 3'
+     ti←⍸flds[;2]∊⊂'Type'
+     pi←⍸flds[;2]∊(⊆type,'List'),(⊆'H',type,'List')
+     ti/⍨←flds[ti;1]∊flds[pi;1]
+     pi/⍨←flds[pi;1]∊flds[ti;1]
+     :If 0=≢ti
+     :AndIf ~(⊂type)∊'Method' 'AMethod'
+         fn,←⊂'r←0⍴⊂'''''
+     :Else
+         ti←ti/⍨(⍳≢ti)=flds[ti;4]⍳flds[ti;4]
+         fn,←⊂':Select ,Upper type'
+         list←0⍴⊂''
+         :For i :In ⍳≢ti
+             a←⍸,flds[pi;1]∊flds[i⊃ti;1]
+             :If (1(819⌶)flds[i⊃ti;4])∊'ROOT' 'QWC_ROOT'
+                 list,←'ROOT' 'QWC_ROOT'
+                 fn,←⊂':CaseList ''ROOT'' ''QWC_ROOT'''
+             :Else
+                 fn,←⊂':Case ,Upper''','''',⍨(∊flds[i⊃ti;4])~'"'' '
+             :EndIf
+             b←⍕flds[⊃,/pi[a];4]
+             list,←⊂##.Upper∊flds[i⊃ti;1]
+             am←⍸amethods[;1]∊##.Upper flds[i⊃ti;1]
+             cm←⍸cmethods[;1]∊##.Upper flds[i⊃ti;1]
+             :If ''''∊b
+                 b←⍎b
+             :Else
+                 b←' '(≠⊆⊢)b
+             :EndIf
+             :If type≡'Method'      ⍝ C# methods
+                 :If 0≠≢am ⋄ b~←amethods[am;2]
+                 :EndIf
+                 :If 0≠≢cm ⋄ b,←cmethods[cm;2]
+                 :EndIf
+             :EndIf
+             :If type≡'AMethod'      ⍝ APL methods
+                 b←amethods[am;2],cmethods[cm;2]
+             :EndIf
+             b←∪b~¨' '
+             b~←⊂''
+             :If 0=≢b
+                 fn,←⊂'r←0⍴⊂'''''
+             :Else
+                 fn,←⊂'r←,⊆',⍕'''',¨b,¨''''
+             :EndIf
+         :EndFor
+         am←(~amethods[;1]∊list)⌿amethods
+         cm←(~cmethods[;1]∊list)⌿cmethods
+         ctypes←∪flds[;1]⌿⍨((##.Upper flds[;1])∊am[;1],cm[;1])
+         :If type≡'Method'      ⍝ C# methods
+             :For i :In ⍳≢ctypes
+                 b←(cm[;1]∊⊂##.Upper i⊃ctypes)/cm[;2]
+                 tp←flds[;1 2]⍳(i⊃ctypes)'Type'
+                 fn,←⊂':Case ,Upper''','''',⍨(∊flds[tp;4])~'"'' '
+                 :If 0=≢b←∪b
+                     fn,←⊂'r←0⍴⊂'''''
+                 :Else
+                     fn,←⊂'r←,⊆',⍕'''',¨b,¨''''
+                 :EndIf
+             :EndFor
+         :ElseIf type≡'AMethod'      ⍝ APL methods
+             :For i :In ⍳≢ctypes
+                 b←(cm[;1]∊⊂##.Upper i⊃ctypes)/cm[;2]
+                 b,←(am[;1]∊⊂##.Upper i⊃ctypes)/am[;2]
+                 tp←flds[;1 2]⍳(i⊃ctypes)'Type'
+                 fn,←⊂':Case ,Upper''','''',⍨(∊flds[tp;4])~'"'' '
+                 :If 0=≢b←∪b
+                     fn,←⊂'r←0⍴⊂'''''
+                 :Else
+                     fn,←⊂'r←,⊆',⍕'''',¨b,¨''''
+                 :EndIf
+             :EndFor
+         :EndIf
+         fn,←⊂':Else ⋄ r←0⍴⊂'''''
+         fn,←⊂':EndSelect'
+     :EndIf
+     ('Get',type,'List')CheckDefined #.MJH_WS.⎕FX fn
+ :EndFor

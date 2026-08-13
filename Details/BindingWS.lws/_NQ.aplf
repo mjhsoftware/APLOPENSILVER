@@ -1,0 +1,140 @@
+ {mjh_r}←mjh_la _NQ mjh_ra;mjh_larg;mjh_fn;mjh_m;mjh_index;mjh_ns;mjh_value;mjh_index;mjh_general_namespace;mjh_User;mjh_name;mjh_instance;mjh_inst;mjh_a;mjh_trans;mjh_msg;⎕IO;⎕ML;mjh_i;mjh_serialno;mjh_len;mjh_instance1;mjh_com;mjh_rc;mjh_data;mjh_res2;mjh_transactions;ra
+ ⍝ Emulates ⎕NQ in & - needs index   (eg) Object Method Args
+ ⍝ larg ←→ 2 (see manual) index (for &)
+ ⍝ ra   ←→ Instance Method Args - more comments needed
+ ⍝
+ ⎕IO ⎕ML←1 3
+ mjh_r←''
+ SetNoInterupt 1
+ :Trap 1 debug 0
+     (mjh_larg mjh_index)←mjh_la
+     mjh_com←+/1 2 2×0 1 2=2⌊⌊mjh_larg
+     mjh_ra←⊆mjh_ra
+     mjh_ra,←(0⌈3-≢mjh_ra)⍴⊂''                                        ⍝ Instance Name Data
+     :If (,'#')≡,⍕1⊃mjh_ra
+     :OrIf 0=≢⍕1⊃mjh_ra
+         (1⊃ra)←'qwc_Root'
+     :EndIf
+     (mjh_instance mjh_name)←2↑mjh_ra ⋄ mjh_value←2↓mjh_ra
+     :If 0≠≢mjh_i←⍸'MJH_SNO'⍷mjh_instance
+         mjh_serialno←(i+6)↓mjh_instance
+         mjh_instance←(i-2)↑mjh_instance
+     :Else
+         mjh_User←0 #.MJH_WS.GetUser mjh_index
+         ('Incorrect Instance <',(,⍕mjh_instance),'> Used')⎕SIGNAL 604/⍨9≠mjh_User.⎕NC mjh_instance
+         mjh_inst←⍎'User.',mjh_instance
+         :Trap 6 debug 0 ⋄ mjh_serialno←mjh_inst.SerialNo
+         :Else ⋄ 'Invalid serial number'⎕SIGNAL 604
+         :EndTrap
+     :EndIf
+     (mjh_rc mjh_data)←1 ''
+     :Select mjh_name
+     :Case 'Delete'
+         mjh_rc←1
+         :Trap 6 debug 0
+             :If ⍎'(mjh_index⊃#.MJH_WS.DataBind.Binding).',mjh_instance,'.SerialNo ≡ ''','''',⍨⍕mjh_serialno
+                 (mjh_index⊃#.MJH_WS.DataBind.Binding).⎕EX mjh_instance
+             :EndIf
+         :EndTrap
+         :Trap 6 debug 0
+             :If ⍎'(mjh_index⊃#.MJH_WS.DataBind.Hidden).',mjh_instance,'.SerialNo ≡ ''','''',⍨⍕mjh_serialno
+                 (mjh_index⊃#.MJH_WS.DataBind.Hidden).⎕EX mjh_instance
+             :EndIf
+         :EndTrap
+     :Case 'FullDelete'
+         mjh_rc←1
+         mjh_name←'Delete'
+     :Case 'GetSerialNo'
+         mjh_rc←1
+     :Case 'AddVisual'
+         mjh_rc←1
+     :Case 'SetAccelerator'
+         mjh_rc←2
+     :Else  ⍝ Probably DoRunEvent (ie) qNQ EventMessage  (see descriptions on events)
+         mjh_data←mjh_name
+         :If mjh_la=2
+             :If (⊂mjh_name)∊#.MJH_WS.GetMethodList mjh_instance #.qWG'Type'
+                 name←'RunMethod'
+                 rc←1
+             :ElseIf (⊂mjh_name)∊#.MJH_WS.GetAMethodList mjh_instance #.qWG'Type'
+                 mjh_name←'RunAPLMethod'
+                 mjh_rc←4
+             :ElseIf (⊂name)∊#.MJH_WS.GetEventList mjh_instance #.qWG'Type'  ⍝ Immediate no callback
+                 mjh_name←'RunEvent'
+                 mjh_rc←1
+             :Else
+                 604 ⎕SIGNAL⍨'Invalid Action name <',(,⍕mjh_name),'> for left argument ',,⍕mjh_la
+             :EndIf
+         :ElseIf (⊂mjh_name)∊#.MJH_WS.GetEventList mjh_instance #.qWG'Type'
+             mjh_name←'RunEvent'
+             mjh_rc←0
+         :Else
+             604 ⎕SIGNAL⍨'Invalid Action name <',(,⍕mjh_name),'> for left argument ',,⍕mjh_la
+         :EndIf
+     :EndSelect
+
+     :If 3=⎕NC mjh_fn←'#.MJH_WS.',mjh_data,'_NQ_Pre'  ⍝ rc = 0 = ignore (Pre does work)
+         ⍎'(mjh_rc mjh_value)←',mjh_fn,' mjh_ra'              ⍝      1 = server wait
+     :Else                                    ⍝      2 = server no wait
+         mjh_value←2↓mjh_ra
+         :If 0=⎕NC'mjh_rc'
+             mjh_rc←mjh_name≡'RunMethod'
+         :EndIf
+     :EndIf
+
+     :If mjh_rc∊1 2 3
+         mjh_ns←#.MJH_WS.NewTransferString''
+         mjh_ns.(Instance Action Name SerialNo)←mjh_instance'EnQueue'mjh_name mjh_serialno
+         :If mjh_rc∊1 2
+             :If 6=10|⎕DR mjh_value
+                 mjh_ns.Args←#.MJH_WS.JoinData⍕¨mjh_value
+             :Else
+                 mjh_ns.Args←⍕,mjh_value
+                 :If #.MJH_WS.Numeric mjh_value ⋄ ((mjh_ns.Args='¯')/mjh_ns.Args)←'-'
+                 :EndIf
+             :EndIf
+         :Else ⋄ mjh_ns.Args←mjh_value
+         :EndIf
+     :EndIf
+     :Select ,mjh_rc
+     :Case ,1     ⍝ Server wait - Index is a Global in the namespace, index into sessions
+         mjh_general_namespace←⎕NS''
+         mjh_ns.Trans←mjh_trans←mjh_index #.MJH_WS.SetTransactionLockNQ'qNQ_End'(mjh_general_namespace mjh_index)
+         :If 2=mjh_com
+             mjh_com #.MJH_WS.SendTextAct(mjh_index)(#.MJH_WS.FromTransferString mjh_ns)
+             mjh_index #.MJH_WS.WaitTransNQ mjh_trans
+             mjh_r←mjh_general_namespace.Result
+             mjh_index #.MJH_WS.Unlock mjh_trans
+         :Else
+             mjh_index #.MJH_WS.SendNS mjh_ns
+         :EndIf
+     :Case ,2
+         :If 2=mjh_com
+             mjh_com #.MJH_WS.SendTextAct(mjh_index)(#.MJH_WS.FromTransferString mjh_ns)
+         :Else
+             mjh_index #.MJH_WS.SendNS mjh_ns
+         :EndIf
+         mjh_r←''
+     :Case ,3
+         mjh_res2←mjh_la RunQWCEvent mjh_index mjh_ns
+         mjh_res2←2↑(⊆mjh_res2),⊂''
+         :If 0≠1⊃mjh_res2
+         :AndIf 0≠≢2⊃mjh_res2
+             mjh_res2←(1,mjh_index)_NQ 2⊃mjh_res2
+         :EndIf
+         mjh_index #.MJH_WS.Unlock mjh_ns.Trans
+     :Case ,4
+         mjh_User←#.MJH_GetUser mjh_index
+         mjh_r←⍎'User.',mjh_instance,'.',mjh_data,' mjh_value'
+     :EndSelect
+     :Select mjh_name
+     :CaseList 'RunEvent' 'RunMethod'
+         :If 3=⎕NC mjh_fn←'#.MJH_WS.',mjh_data,'_NQ_Post'
+             ⍎'mjh_r←',mjh_fn,' mjh_r mjh_ra'
+         :EndIf
+     :EndSelect
+     :If mjh_larg=2
+     :AndIf 0=≢mjh_r
+         mjh_r←1
+     :EndIf
+ :EndTrap

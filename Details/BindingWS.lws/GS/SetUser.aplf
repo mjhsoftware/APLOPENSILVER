@@ -1,0 +1,18 @@
+ SetUser rha;id;name;Bloc;msg
+⍝ Sets a 'Browser name' for a particular browser Id
+⍝ sends browser name to global server
+⍝ records browser name within current qWC server
+
+ (id name)←rha
+ Bloc←⍸#.MJH_WS.DataBind.Users[;1]⍳id  ⍝ find the in (index) location in Browser List
+ msg←#.⎕NS''
+ :If Bloc>≢#.MJH_WS.DataBind.Users    ⍝ In another qWC server
+     msg.type←'SU'                      ⍝ Command is for Set User AND return info to correct qWC Server
+ :Else ⍝ In this qwc Server
+     msg.type←'SUNR'                      ⍝ Command is for Set User but dont return info
+     #.MJH_WS.DataBind.Users[Bloc;2]←⊂name
+ :EndIf
+ msg.qid←id                         ⍝ find the main server id ref
+ msg.name←name
+
+ SendMsgWS msg

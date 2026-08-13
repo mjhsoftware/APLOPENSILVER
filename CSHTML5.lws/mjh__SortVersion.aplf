@@ -1,0 +1,28 @@
+ ver mjh__SortVersion ns;inst;fn;a;m;i;b;d;c;olda
+ inst←⍎ns
+ :For fn :In inst.⎕NL ¯3
+     olda←a←rlb¨↓inst.⎕CR fn
+     :If ∨/m←(Upper 11↑¨a)≡¨⊂Upper'⍝∇⍝Version:'
+         :For i :In ⍸m
+             b←11↓i⊃a
+             d←b⍳'⍝'
+             c←d↓b
+             b←rtb rlb(d-1)↑b
+             :If '-'=1↑b
+                 :If ver≥1↑⊃(//)⎕VFI 1↓b ⋄ (i⊃a)←c
+                 :EndIf
+             :ElseIf '-'=¯1↑b
+                 :If ver≤1↑⊃(//)⎕VFI ¯1↓b ⋄ (i⊃a)←c
+                 :EndIf
+             :Else
+                 ((b='-')/b)←' '
+                 b←¯2↑⊃(//)⎕VFI 1↓b
+                 :If (ver≥1⊃b)∧ver≤2⊃b ⋄ (i⊃a)←c
+                 :EndIf
+             :EndIf
+         :EndFor
+     :EndIf
+     :If olda≢a
+         inst.⎕FX a
+     :EndIf
+ :EndFor

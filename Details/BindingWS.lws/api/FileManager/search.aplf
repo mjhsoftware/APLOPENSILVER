@@ -1,0 +1,40 @@
+ r←req search payload;a;evmsg;instance;index;User;inst;rmchars
+  ⍝ evmsg ←→ [1] = instance
+  ⍝          [2] = event
+  ⍝          [3] = Connection Id
+  ⍝          [4] = File name
+  ⍝          [5] = Content_Type
+  ⍝          [6] = File data
+  ⍝
+ r←''
+ rmchars←{⍵↓⍨¯2×13 10≡⎕UCS ¯2↑⍵}
+ instance←rmchars 1⊃payload.Instance.Content
+ index←⊃(//)⎕VFI rmchars 1⊃payload.ConnectionId.Content
+ User←#.MJH_WS.GetUser index
+ inst←#.MJH_WS.GetUserInstance instance
+ :If 0=≢inst.Search
+ :AndIf 0=≢inst.onSearch
+     req.Response.Status←500
+     req.Response.StatusDescription←'Search failed - no callback'
+     req.Response.StatusText←'500 Search failed - no callback'
+     :Return
+ :Else
+     evmsg←⊂instance
+     evmsg,←⊂'Search'
+     evmsg,←index
+     evmsg,←⊂rmchars 1⊃payload.FileData.Filename
+     evmsg,←⊂rmchars 1⊃payload.FileData.Content_Type
+     evmsg,←⊂rmchars 1⊃payload.FileData.Content
+     a←RunQWCEvent(index evmsg)
+     :Trap 8 debug 0
+         :If (,0)≡,1⊃a
+             req.Response.Status←500
+             req.Response.StatusDescription←'Search failed'
+             req.Response.StatusText←'500 Search failed'
+         :Else
+             req.Response.Status←200
+             req.Response.StatusDescription←'Search successful'
+             req.Response.StatusText←'200 Search failed'
+         :EndIf
+     :EndTrap
+ :EndIf

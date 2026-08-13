@@ -1,0 +1,34 @@
+ r←{delims}FromTransferString ns;names;data;n;nsnames;delims;nsn;⎕IO;⎕ML;a
+ ⎕IO ⎕ML←1 3
+ :If 900⌶0 ⋄ delims←'!mjh!'
+ :EndIf
+ nsnames←'Class' 'Instance' 'Name' 'Type' 'Data' 'Index' 'Args' 'Extras' 'Trans' 'Action' 'SerialNo'
+ nsn←'Cl' 'Is' 'Na' 'Ty' 'Da' 'In' 'Ar' 'Ex' 'Tr' 'Ac' 'Se'
+ names←ns.⎕NL-2
+ names/⍨←names∊nsnames
+ data←,¨⍕¨⍎'ns.(',(⍕names),')'
+ ((0=⊃,/⍴¨data)/data)←⊂,''
+ r←nsn[nsnames⍳names],[1.5]data
+ ⍝ Remove empty fields
+ r⌿⍨←0≠≢¨r[;2]
+ :For a :In ⍸,'#'=↑¨r[;2]
+     :If a≤≢r
+         r[a;2]←⊂FullNameToCSharp 2⊃r[a;]
+     :EndIf
+ :EndFor
+ ⍝ Class    ←→ Class name
+ ⍝ Instance ←→ Instance Name
+ ⍝ Name     ←→ Name of data item
+ ⍝ Type     ←→ Type of data (String Int32 etc)
+ ⍝ Data     ←→ Data value(s)
+ ⍝ Index    ←→ Index of Data into full array
+ ⍝ Args     ←→
+ ⍝ Extras   ←→
+ ⍝ Trans    ←→ Transaction number Cno or Sno
+ ⍝ Action   ←→ Action required,
+ ⍝             ''       = Update
+ ⍝             'Create' = Create object (qWC)
+ ⍝ SerialNo ←→ Serial number of object
+ ⍝
+ r←∊r,⊂delims
+ r↓⍨←-≢delims

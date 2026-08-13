@@ -1,0 +1,23 @@
+ BuildPropType(classes fields);fn;i;m;cls;fna;cl;fl;ty
+ cls←∪fields[;1]
+ fn←⊆'r←GetPropType ra;class;name;m' 'ra←,⊆ra'
+ fn,←⊆':If 1=≢ra ⋄ class name←2⍴ra' ':Else ⋄ class name←ra' ':EndIf'
+ fn,←⊆':Select class'
+ fn,←⊆':Case ''',∘¨cls,¨''' ⋄ r←GetPropType_',∘¨cls,¨⊂' name'
+ fn,←⊆':EndSelect'
+ 'GetPropType'CheckDefined #.MJH_WS.⎕FX fn
+
+ :For i :In ⍳≢cls
+     cl←i⊃cls
+     fna←⊆'r←GetPropType_',cl,' name;fl;ty;ind'
+     m←fields[;1]∊⊂cl
+     m∧←~'V'∊¨fields[;5]
+     fl←⍕'''',¨(m/fields[;2]),¨''''
+     fna,←⊆'fl←',(1+fl='''')/fl
+     fn,←⊆'ind←fl⍳⊂name'
+     fn,←⊆':If 1≠≢ind ⋄ 604 ⎕SIGNAL⍨''Invalid class/name combination ''',cl,',⍕name'
+     fn,←⊆':EndIf'
+     ty←⍕'''',¨(m/fields[;3]),¨''''
+     fn,←⊆'r←ind⊃ty'
+     ('GetPropType_',class)CheckDefined #.MJH_WS.⎕FX fna
+ :EndFor

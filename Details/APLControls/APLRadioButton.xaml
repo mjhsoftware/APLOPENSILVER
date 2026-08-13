@@ -1,0 +1,11 @@
+﻿<StackPanel x:Class="APLControls.APLRadioButton"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+	Height="{Binding Height}" Width="{Binding Width}" Margin="{Binding Margin}" Canvas.ZIndex="{Binding ZIndex}"
+    Background="{Binding BCol,Converter={StaticResource APLColorConverter}}" ClipToBounds="true"  
+	Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" >
+
+	<RadioButton HorizontalAlignment="Left" VerticalAlignment="Center" GroupName="{Binding GroupName}" />
+	<TextBlock Text="{Binding Caption}" HorizontalAlignment="Left" VerticalAlignment="Center" 
+               Foreground="{Binding FCol,Converter={StaticResource APLColorConverter}}" />
+</StackPanel>

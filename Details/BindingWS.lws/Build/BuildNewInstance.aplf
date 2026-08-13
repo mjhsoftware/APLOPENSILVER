@@ -1,0 +1,69 @@
+  BuildNewInstance(classes flds);fn;i;m;j;mode;t;value;default;class;fna;listj;mf
+ ⍝ classes ←→ classname mode                           ⍝ Class definitions
+ ⍝ flds    ←→ class fieldname type default mode ObjProp
+ ⍝
+ class mode←↓[1]classes[;⍳2]
+ fn←⊂'{r}←index NewInstance ra;ns;⎕IO;⎕ML;instance;class;mode;ns;Parent;Name;inst'
+ fn,←⊂'⍝ Creates a New Instance of a Class in index '
+ fn,←⊂'⍝ ra ←→ Instance Instance ''M'' ⍝ Class defaults to Instance, Mode defaults to ''M'''
+ fn,←⊂'⍝       Instance Class    ''M'''
+ fn,←⊂'⍝       Instance Class    Mode'
+ fn,←⊂'⍝ '
+ fn,←⊂'⎕IO ⎕ML←1 3'
+ fn,←⊂'ra←,⊆ra ⍝ Instance [class [mode]]'
+ fn,←⊆':Select ≢ra' ':Case 1' 'ra,←ra,⊂GetClassMode ra'
+ fn,←⊆':Case 2' 'ra,←⊂GetClassMode (2⊃ra)' ':EndSelect'
+ fn,←⊆'(instance class mode)←3↑ra'
+ fn,←⊆'inst←FullNameToCSharp instance'
+ fn,←⊂'index MaintainUser inst'
+ fn,←⊆'{}2 #.qNQ instance''Delete'''
+ fn,←⊂':If ''S''∊mode'
+ fn,←⊂':Hold ''Binding0'''
+ fn,←':if 0=≢#.MJH_WS.DataBind.Binding0' '#.MJH_WS.DataBind.Binding0←,⊂⎕ns ''''' ':EndIf'
+ fn,←⊂'ns←1⊃#.MJH_WS.DataBind.Binding0'
+
+ fn,←⊆':Trap 0'
+ fn,←⊂'⍎''ns.'',inst,''←⎕new MJH_Class_'',class,''('''''',inst,'''''''','' (-|index))'''
+ fn,←⊆':Else' ('604 ⎕signal⍨''Invalid class <'',class,''>''') ':EndTrap'
+
+ fn,←⊂'⍎''Parent Name←ns.'',inst,'' GetValue ''''MJH_Parent'''' ''''MJH_Instance'''''''
+ fn,←⊂'(1⊃#.MJH_WS.DataBind.Binding0)←ns'
+ fn,←⊂':EndHold'
+ fn,←⊂':EndIf'
+ fn,←⊂':If ''M''∊mode'
+ fn,←⊂':Hold ''Binding'',⍕index'
+ fn,←⊂':if ''MJH_''≡4↑inst'
+ fn,←⊂'ns←index⊃#.MJH_WS.DataBind.Hidden'
+
+ fn,←⊆':Trap 0'
+ fn,←⊆'⍎''ns.'',inst,''←⎕new MJH_Class_'',class,''('''''',instance,'''''''','' (|index))'''
+ fn,←⊆':Else' ('604 ⎕signal⍨''Invalid class <'',class,''>''') ':EndTrap'
+
+ fn,←⊂'⍎''(Parent Name)←ns.'',inst,'' GetValue ''''MJH_Parent'''' ''''MJH_Instance'''''''
+ fn,←⊂'(index⊃#.MJH_WS.DataBind.Hidden)←ns'
+ fn,←⊂':Else'
+ fn,←⊂'ns←index⊃#.MJH_WS.DataBind.Binding'
+
+ fn,←⊆':Trap 0'
+ fn,←⊂'⍎''ns.'',inst,''←⎕new MJH_Class_'',class,''('''''',instance,'''''''','' (|index))'''
+ fn,←⊆':Else' ('604 ⎕signal⍨''Invalid class <'',class,''>''') ':EndTrap'
+
+ fn,←⊂'⍎''(Parent Name)←ns.'',inst,'' GetValue ''''MJH_Parent'''' ''''MJH_Instance'''''''
+ fn,←⊂'(index⊃#.MJH_WS.DataBind.Binding)←ns'
+ fn,←⊂':EndIf'
+ fn,←⊂':EndHold'
+ fn,←⊂'instance RunLoaded index   ⍝⍝ Run here to initialize but not run ChangeValue, rerun when control is loaded and rendered (qWC_EndCreateContinue1)'
+⍝ fn,←⊆'⍎''r←⎕new MJH_Class_'',class,''('''''',instance,'''''''','' ((1-2×''''S''''∊mode)×|index))'''
+⍝ fn,←⊆'r.(MJH_Parent MJH_Instance)←instance.(Parent MJH_Instance)'
+⍝ fn,←⊆'⍎''(Parent Name)←r''GetValue''''MJH_Parent'''' ''''MJH_Instance '''''''
+⍝ fn,←⊆'r RunLoaded index   ⍝⍝ Run here to initialize but not run ChangeValue, rerun when control is loaded and rendered (qWC_EndCreateContinue1)'
+
+ fn,←⊆':EndIf'
+
+ 'NewInstance'CheckDefined #.MJH_WS.⎕FX fn
+
+ fna←⊂'GetClassMode class'
+ fna,←⊂'r←',⍕'''',¨class,¨''''
+ fna,←⊂'r←(r⍳⊂class)⊃',⍕'''',¨mode,¨''''
+
+ 'GetClassMode'CheckDefined #.MJH_WS.⎕FX fna

@@ -1,0 +1,5 @@
+ r←LongIndex (index type)
+ ⍝ Returns the index into the longer variables such as Common.Connections
+ ⍝ index ←→ User index
+ ⍝ type  ←→ Server Type, Q=1, Direct=2
+ r←(2×index)-2|type

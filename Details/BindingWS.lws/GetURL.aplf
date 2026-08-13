@@ -1,0 +1,5 @@
+ r←{la} GetURL name;⎕io
+⍝ Gets URL from qWC page
+⍝
+ ⎕io←1
+ r = 1⊃URLS,⊆'';

@@ -1,0 +1,12 @@
+ r←{con}ConnectionName in;⎕IO
+ ⍝ index ←→ Connection Index
+ ⍝
+ ⎕IO←1
+ :If in>⌈.5×≢Common.Connections       ⍝ If new (in is new index, one greater than list)
+     'Session does not exist for Index ',⍕in ⍝ If found, report err
+     ⎕TRAP←0 'S' ⋄ ∘∘∘            ⍝ and stop
+ :Else
+     :If 900⌶0 ⋄ con←1
+     :EndIf
+     r←⊃Common.Connections[con+¯2+2×in]  ⍝ Get name from list
+ :EndIf

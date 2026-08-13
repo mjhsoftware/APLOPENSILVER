@@ -1,0 +1,19 @@
+ r←getJS;a;b;text;ptext;c;d;ind
+ a←⍳¨5 16 13 3
+ r←⎕NS¨(⍴∊a)⍴⊂''
+ b←0 10 110 119+a
+ r.id←⊃,/b
+ text←'Group'∘,¨'ABCDE'
+ ptext←(≢text)⍴⊂⊂'null'
+ text,←'Algeria' 'Armenia' 'Bangladesh' 'Cuba' 'Denmark' 'Egypt'
+ text,←'Finland' 'India' 'Malaysia' 'New Zealand' 'Norway'
+ text,←'Poland' 'Romania' 'Singapore' 'Thailand' 'Ukraine'
+ d←4 2 3 3 4
+ ptext,←⍕¨d/⍳5
+ text,←c←⊃,/d↑¨⊂'First Place' 'Second Place' 'Third Place' 'Fourth Place'
+ d←(⍳13),10+⍳3
+ ptext,←⍕¨10+(⍳13),10+⍳3
+ r.text←text
+ r.parentId←ptext
+⍝ ind←⍸37⍴0 0 0 1
+⍝ r[ind].att←⊂'class="e-separator"'

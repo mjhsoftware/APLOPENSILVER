@@ -1,0 +1,11 @@
+ r←Get_GUIObject_0 am
+⍝ Get GUIObject only properties
+ :Access Public Instance
+ r←⍎'_',am.Name
+ :If 0≠≢r
+     :If 'I'=1↑r.HowSet
+         r←r.GUIObjValue
+     :Else
+         r←r.GUIObjName
+     :EndIf
+ :EndIf

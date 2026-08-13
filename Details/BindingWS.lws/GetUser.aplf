@@ -1,0 +1,60 @@
+ {r}←{vars}GetUser id;a;n;newns;ns;nh;nhc;index;⎕IO
+⍝ Gets User namespace (threaded server equivalent to #)
+⍝ id     ←→ If character then id logged in as recorded in DataBind.Users
+⍝           If numeric then the index into the DataBind.Users
+⍝ {vars} ←→ default is 1
+⍝           1 = define vars (excl MJH_) and return User (incl MJH_)
+⍝           0 = Do NOT define vars, only return User (incl MJH_)
+⍝
+ ⎕IO←1
+      :If 900⌶0 ⋄ vars←1
+     :EndIf
+     r←⎕NS''
+     :If ' '=1↑0⍴id
+         index←#.MJH_WS.DataBind.Users[;2]⍳⊂id   ⍝ User Id when logged in
+     :Else
+         index←id
+     :EndIf
+     :If ~index∊¯1 0,⍳≢#.MJH_WS.DataBind.Users
+         ('Invalid User <',(⍕id),'> requested')⎕SIGNAL 604
+     :EndIf
+     r.(_Index _Id)←index id
+     :Select ⍬⍴id
+     :Case ¯1
+         r←#
+     :Case 0
+         nh←⊂0⍴''
+         r←⎕NS''
+         r._Index←0
+     :Else
+         :If 0≠≢a←(|index)⊃#.MJH_WS.DataBind.Binding
+         :AndIf 0≠≢n←⍕a.⎕NL-9.1 9.2
+             ⍎'r.(',n,')←a.(',n,')'
+             ⍎'r.(',n,')._Index←⍬⍴index'
+         :Else
+             r←⎕NS''
+             r._Index←⍬⍴index
+         :EndIf
+         nh←0⍴⊂''
+         :If 0≠≢a←(|index)⊃#.MJH_WS.DataBind.Hidden
+         :AndIf 0≠≢nh←a.⎕NL-9.1 9.2
+             nhc←⍕nh
+             ⍎'r.(',nhc,')←a.(',nhc,')'
+             ⍎'r.(',nhc,')._Index←⍬⍴index'
+         :EndIf
+     :EndSelect
+     :If 0≠≢a←1⊃#.MJH_WS.DataBind.Binding0
+     :AndIf 0≠≢n←⍕a.⎕NL-9.1 9.2
+         ⍎'r.(',n,')←a.(',n,')'
+         ⍎'r.(',n,')._Index←⍬⍴index'
+     :EndIf
+     :If vars=1
+         n←r.⎕NL-9.1 9.2
+         n~←nh
+         :If 0≠≢n
+             newns←1⊃¯1↑(2⍴⊂#),⎕RSI
+             n←⍕n
+             ⍎'newns.(',n,')←r.(',n,')'
+         :EndIf
+     :EndIf
+     r.⎕DF'Root'

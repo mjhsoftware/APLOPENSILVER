@@ -1,0 +1,4 @@
+ RunEvent(index handler data)
+ #.MJH_WS.⎕shadow 'MJH_HandlerIndex'
+ #.MJH_WS.MJH_HandlerIndex←⍬⍴index
+ index RunHandler handler(data.Name data)

@@ -1,0 +1,12 @@
+ r←SetPosnRoot(name value);coord
+ ⍝:If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ ⍝:Else ⋄ coord←Coord
+ ⍝:EndIf
+ ⍝:Select coord
+ ⍝:Case 'Prop'
+ ⍝    r←0 0
+ ⍝:Case 'Pixel'
+ ⍝    r←0 0
+ ⍝:EndSelect
+r←_Posn←0 0
+_Posn_Default←0

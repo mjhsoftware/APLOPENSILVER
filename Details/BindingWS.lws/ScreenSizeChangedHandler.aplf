@@ -1,0 +1,12 @@
+ la ScreenSizeChangedHandler(inst parent new old);delay;index
+ ⍝ Handler for ScreenSizeChanged and SizeChanged handlers- to ensure a final call after last resize
+ ⍝ Not all SizeChanged events are acted on but there must be a final one AFTER reszizing has finished
+ ⍝
+ (delay index)←la
+ inst.MJH_SizeRun←1         ⍝ Sets run indicator to prevent other callbacks being submitted
+ index ScreenSizeChangedDo inst parent new old
+
+ ⎕DL delay
+ inst.MJH_SizeRun←0         ⍝ Returns to normal
+ (new old)←inst.(ScreenSize MJH_Size)
+ index ScreenSizeChangedDo inst parent new old

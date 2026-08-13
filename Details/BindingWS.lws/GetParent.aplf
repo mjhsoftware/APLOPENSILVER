@@ -1,0 +1,5 @@
+ r←GetParent instance;⎕io
+ ⎕io←1
+ :If ¯1≠r←¯1+⌈/0,⍸instance='.' ⋄ r←r↑instance
+ :Else ⋄ r←,'#'
+ :EndIf

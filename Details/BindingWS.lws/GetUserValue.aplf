@@ -1,0 +1,42 @@
+ r←name GetUserValue id;a;n;newns;ns;nh;nhc;index;⎕IO
+⍝ Gets namespace named from User
+⍝ id   ←→ If character then id logged in as recorded in DataBind.Users
+⍝         If numeric then the index into the DataBind.Users
+⍝ name ←→ Full path and name of namespace
+⍝         Such that r is the namespace from User named in name
+⍝
+ ⎕IO←1
+ :If ' '=1↑0⍴id
+     index←#.MJH_WS.DataBind.Users[;2]⍳⊂id   ⍝ User Id when logged in
+ :Else
+     index←id
+ :EndIf
+ :If ~index∊¯1 0,⍳≢#.MJH_WS.DataBind.Users
+     ('Invalid User <',(⍕id),'> requested')⎕SIGNAL 604
+ :EndIf
+ name←(2×'#'=1↑name)↓name
+ :Select ⍬⍴id
+ :Case ¯1
+     ⍎'r←#.',name
+     :Return
+ :Case 0
+     r←⎕NS''
+     :Return
+ :Else
+     :If 0≠≢r←(|index)⊃#.MJH_WS.DataBind.Binding
+     :AndIf 0≠r.⎕NC name
+         ⍎'r←r.',name
+         :Return
+     :EndIf
+     :If 0≠≢r←(|index)⊃#.MJH_WS.DataBind.Hidden
+     :AndIf 0≠r.⎕NC name
+         ⍎'r←r.',name
+         :Return
+     :EndIf
+ :EndSelect
+ :If 0≠≢r←1⊃#.MJH_WS.DataBind.Binding0
+ :AndIf 0≠r.⎕NC name
+     ⍎'r←r.',name
+     :Return
+ :EndIf
+ r←⎕NS''

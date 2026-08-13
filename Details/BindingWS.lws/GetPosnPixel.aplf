@@ -1,0 +1,130 @@
+ r←GetPosnPixel name;sz;p;type;titlesz;resize
+ resize←0
+ :Select type←GetType MJH_Instance
+ :Case 'MJH_MinForm'
+     r←0 0
+ :CaseList 'Form' 'SubForm'
+     titlesz←2↑GetTitleSize''
+     sz←GetSize Parent
+     :Select ⍬⍴State
+     :Case 0   ⍝ Normal
+         :If _Posn_Default
+             r←⌊0.5+titlesz+0.5×sz-GetSize _Name
+             resize←1
+         :Else
+             :Trap 2 debug 0
+                 r←_Posn
+             :Else
+                 r←⌊0.5+titlesz+0.5×sz-GetSize _Name
+                 resize←1
+             :EndTrap
+         :EndIf
+         _LastPosn←r
+     :Case 1  ⍝  Minimized
+         :If _Posn_Default
+             r←⌊0.5+titlesz+0.5×sz-GetSizeBtn _Name
+             resize←1
+         :Else
+             :Trap 2 debug 0
+                 r←_Posn
+             :Else
+                 r←⌊0.5+titlesz+0.5×sz-GetSizeBtn _Name
+                 resize←1
+             :EndTrap
+         :EndIf
+     :Case 2    ⍝ Maximized
+         r←titlesz
+     :Case 3    ⍝ Full Page
+         r←titlesz
+     :Case 4
+         r←0 0
+     :EndSelect
+     :If resize
+         p←⌽r-titlesz
+         :If p≢2↑_Margin
+             (2↑Margin)←p
+         :EndIf
+     :EndIf
+ :Case 'StatusBar'
+     :If _Posn_Default
+         sz←GetSize Parent
+         :Select Align
+         :Case 'Top'
+             r←0 0
+         :CaseList 'Bottom' 'None'
+             r←2↑1⊃sz-GetSize Name
+         :Case 'Left'
+             r←0 0
+         :Case 'Right'
+             r←¯2↑2⊃sz-GetSize Name
+         :EndSelect
+         resize←1
+    :Else
+         :Trap 2 debug 0
+             r←_Posn
+             resize←0
+         :Else
+             sz←GetSize Parent
+             :Select Align
+             :Case 'Top'
+                 r←0 0
+             :CaseList 'Bottom' 'None'
+                 r←2↑1⊃sz-GetSize Name
+             :Case 'Left'
+                 r←0 0
+             :Case 'Right'
+                 r←¯2↑2⊃sz-GetSize Name
+             :EndSelect
+             resize←1
+         :EndTrap
+     :EndIf
+     :If resize
+         p←⌽r-titlesz←2↑GetTitleSize''
+         :If p≢2↑_Margin
+             (2↑Margin)←p
+         :EndIf
+     :EndIf
+ :Case 'ProgressBar'
+     :If _Posn_Default
+         sz←GetSize Parent
+         r←⌊0.5+0.5×sz-GetSize _Name
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             r←_Posn
+             resize←0
+         :Else
+             sz←GetSize Parent
+             r←⌊0.5+0.5×sz-GetSize _Name
+             resize←1
+         :EndTrap
+     :EndIf
+     :If resize
+         p←⌽r-titlesz←2↑GetTitleSize''
+         :If p≢2↑_Margin
+             (2↑Margin)←p
+         :EndIf
+     :EndIf
+ :Else
+     titlesz←GetTitleSize''
+     :If _Posn_Default
+         sz←GetSize Parent
+         r←⌊0.5+0.5×sz-GetSize Name
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             r←_Posn
+             resize←0
+         :Else
+             sz←GetSize Parent
+             r←⌊0.5+0.5×sz-GetSize Name
+             resize←1
+         :EndTrap
+     :EndIf
+     :If resize
+         p←⌽r
+         :If p≢2↑_Margin
+             (2↑Margin)←p
+         :EndIf
+     :EndIf
+ :EndSelect

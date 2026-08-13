@@ -1,0 +1,16 @@
+ {comline}SendTextAct(index text);con;i;server;⎕ML;⎕IO
+ ⍝ Sends actual text
+ ⍝
+ ⎕IO ⎕ML←1
+ :If ∨/' '≠text
+    :If 900⌶0 ⋄ comline←1
+    :EndIf
+    :Trap 5 debug 0
+        con←⊃#.MJH_WS.Common.Connections[comline+¯2+2×index]  ⍝ Connection for the client
+        {}#.MJH_WS.Server.Send con(text 1 1)                  ⍝ Send data over link
+    :Else
+        '? Error sending [SendTextAct]' con text
+    :EndTrap
+⍝   ⎕DL 0
+ :EndIf
+ ⍝ c mjh 18May2017

@@ -1,0 +1,5 @@
+r←GetTempDir
+⍝ Returns a temporary directory for user files
+⍝ r ←→ directory name excluding the trailing /
+⍝
+r←739⌶0

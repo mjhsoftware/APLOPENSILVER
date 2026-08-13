@@ -1,0 +1,22 @@
+ r←GetMSizeY name;coord
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :Trap  2 debug 0
+         r←⍎'_',name
+     :Else
+         r←40
+     :EndTrap
+     r←0.01×⌊0.5+10000×r÷1⊃_Size
+ :Case 'Pixel'
+     :Trap  2 debug 0
+         r←⍎'_',name
+     :Else
+         r←40
+     :EndTrap
+ :EndSelect
+ :If (⊂name)∊⊆'CellWidths'
+     r←,r
+ :EndIf

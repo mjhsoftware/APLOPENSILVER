@@ -1,0 +1,10 @@
+ r←dsdata qWC_End(ns instance class index data loaded);User;dataclass;load;inst;trans;serial
+ dataclass←class,'_Data'
+ index #.MJH_WS.NewInstance(,instance)dataclass'M'
+ serial←2 #.qNQ instance'GetSerialNo'
+ User←0 #.MJH_WS.GetUser index
+ inst←⍎'User.',instance
+ inst._RefreshSet'SerialNo'
+ inst.SerialNo←serial
+ index WaitForLoad instance
+ r←User qWC_CreateContinue1 ns instance class index data

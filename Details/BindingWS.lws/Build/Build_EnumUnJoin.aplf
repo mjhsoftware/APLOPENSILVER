@@ -1,0 +1,11 @@
+ r←{la} Build_EnumUnJoin ra;enum;evals;elseif;i
+ :if 900⌶0 ⋄ la←'s'
+ :endif
+ r←0⍴⊂''
+ (enum evals)←ra
+ elseif←'if'
+ :for i :in ⍳≢enum
+ r,←⊆elseif,' (',la,'.Equals(''',(i⊃enum),''')) res = ',(i⊃evals),';'
+ elseif←'else if'
+ :endfor
+ r,←⊆'else res = ',(1⊃evals),';'

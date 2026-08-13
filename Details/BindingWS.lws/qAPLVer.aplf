@@ -1,0 +1,6 @@
+ r←qAPLVer;⎕io;⎕ml
+ ⍝ Returns Operating system version
+ ⍝ r ←→ "Windows" 64 or similar
+ ⍝
+ ⎕io ⎕ml←1 3
+ r←⊃(//)⎕VFI r/⍨2>+\'.'=r←2⊃'.'⎕WG'APLVersion'

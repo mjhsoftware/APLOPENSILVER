@@ -1,0 +1,17 @@
+ r←dt ra
+ ⍝ Data Type
+ ⍝ S ←→ 0 String
+ ⍝ B ←→ 1 Boolean
+ ⍝ U ←→ 2 Unknown
+ ⍝ I ←→ 3 Integer
+ ⍝ U ←→ 4 Unknown
+ ⍝ D ←← 5 Decimal
+ ⍝ E ←→ 6 Enclosed
+ ⍝ L ←→ 7 Large Decimal
+ ⍝ U ←→ 8 Unknown
+ ⍝ C ←→ 9 Complex
+ r←'SBUIUDELUC'⊃⍨⎕IO+10⊤⎕DR ra
+ :If r='E' ⋄ r←'SV'
+ :Else
+     r←2↑r,((r≠'S')×1<≢ra)/'V'
+ :EndIf

@@ -1,0 +1,28 @@
+ ModifyObjectFiles larg;bd;nm;file;full;nfile;a;i;⎕IO;f;b;c;type;basedon;a2;c2;d;j;n;apltype
+ ⍝ abc
+ ⎕IO←1
+ basedon←5⊃larg
+ bd←##.Build.MJHProperties⊃⍨2,(1⊃##.Build.MJHProperties)⍳⊂'MJHBaseDir'
+ nm←##.Build.MJHProperties⊃⍨2,(1⊃##.Build.MJHProperties)⍳⊂'MJHName'
+ ⍝ Process Tip for APLControls *.xaml.cs files (does all not selective on Tip - possibly needs refining later)
+ :For file :In ##.GetFiles bd,nm,'/Working/APLControls/*.xaml.cs'
+     f←1⊃full←⎕NGET 1,⍨⊂bd,nm,'/Working/APLControls/',file
+     nfile←##.Upper¨f~¨⊂⎕UCS 9 32
+     a←'PUBLICPARTIALCLASS'
+     :If 0≠≢i←⍸,a∘≡¨(≢a)↑¨nfile
+         :If 1=≢i
+             f←(f↑⍨i+1),(⊆'public object MJH_ToolTipInstance {get;set;}  // ToolTip object for diosplay'),f↓⍨i+1
+             (1⊃full)←f
+             full ⎕NPUT 1,⍨⊂bd,nm,'/Working/APLControls/',file
+         :EndIf
+     :EndIf
+ :EndFor
+
+ :For file :In ##.GetFiles bd,nm,'/Working/DataBinding/*_Object.cs'
+     file,⍨←bd,nm,'/Working/DataBinding/'
+     type←3↓(-≢'_Object.cs')↓1⊃¯1↑(~file∊'\/')⊆file
+     apltype←⊃(basedon[;3],⊂'')[basedon[;2]⍳⊂'qwc',type]
+     InsertProperty (⊂file),InsertFont apltype
+     InsertProperty (⊂file),InsertHint apltype
+     InsertProperty (⊂file),InsertTip apltype
+ :EndFor

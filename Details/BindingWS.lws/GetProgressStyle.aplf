@@ -1,0 +1,7 @@
+ r←GetProgressStyle name
+ :trap 0
+  r←_ProgressStyle
+  
+:Else
+  r←'Normal'  
+:Endtrap

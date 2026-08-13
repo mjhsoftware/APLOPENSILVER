@@ -1,0 +1,7 @@
+﻿<Grid x:Class="APLControls.APLDQ_Class"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+
+			Opacity="{Binding Opacity}" Background="{Binding BCol,Converter={StaticResource APLColorConverter}}" 
+			Canvas.ZIndex="{Binding ZIndex}" Visibility="{Binding Visibility}" >
+</Grid>	

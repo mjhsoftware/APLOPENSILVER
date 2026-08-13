@@ -1,0 +1,1310 @@
+ r←qwc UpdateXamlCS(WSDir dir data);files;⎕IO;⎕ML;names;db;lib;libs;n;classes;s;a;b;m1;m2;m3;c;filename;file;h;comments;j;elseif;fields;type;szfile;cla;flds;value;val;x;sd;clelseif;valuenot;default;top;dc;dcs;obj;ni;dcxt;p;q;qi;nsz;class;fm;objname;bases;base;text;csfiles;instances;namespace;inst;dfile;ns;basedon;bo;boi;cl;basedonf;bcl;nf;ex;chg;chgi;chgs;chge;chgind;psndind;typ;att;attvars;atti;ma;ips;events;eventvars;eventsi;me;snd;rcv;sndi;sndvars;d;psnd;psndvars;psndi;ms;sz;fn;cls;instancevals;y;diff;di;dind;AllColon;iind;nongui;extra;evowner;eventowner;evi;insti;list;e;et;jsfiles;jsfile;usestyle;eventobjs;eventobjvars;eventobjsi;evmask;ind;types;i;m;cssfile;ix;xfn;file2;in;methods;methvars;methi;appname;part;fi;isEJ1;isEJ2;slow;jscustom;ifboth;amethods;cmethods;a1;a2;cp;ab;abi;cx;cxif;edition;rank;af;ftype;fl;async;ejs;ecss;basedir;name;fullfont;fullfamily;dir2;DLTB;uri;idx;f2;f3;hf;pf;destroy;destroyi;ondestroy0;ondestroy;fx;f
+ ⍝ Update .xaml.cs files
+ ⍝ data ←→ Content of databinding.txt
+ ⍝ dir  ←→ Directory of project
+ ⍝
+ ⍝ :QWC                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ⍝ Indicates using ⎕wc emulation
+ ⍝               ⍝ MainPage : Page
+ ⍝ :Class <DataClass> <CMode> <Container Property>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ⍝ Class definitions
+ ⍝ :Instance <Instance> [<DataClass>]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ⍝ Instances of classes created
+ ⍝ :Field has two forms (and can be omitted after :Class or :Instance
+ ⍝ After :Instance, defines values as below
+ ⍝ :Field fldname fldvalue
+ ⍝ After :Class defines a field in the class as below
+ ⍝ :Field <Property><Type><Default><FMode>[<Object:Property>]
+ ⍝ Field definitions (:Field can be omitted as it is default)
+ ⍝ <XamlClass> ←→ Class defined in the xaml
+ ⍝ <Name>      ←→ Object name via x:Name
+ ⍝ <DataClass> ←→ Data class used in Data Binding
+ ⍝ <Instance>  ←→ Instance of a DataClass
+ ⍝ <CMode>     ←→ Class/Instance Mode, One of
+ ⍝ <IMode>        S = Single shared by All
+ ⍝                M = Multiple, one copy per browser connection
+ ⍝                G = Grouped, same copy per group of browser connections [** Still to be implemented **]           ,
+ ⍝ <Property>  ←→ Property name
+ ⍝ <Type>      ←→ .Net or C# type
+ ⍝ <Default>   ←→ Default value, strings in ""
+ ⍝ <FMode>     ←→ Binding Mode, combinations of
+ ⍝                A = Only APL (like Data)
+ ⍝                B = Binding both ways, updates both sides
+ ⍝                C = Constant property - cannot bind, does not change after initialisation
+ ⍝                D = Derived
+ ⍝                G = Grid data (applies to <> and <,> only)
+ ⍝                K = Keep so bypasses laundering process)
+ ⍝                I = Inherited
+ ⍝                N = Non-Gui
+ ⍝                O =
+ ⍝                P = Private
+ ⍝                R = Report (event access data)
+ ⍝                S = Binding updates Source only, (ie) Data end / APL end
+ ⍝                T = Binding updates Target only, (ie) GUI end  / Browser end
+ ⍝                V = Only exists on Server, used for DataBinding of ObservableCollections
+ ⍝                X = Always run if set, even if data not changed
+ ⍝                W = Paged data (has to be <,>
+ ⍝                Y = No transfer Server/Browser but onChange logic runs in both
+ ⍝                Z = Force an onPropertyChange at class instantiation
+ ⍝
+ ⍝ <Object:Property> ←→ Object name and Property used to update witht the data when data binding fails
+ ⍝                      If object name is C#, then property is C# property
+ ⍝                      One entry means the class.cs is created
+ ⍝ :Event {Return/NotReturn} {Always/NotAlways} APLEvent C#Event EventArgs
+ ⍝        Return    = Make call to APL callback and pass result back to browser callback
+ ⍝                    Return can have : and function to fun after main callback
+ ⍝                    eg: Return:SetCell (SetCell needs to have same signature)
+ ⍝       *NotReturn = Opposite to Return, so calls APL callback and no feedback
+ ⍝        Always    = Always call system callbacks even if APL Callback set
+ ⍝       *NotAlways = Only call if APL Callback set
+ ⍝       Defaults: NotReturn NotAlways
+ ⍝ :EventObj APLEvent
+ ⍝ :EventOwner APLEvent C#Class LinkName [qwcName]
+ ⍝ :EventOwner Select APLMenuBar MenuBar [MenuBar]  (or same as LinkNaame)
+ ⍝ :Method Name APLfn C#prog,    Name is replicated for missing names
+ ⍝ :BasedOn  APLClass  C#Class  (arg passed to c#Class construnctor)   (current class s based on another class)
+ ⍝ :Destroy javascript function called on UnderlyingInstance (ie) destroy()
+ ⍝
+ ⎕IO ⎕ML←1 3
+ DLTB←{W←⍵ ⋄ W↓⍨←+/∧\W=' ' ⋄ W↓⍨←-+/∧\⌽W=' ' ⋄ W}
+ r←'? No classes, instances or fields defined in databinding.txt'
+ async←'MJHAsync'##.PickSafe MJHProperties
+ top←' .'~⍨'MJHMain'##.PickSafe MJHProperties
+ top,←'MainPage'/⍨0=≢top                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ⍝ Set default Top/Main class to MainPage if not given
+ bases←0 2⍴⊂''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ⍝ XamlClass BaseCase   [App : Application] [MainPage : Page]
+ n←,'MJHBase'##.PickSafe MJHProperties
+ n←(' '≠n)⊆n
+ :For ni :In ⍳≢n
+     :If ~':'∊dcxt←ni⊃n
+     :OrIf 2≠≢dcxt←(':'≠dcxt)⊆dcxt
+         '? Invalid Base in properties.txt ',⍕n
+     :Else
+         bases⍪←dcxt
+     :EndIf
+ :EndFor
+ instances←1 3⍴'WSInternals' 'WSInternals' 'MN'
+ extra←≢instances
+ instancevals←0 3⍴⊂''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ⍝ Instance FldName FldValue
+ insti←':Instance '##.Prefix data
+ :For ni :In insti
+     dcxt←dcxt⊆⍨' '≠dcxt←(ni⊃data)↓⍨≢':Instance '
+     :Select ≢dcxt
+     :Case 1 ⋄ instances,[1]←dcxt,dcxt,⊂''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ⍝ <Instance> <DataClass> <IMode>
+     :Case 2 ⋄ instances,[1]←dcxt,⊂''
+     :Case 3 ⋄ instances,[1]←dcxt
+     :Else ⋄ r←'? Invalid Instance statement : ',ni⊃data
+     :EndSelect
+ :EndFor
+ AllColon←⍸⊃,/':'=1↑¨data                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ⍝ Locate each : keyword
+ AllColon,←1+≢data
+ y←AllColon⍳insti                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ⍝ Position of each :Instance
+ diff←¯1+-/AllColon[y∘.+1 0]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ⍝ Number of value fields
+ :For d :In ⍸diff≠0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ⍝ Instance where there are some value fields
+     :For di :In dind←1+(AllColon[d⊃y]-1)+⍳d⊃diff
+         :If 0≠≢dcxt←Enc di⊃data
+             :If 2≠≢dcxt ⋄ 'Invalid Instance fields ' ⋄ dcxt ⋄ ∘∘∘
+             :Else
+                 instancevals⍪←(⊆instances[d+extra;1]),dcxt
+             :EndIf
+         :EndIf
+     :EndFor
+ :EndFor
+ file←0⍴⊂'' ⋄ classes←0 3⍴⊂'' ⋄ fields←0 6⍴⊂'' ⋄ chgs←0 5⍴⊂''
+ :If 0≠≢n←':Field '##.Prefix data
+     data[n]←data[n]↓¨⍨≢':Field '
+ :EndIf
+ AllColon~←n
+ :If 0≠≢n←':Fields '##.Prefix data
+     data[n]←data[n]↓¨⍨≢':Fields '
+ :EndIf
+ AllColon~←n
+ AllColon~←':Attribute'∘≢¨(≢':Attribute')↑¨data
+ :If 0≠≢methods←':Method '##.Prefix data
+     ⎕TRAP←0 'S' ⋄ 'Invalid KeyWord :Method' ⋄ ∘∘∘
+     data[methods]←data[methods]↓¨⍨≢':Method '
+ :EndIf
+
+ amethods←':AMethod '##.Prefix data                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ⍝ APL methods
+ data[amethods]←data[amethods]↓¨⍨≢':AMethod '
+ cmethods←':CMethod '##.Prefix data                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ⍝ C# methods
+ data[cmethods]←data[cmethods]↓¨⍨≢':CMethod '
+
+ AllColon~←amethods,cmethods
+ :If 0≠≢n←':Class '##.Prefix data                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ⍝ DataClass Mode Container
+     data[n]←data[n]↓¨⍨≢':Class '
+     bo←':BasedOn '##.Prefix data
+     data[bo]←data[bo]↓¨⍨≢':BasedOn '
+     destroy←':Destroy '##.Prefix data
+     data[destroy]←data[destroy]↓¨⍨≢':Destroy '
+     psnd←':PreSend '##.Prefix data
+     data[psnd]←data[psnd]↓¨⍨≢':PreSend '
+     snd←':Send '##.Prefix data
+     data[snd]←data[snd]↓¨⍨≢':Send '
+     rcv←':Receive '##.Prefix data
+     data[rcv]←data[rcv]↓¨⍨≢':Receive '
+     att←':Attribute '##.Prefix data
+     data[att]←data[att]↓¨⍨≢':Attribute '
+     events←':Event '##.Prefix data
+     data[events]←data[events]↓¨⍨≢':Event '
+     eventobjs←':EventObj '##.Prefix data
+     data[eventobjs]←data[eventobjs]↓¨⍨≢':EventObj '
+     evowner←':EventOwner '##.Prefix data
+     data[evowner]←data[evowner]↓¨⍨≢':EventOwner '
+     chg←':Change '##.Prefix data
+     chge←':ChangeEnd '##.Prefix data
+     data[chg]←data[chg]↓¨⍨≢':Change '
+     data[chge]←data[chge]↓¨⍨≢':ChangeEnd '
+     list←destroy,bo,chg,chge,psnd,att,events,snd,rcv,evowner,eventobjs,methods,amethods,cmethods
+     n,←list
+     n←n[⍋n]
+     p←⍸':'≠∊1↑¨data
+     nsz←≢classes
+     :For ni :In n~list
+         dcxt←ni⊃data
+         dcxt←3↑(' '≠dcxt)⊆dcxt
+         dcxt[2]←⊂((~∨/'MS'∊##.Upper 2⊃dcxt)/'M'),⍨' '~⍨2⊃dcxt
+         classes,[1]←dcxt
+     :EndFor
+     basedon←0 4⍴⊂''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ⍝ APLClass qwcClass C#Class arg
+     cl←(n~list)⍳⌈\n×~n∊list
+
+     a1←⍪,classes[nsz+cl[n⍳amethods];1]
+     a2←data[amethods]
+     :If 0≠≢a2
+         a2←(¯1+⌊/¨a2⍳¨⊂' (')↑¨a2
+         data[amethods]←⊂''
+         a1,←a2
+         amethods←a1
+     :Else ⋄ amethods←0 2⍴⊂''
+     :EndIf
+
+     a1←⍪,classes[nsz+cl[n⍳cmethods];1]
+     a2←data[cmethods]
+     :If 0≠≢a2
+         a2←(¯1+⌊/¨a2⍳¨⊂' (')↑¨a2
+         data[cmethods]←⊂''
+         a1,←a2
+         cmethods←a1
+     :Else ⋄ cmethods←0 2⍴⊂''
+     :EndIf
+     :For boi :In ⍳≢bo                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ⍝
+         dcxt←bo[boi]⊃data
+         dcxt←(' '≠dcxt)⊆dcxt
+         dcxt←3↑dcxt,3⍴⊂''
+         basedon,[1]←classes[nsz+cl[n⍳bo[boi]];1],dcxt
+     :EndFor
+     ondestroy←0 2⍴⊂''
+     :For destroyi :In ⍳≢destroy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ⍝
+         dcxt←destroy[destroyi]⊃data
+         ondestroy,[1]←classes[nsz+cl[n⍳destroy[destroyi]];1],⊆dcxt
+     :EndFor
+     :For chgi :In ⍳≢chg                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ⍝
+         dcxt←chg[chgi]⊃data
+         dcxt←(' '≠dcxt)⊆dcxt
+         :If 3≠≢dcxt ⋄ 'Error in :Change defn' ⋄ ⎕TRAP←0 'S' ⋄ ∘∘∘
+         :EndIf
+         chgind←chge/⍨chge∊n/⍨cl=cl[n⍳chg[chgi]]
+         chgs,[1]←classes[nsz+cl[n⍳chg[chgi]];1],dcxt[⍳3],⊂data[chgind]
+     :EndFor
+     psndvars←0 3⍴⊂''
+     :For psndi :In ⍳≢psnd                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ⍝
+         dcxt←psnd[psndi]⊃data
+         dcxt←(' '≠dcxt)⊆dcxt
+         dcxt←(1⊃dcxt)(1↓dcxt)
+         psndvars,[1]←classes[nsz+cl[n⍳psnd[psndi]];1],dcxt                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ⍝ class var vars
+     :EndFor
+     sndvars←0 4⍴⊂''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ⍝ Send/Receive  Name  Calc
+     snd,←rcv
+     :For sndi :In ⍳≢snd                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ⍝
+         dcxt←snd[sndi]⊃data
+         d←(¯1+dcxt⍳' ')↑dcxt
+         dcxt←(⊂(≢d)↑dcxt),⊂(≢d)↓dcxt
+         dcxt,⍨←'Send' 'Receive'[1+snd[sndi]∊rcv]
+         sndvars,[1]←classes[nsz+cl[n⍳snd[sndi]];1],dcxt                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ⍝ class Send/Receive  Var  Action
+     :EndFor
+     attvars←0 4⍴⊂''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ⍝ class field action (var1 var2)
+     :For atti :In ⍳≢att                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ⍝
+         dcxt←Enc att[atti]⊃data
+         dcxt←(4⌈≢dcxt)↑dcxt,4⍴⊂''
+         dcxt←dcxt[⍳2],⊂2↓dcxt
+         attvars,[1]←classes[nsz+cl[n⍳att[atti]];1],dcxt
+         attvars[;3]←##.Upper attvars[;3]
+     :EndFor
+     methvars←0 4⍴⊂''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ⍝ class [method [APLfn [C#]]], last item replicated
+     :For methi :In ⍳≢methods                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ⍝
+         dcxt←Enc methods[methi]⊃data
+         dcxt←(3⌈≢dcxt)↑dcxt,3⍴¯1↑⊆dcxt
+         methvars,[1]←classes[nsz+cl[n⍳methods[methi]];1],dcxt
+     :EndFor
+     eventvars←0 8⍴⊂''
+     :For eventsi :In ⍳≢events
+         dcxt←events[eventsi]⊃data
+         dcxt←(' '≠dcxt)⊆dcxt
+         ⍝ Default types are NotReturn and NotAlways
+         types←'NotReturn' 'NoReturn' 'Return' 'NotAlways' 'NoAlways' 'Always'
+         evmask←(⌊3÷⍨≢types)⍴0 ⋄ xfn←''
+         dcxt←((≢evmask)⌈≢dcxt)↑dcxt
+         ind←⍳≢types
+         :While 0≠≢ind
+             ix←¯1+(1⊃dcxt)⍳':'
+             i←types⍳ix↑¨dcxt[1]
+             :If i∊ind
+                 :If 0≠in←i⊃0 0 1 0 0 2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ⍝ Return or Always
+                     evmask[in]←1
+                     ind~←0 ¯1 ¯2+i
+                 :Else
+                     ind~←0 1 ¯2+i
+                 :EndIf
+                 xfn←((1⊃dcxt)⍳':')↓1⊃dcxt
+                 dcxt↓⍨←1
+             :Else ⋄ :Leave
+             :EndIf
+         :EndWhile
+         dcxt←(4⌈≢dcxt)↑dcxt,4⍴⊂''
+         eventvars,[1]←classes[nsz+cl[n⍳events[eventsi]];1],dcxt,(⊂¨evmask),⊂xfn
+     :EndFor
+     eventvars←((eventvars[;⍳3]⍳eventvars[;⍳3])=⍳≢eventvars)⌿eventvars
+     eventobjvars←0 4⍴⊂''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ⍝ class APLEvent ToSender FromSender
+     :For eventobjsi :In ⍳≢eventobjs
+         dcxt←eventobjs[eventobjsi]⊃data
+         dcxt←(' '≠dcxt)⊆dcxt
+         dcxt←(3⌈≢dcxt)↑dcxt,3⍴⊂''
+         eventobjvars,[1]←classes[nsz+cl[n⍳eventobjs[eventobjsi]];1],dcxt
+     :EndFor
+     eventobjvars←((eventobjvars[;⍳2]⍳eventobjvars[;⍳2])=⍳≢eventobjvars)⌿eventobjvars
+     eventowner←0 6⍴⊂''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ⍝ class APLEvent C#Class LinkName [qwcName]
+     :For evi :In ⍳≢evowner
+         dcxt←evowner[evi]⊃data
+         dcxt←(' '≠dcxt)⊆dcxt
+         dcxt←(5⌈≢dcxt)↑dcxt,5⍴⊂''
+         eventowner,[1]←classes[nsz+cl[n⍳evowner[evi]];1],dcxt
+     :EndFor
+     :If 0≠≢eventowner
+         a←⍸0=≢¨eventowner[;5]
+         eventowner[a;5]←eventowner[a;4]
+     :EndIf
+     ⍝ Process Fields in the data class
+     n←n,1+⍴data
+  ⍝ Process Based On fields APLField [C#Type C#Path to object Self.] APLField C#Property
+     basedonf←0 6⍴⊂''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ⍝ C#Class C#Property APLField  xx yy Converter
+     :For ni :In ⍳¯1+≢n
+         q←p>ni⊃n
+         q∧←p<n⊃⍨ni+1
+         q←q/p
+         :If 0≠≢q
+             :If ∨/m←q<⌊/(1+⌈/q),AllColon/⍨(AllColon≥⌊/q)∧AllColon≤⌈/q
+                 q←insti~⍨m/q
+                 :If bo∊⍨ni⊃n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ⍝ Fields following :BasedOn
+                     :For qi :In q                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ⍝ APLField C#Property
+                         dcxt←Enc qi⊃data
+                         dcxt←((¯1+¯1↑⍴basedonf)⌈≢dcxt)↑dcxt,(¯1+¯1↑⍴basedonf)⍴⊂''
+                         basedonf,[1]←classes[nsz+cl[ni];1],dcxt
+                     :EndFor
+                     :If qwc
+                         basedonf⍪←classes[nsz+cl[ni];1],'Visibility' 'Visibility',(¯3+¯1↑⍴basedonf)⍴⊂''
+                     :EndIf
+                 :Else                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ⍝ Normal Fields
+                     :For qi :In q
+                         dcxt←qi⊃data
+                         :If 0≠≢dcxt~' '
+                             dcxt←Enc dcxt
+                             dcxt←5↑dcxt,5⍴⊂''
+                             (((2↑¨dcxt)≡¨⊂'//')/dcxt)←⊂''
+                             fields⍪←classes[nsz+cl[ni];1],dcxt
+                         :EndIf
+                     :EndFor
+                 :EndIf
+             :EndIf
+         :EndIf
+     :EndFor
+ :EndIf
+ a←⍪∪eventvars[;1]
+ :If 0≠≢a
+     a,←⊂'Event'
+     fields⍪←a,⍤1⊢'event' '' 'A' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ⍝ Event names not prefixed with on (A=APL only)
+ :EndIf
+ :If 0≠≢a←eventvars[;1 2]
+     a←a,⍤1⊢'event' '' 'B' ''
+     fields⍪←a                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ⍝ Event names not prefixed with on
+     a[;2]←'on'∘,¨a[;2]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ⍝ Prefix on
+     fields⍪←a                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ⍝ Event names prefixed with on
+     fields[;2]←(fields[;2]∊¨⊂'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_∆⍙0123456789')/¨fields[;2]
+     fields⌿⍨←0≠≢¨fields[;2]
+ :EndIf
+ ⍝ To Do remove duplicates attvars
+ ⍝ Add Visibility Collapsed and Redraw 0 for each class IF qwc and SlowCreate
+ slow←fields[⍸('1'∊¨fields[;4])∧fields[;2]∊⊂'IsEJ1';1]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ⍝ Added at bottom so uniqued take priority, see ⊖
+ ⍝ Add Parent and Name
+ :If 0≠≢iind←⍸~∨/¨(⊂'MS')∊¨instances[;3]
+     instances[iind;3]←instances[iind;3],¨classes[classes[;1]⍳instances[iind;2];2]
+ :EndIf
+ nongui←⍸'N'∊¨instances[;3]
+
+ cp←∪(fields[;2]∊⊂'ProcessList')/fields[;1]
+ fields⍪⍨←cp,⍤0 1⊢'IsProcessList' 'bool' '1' 'C' ''
+ cp←∪(~fields[;1]∊cp)/fields[;1]
+ fields⍪⍨←cp,⍤0 1⊢'IsProcessList' 'bool' '0' 'C' ''
+ :If 1='MJHTestData'#.MJH_WS.PickSafe MJHProperties
+     ftype←GetType'All'
+     ftype←ftype,(ftype,¨⊂'<>'),(ftype,¨⊂'<,>'),(ftype,¨⊂'[]'),(ftype,¨⊂'[,]')
+     fl←(⊂'TestData'),('N',¨⍕¨⍳⍴ftype),ftype,(⊂''),⍪(⍴ftype)⍴⊂,'B'
+     fl⍪←(⊂'TestData'),('X',¨⍕¨⍳⍴ftype),ftype,(⊂''),⍪(⍴ftype)⍴⊂,'BX'
+     fl⍪←'TestData' 'PropList' 'String[]' '⊆'''''(,'B')
+     fields⍪⍨←fl,⊂''
+ :EndIf
+ :If qwc
+     fields⍪⍨←(∪fields[;1]~(⊆'qwcFont_Data'),instances[nongui;2]~⊆'qwc_Root'),⍤0 1⊢'FontObj' 'GUIObj' '' 'IB' ''
+     fields⍪⍨←(∪fields[;1]~(⊆'qwcFont_Data'),instances[nongui;2]~⊆'qwc_Root'),⍤0 1⊢'OldFontObj' 'GUIObj' '' 'V' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'Hint' 'String' '""' 'B' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'Tip' 'String[]' '""' 'B' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]~⊆'qwc_Root'),⍤0 1⊢'HintObj' 'GUIObj' '' 'IB' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]~⊆'qwc_Root'),⍤0 1⊢'TipObj' 'GUIObj' '' 'IB' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'Visibility' 'Visibility' 'Visible' 'B' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'Redraw' 'int' '¯1' 'BNX' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ⍝ Assume normal state
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'OldRedraw' 'int' '¯200' 'AN' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ⍝ Guaranteed invalid number so any firsct change triggers ChangeValue
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'Visible' 'bool' '1' 'B' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'IsRendered' 'Boolean' '0' 'B' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'ChildList' 'sv' '0⍴⊂''''' 'B' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'Parent' 'string' '""' 'B' ''
+     fields⍪⍨←(∪fields[;1]),⍤0 1⊢'Name' 'string' '""' 'B' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'Children' 'String<>' '0⍴⊂''''' 'B' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'ActionRedraw' 'bool' '0' 'BN' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ⍝
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'IsEJ1' 'bool' '0' 'C' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ⍝ Non JS controls - Syncfusion EJ1 (duplicates in .txt win)
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'IsEJ2' 'bool' '0' 'C' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ⍝ Non JS controls - Syncfusion EJ2 (duplicates in .txt win)
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'IsDictEvent' 'bool' '0' 'C' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ⍝ Dictionary control of events
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'HeightOfTitle' 'double' '0' 'C' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ⍝ Non JS controls (duplicates in .txt win)
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'Data' 'iv' '⍬' 'A' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ⍝ Non JS controls (duplicates in .txt win)
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'Posn_Default' 'bool' '1' 'B' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ⍝ Non JS controls (duplicates in .txt win)
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'DefaultSize' 'size' '"50 50"' 'B' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ⍝ Non JS controls (duplicates in .txt win)
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'Type' 'string' '""' 'C' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ⍝ Non JS controls (duplicates in .txt win)
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'SerialNo' 'string' '""' 'CS' ''
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢,¨'Active' 'bool' '1' 'B' ''
+
+     fx←∪fields[;1]~instances[nongui;2]
+     fx/⍨←fx∊fields[;1]/⍨(fields[;2]∊⊂'Posn')∧((##.Upper fields[;3])∊⊂'POSITION')∧'D'∊¨fields[;5]
+     fields⍪⍨←fx,⍤0 1⊢'PosnPixel' 'Position' 'GetPosnPixel,SetPosnPixel' 'BDX' ''
+
+     fx←∪fields[;1]~instances[nongui;2]
+     fx/⍨←fx∊fields[;1]/⍨(fields[;2]∊⊂'Size')∧((##.Upper fields[;3])∊⊂'SIZE')∧'D'∊¨fields[;5]
+     fields⍪⍨←fx,⍤0 1⊢'SizePixel' 'Size' 'GetSizePixel,SetSizePixel' 'BDX' ''
+
+     fields⍪⍨←fields⍪←'qwc_Root' 'About' 'sv'('"''QWC'' ''',release,'''"')'C' ''                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ⍝ Non JS controls (duplicates in .txt win)
+     edition←##.Upper 1↑'MJHEdition'##.PickSafe MJHProperties
+     edition←('HPE'⍳edition)⊃'"Home"' '"Pro"' '"Enterprise"' '"Pro"'
+     fields⍪⍨←fields⍪←'qwc_Root' 'Edition' 'string'edition'C' ''
+ :Else
+     fields⍪⍨←(∪fields[;1]~instances[nongui;2]),⍤0 1⊢'IsRendered' 'Boolean' '0' 'B' ''
+ :EndIf
+ fields⍪⍨←instances[nongui;2],⍤0 1⊢'IsRendered' 'Boolean' '1' 'B' ''
+ fields⍪←(∪fields[;1]),⍤0 1⊢'MJH_Size' 'dv' '¯1 ¯1' 'B' ''
+
+ ⍝ m←⍸fields[;2]∊⊂'Size'
+ ⍝ f←fields[m;]
+ ⍝ f[;2]←⊂'MJH_DefaultSize'
+ ⍝ f[;3]←⊂'Bool'
+ ⍝ f[;4]←⊂'1'
+ ⍝ f[;5]←⊂'B'
+ ⍝ fields⍪←f
+
+ ⍝ m←⍸fields[;2]∊⊂'Posn'
+ ⍝ f←fields[m;]
+ ⍝ f[;2]←⊂'MJH_DefaultPosn'
+ ⍝ f[;3]←⊂'Bool'
+ ⍝ f[;4]←⊂'1'
+ ⍝ f[;5]←⊂'B'
+ ⍝ fields⍪←f
+
+ m←⍸fields[;2]∊⊂'PropList'
+ :for cl :in ∪fields[m;1]
+     n←⍸(fields[;1]∊⊂cl)∧~'V'∊¨fields[;5]
+     m1←fields[n;2]⍳'PropList' 'HPropList'
+     :if m1[2]∊n
+        hf←,⍎4⊃fields[n[m1[2]];]
+        pf←,⍎4⊃fields[n[m1[1]];]
+        hf,←fields[n;2]~hf,pf
+        hf←'''',¨hf,¨''''
+        fields[n[m1[2]];4]←⊂⍕hf
+     :else
+        hf←0⍴⊂''
+        pf←,⍎4⊃fields[n[m1[1]];]
+        hf←fields[n;2]~hf,pf
+        hf←'''',¨hf,¨''''
+        fields⍪←fields[n[m1[1]];]
+        fields[≢fields;2]←⊂'HPropList'
+        fields[≢fields;4]←⊂⍕hf
+     :endif
+ :endfor
+ m/⍨←{(⊂'Accelerator')∘∊⍎⊃fields[⍵;4]}¨m
+ f←fields[m;]
+ f[;2]←⊂'Accelerator'
+ f[;3]←⊂'Int[2]'
+ f[;4]←⊂'GetAccelerator,SetAccelerator'
+ f[;5]←⊂'BD'
+ fields⍪←f
+ f[;2]←⊂'MJH_Accelerator'
+ f[;4]←⊂'"0 0"'
+ f[;5]←⊂'A'
+ fields⍪←f
+
+ m←fields[;2]∊⊂'ZIndex'
+ f2←f←m⌿fields
+ f[;2]←⊂'ZPos'
+ f[;5],←'X'
+ fields⍪←f
+  :For f :In ∪fields[;1]⌿⍨~(fields[;1]∊instances[nongui;1])∨'MJH_'∘≡¨4↑¨fields[;1]
+     f2←fields⌿⍨fields[;1]∊⊂f
+     :If ∨/m←~f2[;2]∊⍨f3←,'' 'on'∘.,##.GetImpliedEvents f
+         fields⍪←(¯1↑⍴fields)↑[2](⊂f),⍤0 1⊢⊃,(⊂¨m/f3)∘.,⊂'string' '' 'B'
+     :EndIf
+     :If 0≠≢f3←f2[;1]~f2[;1]/⍨f2[;2]∊⊂'Event'
+         fields⍪←(¯1↑⍴fields)↑[2]f3,⍤0 1⊢'Event' 'event' '' 'A'
+     :EndIf
+ :EndFor
+
+ f←fields⌿⍨fields[;2]≡¨⊂'Type'
+ f←f⌿⍨~f[;4]∊'Menu' 'MenuBar' 'MenuItem' 'Separator' '""'
+ f[;2]←⊂'Attach'
+ f[;3]←⊂'sv'
+ f[;4]←⊂'GetAttach,SetAttach'
+ f[;5]←⊂'BD'
+ fields⍪←f
+
+ f←fields⌿⍨fields[;2]≡¨⊂'Type'
+ f←f⌿⍨~f[;4]∊'MenuBar' 'Separator' '""'
+ f[;2]←⊂'Align'
+ f[;3]←⊂'string'
+ f[;4]←⊂'GetAlign,SetAlign'
+ f[;5]←⊂'BD'
+ fields⍪←f
+
+ f←fields⌿⍨fields[;2]≡¨⊂'Type'
+ f←f⌿⍨~f[;1]∊instances[nongui;1]~⊂'qwc_Root'
+ f[;2]←⊂'Layout'
+ f[;3]←⊂'string'
+ f[;4]←⊂''
+ f[;5]←⊂'B'
+ fields⍪←f
+
+ f←fields⌿⍨fields[;2]≡¨⊂'Type'
+ f←f⌿⍨~f[;1]∊instances[nongui;1]~⊂'qwc_Root'
+ f[;2]←⊂'LastSize'
+ f[;3]←⊂'Size'
+ f[;4]←⊂'¯1 ¯1'
+ f[;5]←⊂'BA'
+ fields⍪←f
+
+ fields←⊖fields
+ fields⌿⍨←(⍳≢fields)=fields[;⍳2]⍳fields[;⍳2]
+ fields←⊖fields
+
+ fields⌿⍨←(⍳≢fields)=fields[;⍳2]⍳fields[;⍳2]
+
+ (basedir name)←'MJHBaseDir' 'MJHName'#.MJH_WS.PickSafe MJHProperties
+ (basedir,name,'/Working/',name,'/Workspaces/Client.lws/')BuildClientClasses fields
+
+ usestyle←⍸fields[;2]∊⊂'Style'
+ usestyle←fields[usestyle;1 4]
+ instances←{⍵⌿⍨(⍳≢⍵)=⍵⍳⍵}instances
+ :If ∨/m←(⍳≢instances)≠instances⍳instances
+     r←'? Duplicate Instances',⊃,/' ',¨∪instances/⍨~m
+     :Return
+ :EndIf
+ files←(-≢'.xaml')↓¨##.dtb¨##.GetFiles dir,'*.xaml'
+ csfiles←(-≢'.xaml.cs')↓¨##.dtb¨##.GetFiles dir,'*.xaml.cs'
+ files~←csfiles
+ files/⍨←~(##.Upper¨files)∊⊂##.Upper'App'
+ text←⎕NGET 1,⍨⊂dir,'App.xaml.cs'
+ (1⊃text)←(##.PutSpaces¨1⊃text)replace¨⊂'MJHMain'(∊top)
+ file2←0⍴⊂''
+
+
+ :If 0≠≢m←⍸(fields[;2]∊⊂'ProcessList')∨'K'∊¨fields[;5]
+     af←⍕,'''',¨fields[m;1],¨'.',¨fields[m;2],¨''''
+     #.MJH_WS.⎕FX'SetKeepFiles'('#.MJH_WS.KEEP←,⊆,',af)
+ :Else
+     #.MJH_WS.⎕FX'SetKeepFiles' '#.MJH_WS.KEEP←0⍴⊂'''''
+ :EndIf
+ :If qwc
+     file2←⊂'using APLControls;'
+     file←⊂'void RunClickMin(Object s, RoutedEventArgs args) {'
+     file,←⊂'qwcForm_Data dc = (qwcForm_Data) ((Button) s).DataContext;'
+     file,←⊂'dc.SendMargin = false;'
+     file,←⊂'dc.State = 1;'
+     file,←⊂'qwc_Root root = APL.GetInstance("DataBinding", "qwc_Root", "qwc_Root", this) as qwc_Root;'
+     file,←⊂'root.FullScreenId = "";'
+     file,←⊂'} '
+
+     file,←⊂'void RunClickMax(Object s, RoutedEventArgs args) {'
+     file,←⊂'qwcForm_Data dc = (qwcForm_Data)((Button)s).DataContext;'
+     file,←⊂'dc.SendMargin = false;'
+     file,←⊂'if (2 == dc.State) dc.State  = 0;'
+     file,←⊂'else dc.State = 2;'
+     file,←⊂'qwc_Root root = APL.GetInstance("DataBinding", "qwc_Root", "qwc_Root", this) as qwc_Root;'
+     file,←⊂'root.FullScreenId = "";'
+     file,←⊂'} '
+
+     file,←⊂'void RunClickFullScreen(Object s, RoutedEventArgs args) {'
+     file,←⊂'qwcForm_Data dc = (qwcForm_Data)((Button)s).DataContext;'
+     file,←⊂'APLForm obj = dc.MJH_Self as APLForm;'
+     file,←⊂'dc.SendMargin = false;'
+     file,←⊂'Interop.ExecuteJavaScript("var elem = $0", Interop.GetDiv(obj));'
+     file,←⊂'Interop.ExecuteJavaScript("openFullscreen(elem)");'
+     file,←⊂'dc.State = 4;'
+     file,←⊂'qwc_Root root = APL.GetInstance("DataBinding", "qwc_Root", "qwc_Root", this) as qwc_Root;'
+     file,←⊂'root.FullScreenId = dc.Name;'
+     file,←⊂'} '
+
+     file,←⊂'void RunClickClose(Object s, RoutedEventArgs args) {'
+     file,←⊂'qwcForm_Data dc = (qwcForm_Data)((Button)s).DataContext;'
+     file,←⊂'dc.SendMargin = false;'
+     file,←⊂'String eventname = "ClickClose";'
+     file,←⊂'APLForm obj = dc.MJH_Self as APLForm;'
+     file,←⊂'obj.Close();'
+     file,←⊂'} '
+ :Else
+     file←⊂'void RunClickMin(Object s, RoutedEventArgs args) {}'
+     file,←⊂'void RunClickMax(Object s, RoutedEventArgs args) {}'
+     file,←⊂'void RunClickClose(Object s, RoutedEventArgs args) {}'
+     file,←⊂'void RunClickFullScreen(Object s, RoutedEventArgs args) {}'
+ :EndIf
+ (1⊃text)←file2,(¯2↓1⊃text),file,¯2↑1⊃text
+ x←text ⎕NPUT 1,⍨⊂dir,'App.xaml.cs'
+ '* App.xaml.cs updated'
+ :For f :In ⍳⍴files
+     filename←f⊃files
+     file←'using System;' 'using System.Collections.Generic;'
+     file,←'using System.IO;' 'using System.Linq;' 'using Windows.System;'
+     file,←'using Windows.UI.Xaml;' 'using Windows.UI.Xaml.Controls;'
+     file,←'using System.Windows.Input;' 'using Windows.UI.Xaml.Input;'
+     file,←'using Windows.UI.Xaml.Data;' 'using Windows.Foundation;'
+     file,←'using System.Collections.ObjectModel;' 'using System.Windows.Browser;'
+     file,←'using System.Reflection;' 'using APLExtension;' 'using DataBinding;'
+     file,←⊂'using CSHTML5;'
+     file,←⊂'using System.Threading.Tasks;'
+     :If qwc
+         file,←⊂'using MJHSoftware.Common;'
+         file,←⊂'using APLControls;'
+     :EndIf
+     file,←⊆'using System.Threading;'
+     file,←⊂''
+     file,←⊂'namespace ',ns←'MJHNamespace'##.PickSafe MJHProperties
+     file,←⊂'{ '
+     i←bases[;1]⍳⊂filename
+     :If i>≢bases ⋄ base←('App' 'MainPage'⍳⊂filename)⊃'Application' 'Page' 'Page'
+     :Else ⋄ base←∊bases[i;2]
+     :EndIf
+     file,←⊂'public sealed partial class ',filename,' : ',base
+     file,←⊂'{ '
+     :If top≡filename
+         :if top≡'MainPage'
+             file,←⊂'bool idset = true;'
+         :endif
+         :If async
+             file,←⊂'public readonly TaskCompletionSource<bool> filesReady = new TaskCompletionSource<bool>();'
+             file,←⊂'public Task<bool> FilesReady { get { return filesReady.Task; } }'
+         :EndIf
+         file,←⊂'readonly TaskCompletionSource<bool> webSocketReady = new TaskCompletionSource<bool>();'
+         file,←⊂'public Task<bool> WebSocketReady { get { return webSocketReady.Task; } }'
+         file,←⊂'CSHTML5.Extensions.WebSockets.WebSocket webSocket;'
+         file,←⊂'CSHTML5.Extensions.WebSockets.WebSocket directwebSocket;'
+         file,←⊂'String connection = "";'
+         file,←⊂'String connectionport = "";'
+         file,←⊂'Boolean AllReady = false;'
+         file,←⊆'' 'Size LastSize;' ''
+         :If async
+             file,←⊂'Boolean SetupCompleteRun = false;'
+         :EndIf
+     :EndIf
+     file,←⊂'public ',filename,'() {'
+     :If top≡filename
+         isEJ1←'1'∊⊃,/(fields[;2]∊⊂'IsEJ1')/fields[;4]
+         isEJ2←'1'∊⊃,/(fields[;2]∊⊂'IsEJ2')/fields[;4]
+         :If ~async
+             file,←(isEJ1∨isEJ2)/⊂'LoadCustomCSS();'
+             file,←(~isEJ1∨isEJ2)/⊂'RunRestMain();'
+         :Else
+             file,←⊂'RunRestMain();'
+         :EndIf
+         file,←⊂'} '
+         :If async
+             file,←⊂'void AddFileLoading() {'
+             file,←⊆'Interop.ExecuteJavaScript("mjh_filesloaded.value += 1");'
+             file,←⊆'int FilesLoaded = (int) Interop.ExecuteJavaScript("mjh_filesloaded.value");'
+             file,←⊆'int TotalFilesToBeLoaded = (int) Interop.ExecuteJavaScript("mjh_filesloaded.total");'
+             file,←⊆'if (FilesLoaded == TotalFilesToBeLoaded) {bool x = filesReady.TrySetResult(true);};'
+             file,←⊆'} '
+
+             file,←⊂'void CheckFileLoading() {'
+             file,←⊆'int FilesLoaded = (int) Interop.ExecuteJavaScript("mjh_filesloaded.value");'
+             file,←⊆'int TotalFilesToBeLoaded = (int) Interop.ExecuteJavaScript("mjh_filesloaded.total");'
+             file,←⊆'if (FilesLoaded == TotalFilesToBeLoaded) {bool x = filesReady.TrySetResult(true);};'
+             file,←⊆'} '
+         :EndIf
+
+         ejs←ecss←0⍴⊂''
+         :If (~async)∧isEJ1
+             ecss,←⊂'@"ms-appx:///QWC/themes/startup1/material/ej.web.all.min.css" '
+         :EndIf
+         :If (~async)∧isEJ2
+             f←(≢WSDir)↓¨##.GetAllFiles(WSDir,'themes/startup2')'css'
+             ecss,←(⊂'@"ms-appx:///QWC/'),¨f,¨⊂'",'
+         :EndIf
+
+         :If ~async
+             f←(≢WSDir)↓¨##.GetAllFiles(WSDir,'scrollbars')'css'
+             ecss,←(⊂'@"ms-appx:///QWC/'),¨f,¨⊂'",'
+             f←(≢WSDir)↓¨##.GetAllFiles(WSDir,'scrollbars')'js'
+             ejs,←(⊂'@"ms-appx:///QWC/'),¨f,¨⊂'",'
+         :EndIf
+
+         :If (~async)∧isEJ1
+             ejs,←⊂'@"ms-appx:///QWC/scripts/startup1jq/jquery-3.4.1.min.js"'
+             ejs,←⊂'@"ms-appx:///QWC/scripts/startup1jq/jsrender.min.js"'
+             ejs,←⊂'@"ms-appx:///QWC/scripts/startup1/ej.web.all.min.js"'
+         :EndIf
+
+         :If (~async)∧isEJ2
+             f←(≢WSDir)↓¨##.GetAllFiles(WSDir,'scripts/startup2')'js'
+             ejs,←(⊂'@"ms-appx:///QWC/'),¨f,¨⊂'",'
+         :EndIf
+
+         :If (~async)∧isEJ1∨isEJ2
+             file,←⊂'void LoadCustomCSS() {'
+             file,←⊂'string[] csscustom = new string[] {'
+             :For cssfile :In ##.GetAllFiles(WSDir,'mjhcustom/')'css'
+                 file,←⊂'@"ms-appx:///QWC/',((≢WSDir)↓cssfile),'",'
+             :EndFor
+             file,←⊆ecss
+             file,←⊂'};'
+             :If async
+              ⍝   file,←⊂'CSHTML5.Interop.LoadCssFilesAsync(csscustom, AddFileLoading);'
+             :Else
+                 file,←⊂'CSHTML5.Interop.LoadCssFilesAsync(csscustom, LoadCustomJS);'
+             :EndIf
+             file,←⊆'} ' ''
+             file,←⊂'void LoadCustomJS() {'
+             file,←⊂'string[] jscustom = new string[] {'
+             :For jscustom :In ##.GetAllFiles(WSDir,'mjhcustom/')'js'
+                 file,←⊂'@"ms-appx:///QWC/',((≢WSDir)↓jscustom),'",'
+             :EndFor
+             file,←⊆ejs
+             file,←⊂'};'
+             :If async
+               ⍝  file,←⊂'CSHTML5.Interop.LoadJavaScriptFilesAsync(jscustom, AddFileLoading);'
+             :Else
+                 file,←⊂'CSHTML5.Interop.LoadJavaScriptFilesAsync(jscustom, EndCustomCSS);'
+             :EndIf
+             file,←⊆'} ' ''
+         :EndIf
+         :If isEJ1∨isEJ2
+             file,←⊆'void EndCustomCSS() {'
+             :If isEJ2
+          ⍝       file,←⊆'Interop.ExecuteJavaScript("ej.base.registerLicense($0);","Mgo+DSMBaFt+QHFqVkNrXVNbdV5dVGpAd0N3RGlcdlR1fUUmHVdTRHRcQl5hQX5VckxhXnhYcHw=;Mgo+DSMBPh8sVXJ1S0d+X1RPd11dXmJWd1p/THNYflR1fV9DaUwxOX1dQl9gSX1RfkVlXXZcd3NSQ2g=;ORg4AjUWIQA/Gnt2VFhhQlJBfV5AQmBIYVp/TGpJfl96cVxMZVVBJAtUQF1hSn5QdE1jX3tXcnNST2BU;MTQ5NTg5OUAzMjMxMmUzMTJlMzMzNVQ3SWdDalYrdExKaGQ5VmxwM0lyUVdsVFJxc0NWdTA3emsxOUswakNaQlE9;MTQ5NTkwMEAzMjMxMmUzMTJlMzMzNUZ2VjRnQ21mbzdNbVZIbVFoY1Rvemh4SGp6UEY4NDFMeTU0VW4zTjl0RWc9;NRAiBiAaIQQuGjN/V0d+XU9Hc1RDX3xKf0x/TGpQb19xflBPallYVBYiSV9jS31TdUdrWXlaeXZSTmZUWQ==;MTQ5NTkwMkAzMjMxMmUzMTJlMzMzNWVhLzNUL0EzK3ZuVDJSMWU4ZHhoZnlKRWhBT2NLNFBOVXZrSTg4Uy8zRmM9;MTQ5NTkwM0AzMjMxMmUzMTJlMzMzNUFBT1diK2xCRTZGY1VJRjdVM3RyaHc3S2lmbUF1aGNVd3g4dUM2NWlXMWs9;Mgo+DSMBMAY9C3t2VFhhQlJBfV5AQmBIYVp/TGpJfl96cVxMZVVBJAtUQF1hSn5QdE1jX3tXcnNcRWlU;MTQ5NTkwNUAzMjMxMmUzMTJlMzMzNVJnQnNkNGZiQmp6TTF5ckxlazJiQkM0OExvK0g1bVo0QU5VUitZYllWZDg9;MTQ5NTkwNkAzMjMxMmUzMTJlMzMzNW5qQitQMGgyK20vbHRQWEoreGMwNUJmNjhpS2E4VjVyczJRcHhMQzFQblk9;MTQ5NTkwN0AzMjMxMmUzMTJlMzMzNWVhLzNUL0EzK3ZuVDJSMWU4ZHhoZnlKRWhBT2NLNFBOVXZrSTg4Uy8zRmM9");'
+                 file,←⊆'bool runflg = (bool) Interop.ExecuteJavaScript("(''undefined'' !=typeof ej &&  ''undefined'' != typeof ej.base)");'
+                 file,←⊆'if (runflg) {'
+                 file,←⊂'Interop.ExecuteJavaScript("ej.base.enableRipple(false)");'
+                 file,←⊆'} '
+             :EndIf
+             :If ~async
+                 file,←⊆'RunRestMain();'
+             :EndIf
+             file,←⊆'} ' ''
+         :EndIf
+         file,←⊆'void SetIds() {'
+         file,←⊆'Interop.ExecuteJavaScript("document.querySelector(''[dataid=$0]'').id = $0", "QWCGrid");'
+         file,←⊆'Interop.ExecuteJavaScript("document.querySelector(''[dataid=$0]'').id = $0", "QWCTop");'
+         file,←⊆'Interop.ExecuteJavaScript("document.querySelector(''[dataid=$0]'').id = $0", "QWCBottom");'
+         file,←⊆'Interop.ExecuteJavaScript("document.querySelector(''[dataid=$0]'').id = $0", "QWCLeft");'
+         file,←⊆'Interop.ExecuteJavaScript("document.querySelector(''[dataid=$0]'').id = $0", "QWCRight");'
+         file,←⊆'Interop.ExecuteJavaScript("document.querySelector(''[dataid=$0]'').id = $0", "QWCIcons");'
+         file,←⊆'} '
+         file,←⊂'void RunRestMain() {'
+         file,←⊂'Interop.ExecuteJavaScript("window.addEventListener(''beforeunload'', $0)", (Func<object,string>)OnBeforeUnload);'
+         file,←⊂'Application.Current.Resources["MaxSerialNo"] = 0;'
+         file,←⊂'Application.Current.Resources["FrameworkElement"] = this;'
+         file,←⊂'Application.Current.Resources["AllReady"] = AllReady;'
+         file,←⊂'String original = HtmlPage.Document.DocumentUri.OriginalString;'
+         file,←⊂'Application.Current.Resources["OriginalURL"] = original;'
+         file,←⊂''
+         file,←⊂'String connection;'
+         appname←'MJHAppName'##.PickSafe MJHProperties
+         file,←⊂'Dictionary<string,string> apps = Utils.GetAppsResource("',appname,'","webdetails.html");'
+         file,←⊂'connection = Utils.GetAppResource(apps, "Connection");'
+         file,←⊂'if (0 == connection.Length) {'
+         file,←⊂'connection = (String)Application.Current.TryFindResource("Connection");'
+         file,←⊂'} '
+         file,←⊂'String connectiontype = Utils.GetAppResource(apps, "ConnectionType");'
+         file,←⊂'if (0 == connectiontype.Length) { '
+         file,←⊂'connectiontype = (String)Application.Current.TryFindResource("ConnectionType");'
+         file,←⊂'} '
+
+         file,←⊂'string uploadhost = Utils.GetAppResource(apps, "UploadHost");'
+         file,←⊂'if (null == uploadhost || 0 == uploadhost.Length) {'
+         file,←⊂'uploadhost = (String)Application.Current.TryFindResource("UploadHost");'
+         file,←⊂'if (null == uploadhost || 0 == uploadhost.Length) uploadhost = "localhost";'
+         file,←⊂'} '
+         file,←⊂'Application.Current.Resources["UploadHost"] = uploadhost;'
+
+         file,←⊂'string uploadport = Utils.GetAppResource(apps, "UploadPort");'
+         file,←⊂'if (null == uploadport || 0 == uploadport.Length) {'
+         file,←⊂'uploadport = (String)Application.Current.TryFindResource("UploadPort");'
+         file,←⊂'if (null == uploadport || 0 == uploadport.Length) uploadport = "1234";'
+         file,←⊂'} '
+         file,←⊂'Application.Current.Resources["UploadPort"] = uploadport;'
+
+         file,←⊂'string uploadsecure = Utils.GetAppResource(apps, "UploadSecure");'
+         file,←⊂'if (null == uploadsecure || 0 == uploadsecure.Length) {'
+         file,←⊂'uploadsecure = (String)Application.Current.TryFindResource("UploadSecure");'
+         file,←⊂'if (null == uploadsecure || 0 == uploadsecure.Length) uploadsecure = "0";'
+         file,←⊂'} '
+         file,←⊂'Application.Current.Resources["UploadSecure"] = uploadsecure;'
+
+         file,←⊂'string name = Utils.GetAppResource(apps, "Name");'
+         file,←⊂'if (0 == name.Length) {'
+         file,←⊂'name = (String)Application.Current.Resources["Name"];'
+         file,←⊂'} '
+         file,←⊂'string WSname = Utils.GetAppResource(apps, "WSName");'
+         file,←⊂'if (0 == WSname.Length) {'
+         file,←⊂'WSname = (String)Application.Current.TryFindResource("WSName");'
+         file,←⊂'} '
+         file,←⊂'string port = Utils.GetAppResource(apps, "Port");'
+         file,←⊂'if (0 == port.Length) {'
+         file,←⊂'port = (String)Application.Current.TryFindResource("Port");'
+         file,←⊂'} '
+         file,←⊂'if (null == WSname ) { WSname = "WS"; }'
+         file,←⊂'WSname = WSname.Trim();'
+         file,←⊂'if ("" == WSname) { WSname = "WS"; }'
+         file,←⊆'if (WSname.ToUpper() == "NONE") WSname = "";'
+         file,←⊂'if (null == connection) { connection = ""; }'
+         file,←⊂'connection = connection.Trim();'
+         file,←⊂'if (null == connectiontype) { connectiontype = ""; }'
+         file,←⊂'connectiontype = connectiontype.Trim();'
+         file,←⊂'if ("" == connectiontype) { connectiontype = "Direct"; }'
+         file,←⊂'if ("" == connection) {'
+         file,←⊆'if ("http" == HtmlPage.Document.DocumentUri.Scheme) connection = HtmlPage.Document.DocumentUri.Host;'
+         file,←⊆'else connection = "localhost";' ' }'
+         file,←⊂'string appname = Utils.GetAppResource(apps, "AppName");'
+         file,←⊂'if (0 == appname.Length) appname = (String)Application.Current.TryFindResource("AppName");'
+         file,←⊂'if (null == appname) appname = name;'
+         file,←⊂'if ("" == appname) appname = name;'
+         file,←⊂'Application.Current.Resources["AppName"] = appname;'
+
+         file,←⊂'if ("Direct" == connectiontype) {'
+         file,←⊂'if (null == port) { port = ""; }'
+         file,←⊂'string uri = (string) Interop.ExecuteJavaScript("document.location.search");'
+         file,←⊂'if (0 != uri.Length) {'
+         file,←⊂'string p = "";'
+         file,←⊂'for(int i=0; i < uri.Length; i++) {'
+         file,←⊂'if (''?'' != uri[i]) {'
+         file,←⊂'if (''0'' == uri[i] || ''1'' == uri[i] || ''2'' == uri[i] || ''3'' == uri[i] || ''4'' == uri[i] || ''5'' == uri[i] || ''6'' == uri[i] || ''7'' == uri[i] || ''8'' == uri[i] || ''9'' == uri[i]) {'
+         file,←'p += uri[i];' '} ' 'else break;' '} ' '} '
+         file,←⊂'if (0 != p.Length) port = p;'
+         file,←⊂'} '
+         file,←⊂'if ("" == port) { port = HtmlPage.Document.DocumentUri.Port.ToString(); }'
+         file,←⊂'connection += ":" + port + "/" + name +"/";'
+         file,←⊂'} else {'
+         file,←⊂'if (0 != connection.Length) {'
+         file,←⊂'connectionport = Utils.GetAppResource(apps, "ConnectionPort");'
+         file,←⊂'if (connectionport == null || 0 == connectionport.Length) connectionport = (String)Application.Current.TryFindResource("ConnectionPort");'
+         file,←⊂'if (connectionport != null && 0 != connectionport.Length) connection += ":" + connectionport;'
+         file,←⊂'} '
+         file,←⊂'connection += "/" + WSname;'
+         file,←⊂'if (0 != WSname.Length) connection += "/";'
+
+         file,←⊂'} '
+         file,←⊂'string secureconnection = Utils.GetAppResource(apps, "SecureConnection");'
+         file,←⊂'if (null == secureconnection || 0 == secureconnection.Length) {'
+         file,←⊂'secureconnection = (String)Application.Current.TryFindResource("SecureConnection");'
+         file,←⊂'if (null == secureconnection || 0 == secureconnection.Length) secureconnection = "0";'
+         file,←⊂'} '
+         file,←⊂'Application.Current.Resources["SecureConnection"] = secureconnection;'
+         file,←⊂'if (secureconnection == "1") connection = "wss://" + connection;'
+         file,←⊂'else connection = "ws://" + connection;'
+         file,←⊂''
+         file,←instances[;2],¨' _'∘,¨instances[;1],¨' = APL.MakeInstance("'∘,¨'DataBinding'∘,¨'","'∘,¨instances[;2],¨'","'∘,¨instances[;1],¨'",this) as '∘,¨instances[;2],¨';'
+         file,←⊂''
+         file,←⊂'// Random rnd = new Random(Guid.NewGuid().GetHashCode());'
+         file,←⊆'Random rnd = new Random();'
+        ⍝ file,←⊂'if ("/" == connection.Substring(connection.Length - 1, 1)) connection = connection.Substring(0,connection.Length - 1);'
+         file,←⊂'string rnds = rnd.Next().ToString();'
+         file,←⊂'webSocket = new CSHTML5.Extensions.WebSockets.WebSocket(connection + "?hash=" + rnds);'
+         file,←⊂'directwebSocket = new CSHTML5.Extensions.WebSockets.WebSocket(connection + "?hash=" + rnds);'
+         file,←⊂'Application.Current.Resources["WebSocket"] = webSocket;'
+         file,←⊂'Application.Current.Resources["DirectWebSocket"] = directwebSocket;'
+         file,←⊂'TransferString xstring;'
+         file,←⊆'string d = "";' ''
+     :Else
+         file,←⊂'Application.Current.Resources["',filename,'_This"] = this;'
+         file,←⊂'InitializeComponent();'
+         file,←⊂'} '
+     :EndIf
+     szfile←⍴file
+     :If top≡filename
+         inst←instances[;1]
+         file,←⊂'webSocket.OnMessage+= async (s, e) =>{'
+
+         :If async
+             file,←⊂'if (SetupCompleteRun) {'
+             file,←⊂'SetupCompleteRun = false;'
+             file,←⊆'CheckFileLoading();'
+             file,←⊂'await FilesReady;'
+             file,←⊂'EndCustomCSS();'
+             file,←⊆'} '
+         :EndIf
+
+         file,←⊂'string[] data = (string[])TD.Split(e.Data, TD.delims5);'
+         file,←⊂'for (int i = 0; i < data.Length; i++) {'
+         file,←⊂'TransferString ds=TD.ToTransferString(data[i]);'
+         file,←⊂'string trans = ds.Trans;'
+         file,←⊂'if (ds.Action == "WaitForQueue") {'
+         file,←⊂'webSocket.Send(data[i]);'
+         file,←⊂'} else if (ds.Action == "MJH_CloseServer") {'
+         file,←⊂'webSocket.Send(data[i]);'
+         file,←⊂'} else if (ds.Action == "Ping") {'
+         file,←⊂'webSocket.Send(data[i]);'
+         file,←⊂'} else if (ds.Action == "Loaded") {'
+         file,←⊂'Application.Current.Resources["Index"] = ds.Data;'
+         file,←⊂'webSocketReady.SetResult(true);'
+         file,←⊂'_WSInternals.Status = "WebSocket Opened ";'
+         file,←⊂'AllReady = true;'
+         file,←⊂'Application.Current.Resources["AllReady"] = AllReady;'
+         file,←⊂'this.InitializeComponent();'
+         file,←⊂'MakeWinSize(_qwc_Root,_WSInternals);'
+         :For dc :In 'WSInternals' 'qwc_Root'
+             :If 0≠≢ab←⍸(fields[;1]∊⊂dc)∧'Z'∊¨fields[;5]
+                 :For abi :In ab
+                     file,←⊂'_',dc,'.NotifyPropertyChanged("',(∊fields[abi;2]),'");'
+                 :EndFor
+             :EndIf
+         :EndFor
+         basedir←'MJHBaseDir'##.PickSafe MJHProperties
+         name←'MJHName'##.PickSafe MJHProperties
+         dir2←1⊃1 ⎕NPARTS basedir,'/',name,'/Input/Fonts/'
+         fullfamily←fullfont←0⍴⊂''
+         :If ⎕NEXISTS dir2,'WebSafe_FontList.txt'
+             a←##.PutSpaces¨1⊃⎕NGET 1,⍨⊂dir2,'WebSafe_FontList.txt'
+             b←a⍳¨':'
+             fullfont,←DLTB¨(b-1)↑¨a
+             fullfamily,←fullfont,¨', '∘,¨DLTB¨b↓¨a
+         :EndIf
+         :If ⎕NEXISTS dir2,'Loaded_FontList.txt'
+             a←##.PutSpaces¨1⊃⎕NGET 1,⍨⊂dir2,'Loaded_FontList.txt'
+             b←a⍳¨':'
+             c←DLTB¨(b-1)↑¨a
+             fullfont,←c
+             fullfamily,←c
+             uri←DLTB¨b↓¨a
+             :For i :In ⍳⍴c
+                 ⍝ file,←⊂'object font = Interop.ExecuteJavaScript("new FontFace($0,$1)","',(i⊃c),'","',(i⊃uri),'");'
+                 file,←⊂'Interop.ExecuteJavaScript("loadFont($0,$1)","',(i⊃c),'","',(i⊃uri),'");'
+             :EndFor
+         :EndIf
+         idx←⍋fullfont
+         fullfont←fullfont[idx]
+         fullfamily←fullfamily[idx]
+         file,←⊂'List<string> fullfont = new List<string>() {',(¯1↓⊃,/'"',¨fullfont,¨⊂'",'),'};'
+
+         file,←⊆'_qwc_Root.MJH_FontList_Shape[0] = ',(⍕⍴fullfont),';'
+         file,←⊆'_qwc_Root.MJH_FontList_Shape[1] = 8;'
+         file,←⊆'_qwc_Root.MJH_FontFamily_Shape = ',(⍕⍴fullfont),';'
+
+         file,←⊂'List<List<APLItem>> f = new List<List<APLItem>>();'
+
+         file,←⊆'for (int r = 0;r<',(⍕⍴fullfont),'; r++) {'
+
+         file,←⊆'f.Add(new List<APLItem>());'
+         file,←⊆'f[r].Add(new APLItem(fullfont[r]));'
+         file,←⊆'f[r].Add(new APLItem(0));'
+         file,←⊆'f[r].Add(new APLItem(0));'
+         file,←⊆'f[r].Add(new APLItem(0));'
+         file,←⊆'f[r].Add(new APLItem(0));'
+         file,←⊆'f[r].Add(new APLItem(0));'
+         file,←⊆'f[r].Add(new APLItem(0));'
+         file,←⊆'f[r].Add(new APLItem(0));'
+         file,←⊂'} '
+
+         file,←⊆'_qwc_Root.FontList = f;'
+         file,←⊂'_qwc_Root.FontFamily =  new List<string>() {',(¯1↓⊃,/'"',¨fullfamily,¨⊂'",'),'};'
+         file,←⊆'_qwc_Root.NotifyPropertyChanged("FontList");'
+         file,←⊆'_qwc_Root.NotifyPropertyChanged("FontFamily");'
+         file,←⊂'xstring = new TransferString();'
+         file,←⊂'xstring.Type = "SetupComplete";'
+         :If async
+             file,←⊆'SetupCompleteRun = true;'
+         :EndIf
+         file,←⊂'d = TD.FromTransferString(xstring);'
+         file,←⊂'webSocket.Send(d);'
+
+         file,←⊂'var elem = Interop.ExecuteJavaScript("document.getElementById($0);","mjhsplashscreen");'
+         file,←⊂'Interop.ExecuteJavaScript("$0.style = $1;", elem, "display: none;");'
+     ⍝    file,←⊂'InsertJSIds();'
+         file,←⊂'} else if (ds.Action == "Create") {  // qWC'
+         :If async
+             file,←⊆'EndCustomCSS();'
+         :EndIf
+         file,←⊂'ds.Name = "Type";'
+         file,←⊂'ds.Data = ds.Class.Substring(3);'
+         :If 0≠≢e←fields⌿⍨fields[;2]∊⊂'Style'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ⍝ Set up ds.Class
+             et←fields⌿⍨fields[;2]∊⊂'Type'
+             e←∪et[;4]/⍨et[;1]∊e[;1]
+             m←'MJH_'∘≡¨4↑¨e
+         ⍝    e←(4×m)↓¨e
+             m←~m
+             (m/e)←(⊂'qwc'),¨m/e
+             e←¯2↓⊃,/'ds.Class == "'∘,¨e,¨⊂'" ||'
+             file,←⊂'if (',e,') {'
+             file,←⊂'ds.Class += ds.Extras;'
+             file,←⊂,'}'
+         :EndIf
+         file,←⊂'string cl = ds.Class + "_Data";'
+         file,←⊂'object o = APL.MakeInstance("DataBinding", cl, ds.Instance, this);'
+
+       ⍝1  file,←⊂'CreateControl(ds);     // Async '
+
+         file,←⊂'xstring = new TransferString();'
+         file,←⊂'xstring.Trans = trans;'
+         file,←⊂'d = TD.FromTransferString(xstring);'
+         file,←⊂'webSocket.Send(d);'
+
+         file,←⊂'} else if (ds.Action == "EndRunLoaded") {'
+        ⍝1  file,←⊂'EndRunLoaded(ds);'
+         file,←⊂'CreateControl(ds);'
+
+         file,←⊂'} else if (ds.Action == "OldCreate") {  // qWC'
+         file,←⊂'ds.Name = "Type";'
+         file,←⊂'ds.Data = ds.Class.Substring(3);'
+         :If 0≠≢e←fields⌿⍨fields[;2]∊⊂'Style'
+             et←fields⌿⍨fields[;2]∊⊂'Type'
+             e←∪et[;4]/⍨et[;1]∊e[;1]
+             m←'MJH_'∘≡¨4↑¨e
+       ⍝      e←(4×m)↓¨e
+             m←~m
+             (m/e)←(⊂'qwc'),¨m/e
+             e←¯2↓⊃,/'ds.Class == "'∘,¨e,¨⊂'" ||'
+             file,←⊂'if (',e,') {'
+             file,←⊂'ds.Class += ds.Extras;'
+             file,←⊂,'}'
+         :EndIf
+         file,←⊂'Assembly assembly = APL.GetAssembly("DataBinding", this);'
+         file,←⊂'Type type = assembly.GetType("DataBinding" + "." + ds.Class);'
+         file,←⊂'var ob = Activator.CreateInstance(type,ds);'
+         file,←⊂'String cl = APL.GetClassByName(ds.Instance);'
+         file,←⊂'var obj = APL.GetInstance("DataBinding", cl, ds.Instance,  ob);'
+         file,←⊂'xstring = new TransferString();'
+         file,←⊂'xstring.Trans = trans;'
+         file,←⊂'d=TD.FromTransferString(xstring);'
+         file,←⊂'webSocket.Send(d);'
+         file,←⊂'directwebSocket.Send(d);'
+         file,←⊂'} else if (ds.Action == "CreateContinue1") {'
+         :if top≡'MainPage'
+         file,←⊆'if (idset) {' 'SetIds();' 'idset = false;' '} '
+         :endif
+         :If 0≠≢e
+             file,←⊂'if (',e,') {'
+             file,←⊂'ds.Class += ds.Extras; }'
+         :EndIf
+         file,←⊂'Assembly assembly = APL.GetAssembly("DataBinding", this);'
+         file,←⊂'String cl = APL.GetClassByName(ds.Instance);'
+         file,←⊂'var obj = APL.GetInstance("DataBinding", cl, ds.Instance, null);'
+         file,←⊂'Type cla = assembly.GetType("DataBinding" + "." + ds.Class);'
+         file,←⊂'MethodInfo method = cla.GetMethod("CreateContinue1");'
+         file,←⊂'if (method != null) {'
+         file,←⊂'var arguments = new object[] { ds };'
+         file,←⊂'method.Invoke(((MJH_CommonData)obj).MJH_Class, arguments); }'
+         file,←⊂'xstring = new TransferString();'
+         file,←⊂'xstring.Trans = trans;'
+         file,←⊂'d = TD.FromTransferString(xstring);'
+         file,←⊂'webSocket.Send(d);'
+         file,←⊂'directwebSocket.Send(d);'
+         file,←⊂'} else if (ds.Action == "CreateContinue2") {  // '
+         :If 0≠≢e
+             file,←⊂'if (',e,') {'
+             file,←⊂'ds.Class += ds.Extras;'
+             file,←⊂,'}'
+         :EndIf
+         file,←⊂'Assembly assembly = APL.GetAssembly("DataBinding",this);'
+         file,←⊂'String cl = APL.GetClassByName(ds.Instance);'
+         file,←⊂'var obj = APL.GetInstance("DataBinding", cl, ds.Instance,null);'
+         file,←⊂'Type cla = assembly.GetType("DataBinding" + "." + ds.Class);'
+         file,←⊂'MethodInfo method = cla.GetMethod("CreateContinue2");'
+         file,←⊂'if (method != null) {'
+         file,←⊂'var arguments = new object[] { ds };'
+         file,←⊂'method.Invoke(((MJH_CommonData) obj).MJH_Class, arguments);'
+         file,←⊂'} '
+         file,←⊂'if (0!=ds.Extras.Length) {'
+         file,←⊂'ds.Name = "Style";'
+         file,←⊂'ds.Data = ds.Extras;'
+         file,←⊂'Type typecl = assembly.GetType("DataBinding" + "." + cl);'
+         file,←⊂'MethodInfo method1 = typecl.GetMethod("RunPropertyChangedIn");'
+         file,←⊂'var arguments = new object[] { ds, false };'
+         file,←⊂'method1.Invoke(obj, arguments);'
+         file,←⊂'} '
+         file,←⊂'xstring = new TransferString();'
+         file,←⊂'xstring.Trans = trans;'
+         file,←⊂'d=TD.FromTransferString(xstring);'
+         file,←⊂'webSocket.Send(d);'
+         file,←⊂'directwebSocket.Send(d);'
+         file,←⊂'} else if (ds.Action == "EnQueue") {  // qNQ'
+         file,←⊂'String NQresult;'
+         :if top≡'MainPage'
+         file,←⊆'if (idset) {' 'SetIds();' 'idset = false;' '} '
+         :endif
+         file,←⊂'ds.Class = APL.GetClassByName(ds.Instance);'
+         file,←⊂'if (null != ds.Class) {'
+         file,←⊂'object obj = APL.GetInstance("DataBinding", ds.Class, ds.Instance, this);'
+         file,←⊂'var arguments = new object[] { ds, this };'
+         file,←⊂'Assembly assembly = APL.GetAssembly("QWC", this);'
+         file,←⊂'Type type = assembly.GetType("QWC" + ".NQ");'
+         file,←⊂'MethodInfo method = type.GetMethod("Do" + ds.Name);'
+         file,←⊂'if (Utils.IsStatic(method)) {'
+         file,←⊂'NQresult = (String)method.Invoke(null, arguments);'
+         file,←⊂'} else {'
+         file,←⊂'NQresult = (String)method.Invoke(obj, arguments);'
+         file,←⊂'} '
+         file,←⊂'} else {'
+         file,←⊂'NQresult="False";'
+         file,←⊂'} '
+         file,←⊂'xstring = new TransferString();'
+         file,←⊂'xstring.Type = "EnQueue";'
+         file,←⊂'xstring.Data = NQresult;'
+         file,←⊂'xstring.Trans = trans;'
+         file,←⊂'d = TD.FromTransferString(xstring);'
+         file,←⊂'directwebSocket.Send(d);   // Process qNQ '
+         file,←⊂'} else {'
+         :if top≡'MainPage'
+         file,←⊆'if (idset) {' 'SetIds();' 'idset = false;' '} '
+         :endif
+         file,←⊆'RunDataBinding(ds);'
+         file,←⊂'}}};'
+         file,←⊂'webSocket.OnError+=(s,e)=>_WSInternals.Status="ERROR : " + e.Data;'
+         file,←⊂'webSocket.OnClose+=(s,e)=>_WSInternals.Status="WebSocket Closed ";'
+         file,←⊂'webSocket.OnOpen+=(s,e)=> {'
+         file,←⊂'xstring = new TransferString();'
+         file,←⊆'xstring.Type = "SessionStart";'
+          file,←⊆'xstring.Data = (string) Application.Current.Resources["OriginalURL"];'
+         file,←⊆'d = TD.FromTransferString(xstring);'
+         file,←⊂'webSocket.Send(d);'
+         file,←⊂'};'
+         file,←⊂'directwebSocket.OnOpen += async (s, e) =>'
+         file,←⊂'{ '
+         file,←⊂'xstring = new TransferString();'
+         file,←⊂'await WebSocketReady;'
+         file,←⊂'xstring.Data = (string) Application.Current.Resources["Index"];  // Index'
+         file,←⊂'xstring.Type = "Index";'
+         file,←⊂'string dx = TD.FromTransferString(xstring);'
+         file,←⊂'directwebSocket.Send(dx);'
+         file,←⊂'};'
+         file,←⊂'directwebSocket.OnMessage += (s, e) => {'
+         file,←⊂'TransferString ds = TD.ToTransferString(e.Data);'
+         file,←⊂'string trans = ds.Trans;'
+         file,←⊂'if (ds.Action == "MJH_CloseServer") {'
+         file,←⊂'directwebSocket.Send(e.Data);   // Process MJH_CloseServer'
+         file,←⊂'} else if (ds.Action == "EnQueue"){  // qNQ'
+         file,←⊂'String NQresult;'
+         file,←⊂'ds.Class = APL.GetClassByName(ds.Instance);'
+         file,←⊂'if (null != ds.Class) {'
+         file,←⊂'object obj = APL.GetInstance("DataBinding", ds.Class, ds.Instance, this);'
+         file,←⊂'var arguments = new object[] { ds, this };'
+         file,←⊂'Assembly assembly = APL.GetAssembly("QWC", this);'
+         file,←⊂'Type type = assembly.GetType("QWC" + ".NQ");'
+         file,←⊂'MethodInfo method = type.GetMethod("Do" + ds.Name);'
+         file,←⊂'if (Utils.IsStatic(method)) {'
+         file,←⊂'NQresult = (String)method.Invoke(null, arguments);'
+         file,←⊂'} else {'
+         file,←⊂'NQresult = (String)method.Invoke(obj, arguments);'
+         file,←⊂'} '
+         file,←⊂'} else {'
+         file,←⊂'NQresult = "False";'
+         file,←⊂'} '
+         file,←⊂'xstring = new TransferString();'
+         file,←⊂'xstring.Type = "EnQueue";'
+         file,←⊂'xstring.Data = NQresult;'
+         file,←⊂'xstring.Trans = trans;'
+         file,←⊂'d = TD.FromTransferString(xstring);'
+         file,←⊂'directwebSocket.Send(d);   // Process qNQ'
+         file,←⊂'} else if (ds.Action == "ReturnEvent"){'
+         file,←⊂'APL.RaiseEventReturned(e.Data);'
+         file,←⊂'} '
+         file,←⊂'};'
+         file,←⊂'} '
+     :EndIf
+
+     file,←⊂'bool IsEJ1(string inp) {'
+     a←⍸(fields[;2]∊⊂'IsEJ1')∧'1'∘∊¨fields[;4]
+     ifboth←0≠≢a
+     file,←'if (inp == "'∘,¨fields[a;1],¨⊂'") return true;'
+     file,←⊂'return false;'
+     file,←⊂'} '
+
+     file,←⊂'bool IsEJ2(string inp) {'
+     a←⍸(fields[;2]∊⊂'IsEJ2')∧'1'∘∊¨fields[;4]
+     ifboth∧←0≠≢a
+     file,←'if (inp == "'∘,¨fields[a;1],¨⊂'") return true;'
+     file,←⊂'return false;'
+     file,←⊂'} '
+
+     file,←⊂'private void CreateControl(TransferString ds) {'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ⍝1
+     file,←⊂'Assembly assembly = APL.GetAssembly("DataBinding", this);'
+     file,←⊂'Type type = assembly.GetType("DataBinding" + "." + ds.Class);'
+
+     file,←⊂'string cl = ds.Class + "_Data";'
+     file,←⊂'bool isEJ1 = IsEJ1(cl);'
+     file,←⊂'bool isEJ2 = IsEJ2(cl);'
+
+     file,←⊂'var ob = Activator.CreateInstance(type, ds);'
+     file,←⊂'MethodInfo method = type.GetMethod("CreateContinue1");'
+     file,←⊆'' 'var obj = APL.GetInstance("DataBinding", cl, ds.Instance, null);' ''
+     file,←⊂'if (method != null) {'
+     file,←⊂'var arguments = new object[] { ds };'
+     file,←⊂'method.Invoke(((MJH_CommonData)obj).MJH_Class, arguments);'
+     file,←⊂'} '
+
+     file,←⊂'method = type.GetMethod("CreateContinue2");'
+     file,←⊂'if (method != null) {'
+     file,←⊂'var arguments = new object[] { ds };'
+     file,←⊂'method.Invoke(((MJH_CommonData)obj).MJH_Class, arguments);'
+     file,←⊂'} '
+
+     file,←⊂'if (0 != ds.Extras.Length) {   // Process Style property'
+     file,←⊂'ds.Name = "Style";'
+     file,←⊂'ds.Data = ds.Extras;'
+     file,←⊂'Type typecl = assembly.GetType("DataBinding" + "." + cl);'
+     file,←⊂'method = typecl.GetMethod("RunPropertyChangedIn");'
+     file,←⊂'var arguments = new object[] { ds, false };'
+     file,←⊂'method.Invoke(obj, arguments);'
+     file,←⊂'}}'
+     file,←⊂'private void RunDataBinding(TransferString ds) {'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ⍝1
+     ⍝ file,←⊂'string cl2 = APL.GetClassByName(ds.Instance);'
+     ⍝ file,←⊂'if (cl2 != null) {'
+     cxif←'if'
+     :For i :In ⍳≢classes
+         cx←{⎕ML←3 ⋄ ↑⍵}classes[i;1]
+         file,←⊂cxif,'(ds.Class == "',cx,'") {'
+         file,←⊂cx,' dbobj',(⍕i),' = (',cx,') APL.GetInstance("DataBinding", ds.Class, ds.Instance, this);'
+         file,←⊂'if (null != dbobj',(⍕i),') dbobj',(⍕i),'.RunPropertyChangedIn(ds,false);'
+         file,←'} '
+         cxif←'else if'
+     :EndFor
+     file,←⊂'}'
+  ⍝   file,←⊂'object dbobj = APL.GetInstance("DataBinding", ds.Class, ds.Instance, this);'
+  ⍝   file,←⊂'if (dbobj != null) {'
+  ⍝   file,←⊂'Assembly assembly = APL.GetAssembly("DataBinding", this);'
+  ⍝   file,←⊂'string cl = APL.GetClassByName(ds.Instance);'
+  ⍝   file,←⊂'Type type = assembly.GetType("DataBinding" + "." + cl);'
+  ⍝   file,←⊂'MethodInfo dbmethod = type.GetMethod("RunPropertyChangedIn");'
+  ⍝   file,←⊂'if (dbmethod != null) {'
+  ⍝   file,←⊂'var arguments = new object[] { ds, false };'
+  ⍝   file,←⊂'dbmethod.Invoke(dbobj, arguments);'
+  ⍝   file,←⊂'}}}}'
+
+  ⍝   file,←⊂'private void MakeFullScreen() {'
+  ⍝   file,←⊂'qwc_Root root = APL.GetInstance("DataBinding", "qwc_Root", "qwc_Root", this) as qwc_Root;'
+  ⍝   file,←⊂'qwcForm_Data instance = (qwcForm_Data)APL.GetInstance("DataBinding", "qwcForm_Data", root.FullScreenId, this);'
+  ⍝   file,←⊂'APLForm fm = instance.MJH_Self as APLForm;'
+  ⍝   file,←⊂'Interop.ExecuteJavaScript("var elem = $0", Interop.GetDiv(fm));'
+  ⍝   file,←⊂'Interop.ExecuteJavaScript("openFullscreen(elem)");'
+  ⍝   file,←⊂'} '
+
+     file,←⊂'string OnBeforeUnload(object e) {'
+     file,←⊂'string msg = "Do you want to leave QWC?";'
+     file,←⊂'Interop.ExecuteJavaScript("$0.preventDefault()", e);'
+     file,←⊂'Interop.ExecuteJavaScript("$0.returnValue = $1",e,msg);'
+     file,←⊂'return msg;'
+     file,←⊂'} '
+
+     file,←⊂'private void MakeWinSize(qwc_Root rt, WSInternals wi){'
+     file,←⊂'wi.SetValue("Status", "WebSocket Opened");'
+  ⍝   file,←⊂'Interop.ExecuteJavaScript("window.addEventListener(''resize'',$0)", (Action)MakeFullScreen);'
+
+     file,←⊆'Size fsz = new Size();'
+     file,←⊆'fsz.Width = (double) Interop.ExecuteJavaScript("screen.width");'
+     file,←⊆'fsz.Height = (double) Interop.ExecuteJavaScript("screen.height");'
+     file,←⊂'Application.Current.Resources["FullScreenHeight"] = fsz.Height;'
+     file,←⊂'Application.Current.Resources["FullScreenWidth"] = fsz.Width;'
+     file,←⊂'rt.SetValue("FullScreenSize",fsz);'
+     file,←⊂'Window win = Window.Current;'
+     file,←⊂'Application.Current.Resources["Screen"] = win;'
+     file,←⊆'Rect rect = win.Bounds;'
+     file,←⊂'Application.Current.Resources["ScreenHeight"] = rect.Height;'
+     file,←⊂'Application.Current.Resources["ScreenWidth"] = rect.Width;'
+
+     file,←⊂'LastSize = rect.Size;'
+     file,←⊂'rt.SetValue("ScreenSize",rect.Size);'
+
+     file,←⊂'rt.SetValue("BrowserScreenSize",rect.Size);'
+     file,←⊂'double ratio=(double) Interop.ExecuteJavaScript("window.devicePixelRatio");'
+     file,←⊂'if (ratio<1) ratio=1/ratio;'
+     file,←⊂'Size fSize=new Size((int) fsz.Width*ratio, (int) fsz.Height*ratio);'
+     file,←⊂'Application.Current.Resources["FullScreenHeight"] = fSize.Height;'  ⍝ Copied
+     file,←⊂'Application.Current.Resources["FullScreenWidth"] = fSize.Width;'    ⍝ Copied
+     file,←⊂'rt.SetValue("FullScreenSize",fSize);'
+     file,←⊂'win.SizeChanged += (s1, e1) => {'
+     file,←⊂'Size newsz = e1.Size;'
+     file,←⊂'rt.DoConfigure(0, 0, newsz.Height, newsz.Width, rt.Layout, LastSize.Height,LastSize.Width);'
+     file,←⊂'qwc_Root root = APL.GetInstance("DataBinding", "qwc_Root", "qwc_Root", this) as qwc_Root;'
+     file,←⊂'LastSize = newsz;'
+     file,←⊂'root.SetValue("ScreenSize", newsz);'
+     file,←⊂'root.SetValue("BrowserScreenSize", newsz);'
+     file,←⊂'double ratio1=(double) Interop.ExecuteJavaScript("window.devicePixelRatio");'
+     file,←⊂'if (ratio1<1) ratio1=1/ratio1+0.5;'
+     file,←⊂'Size fSize1=new Size((int) fsz.Width*ratio1, (int) fsz.Height*ratio1);'
+     file,←⊂'Application.Current.Resources["FullScreenHeight"] = fSize1.Height;'  ⍝ Copied
+     file,←⊂'Application.Current.Resources["FullScreenWidth"] = fSize1.Width;'    ⍝ Copied
+     file,←⊂'root.SetValue("FullScreenSize",fSize1);'                               ⍝ Copied
+     file,←⊂'Application.Current.Resources["ScreenHeight"] = newsz.Height;'
+     file,←⊂'Application.Current.Resources["ScreenWidth"] = newsz.Width;'
+     file,←⊂'Application.Current.Resources["BrowserScreenHeight"] = newsz.Height;'
+     file,←⊂'Application.Current.Resources["BrowserScreenWidth"] = newsz.Width;'
+     file,←⊂'String fm = (String)root.GetValue("FullScreenId");'
+     file,←⊂'if (0 != fm.Length) {'
+     file,←⊂'qwcForm_Data ds = APL.GetInstance("DataBinding", "qwcForm_Data", fm, this) as qwcForm_Data;'
+     file,←⊂'if (fm != null && 4 == (int)ds.GetValue("State")) {'
+     file,←⊂'ds.NotifyPropertyChanged("Size");'
+     file,←⊂'}}'
+     file,←⊂'};}'
+
+ ⍝    file,←⊆'public new void Configure(double Y, double X, double H, double W) {'
+ ⍝    file,←⊆'TransferString xstring = new TransferString();'
+ ⍝    file,←⊆'xstring.Instance = "qwcRoot";' 'xstring.Type = "QWCEvent";'
+ ⍝    file,←⊆'xstring.Data = "Configure";'
+ ⍝    file,←⊆'xstring.Args = Y.ToString() + " " + X.ToString() + " " + H.ToString() + " " + W.ToString();'
+ ⍝    file,←⊆'xstring.Args += " " + Layout + " " + LastSize.Height.ToString() + " " + LastSize.Width.ToString();'
+ ⍝    file,←⊆'string ds = TD.FromTransferString(xstring);'
+ ⍝    file,←⊆'CSHTML5.Extensions.WebSockets.WebSocket webSocket = (CSHTML5.Extensions.WebSockets.WebSocket)Application.Current.Resources["WebSocket"];'
+ ⍝    file,←⊆'webSocket.Send(ds);' '} '
+
+     file,←BuildNumBinding fields
+     file,←,¨'}}'
+     x←(⊂file)⎕NPUT 1,⍨⊂dir,filename,'.xaml.cs'
+     '* File ',filename,'.xaml.cs written'
+ :EndFor
+ dir BuildCSharpFiles qwc basedon basedonf classes fields eventvars eventowner usestyle eventobjvars ondestroy
+ 'MJH_CS' ⎕ns ''
+ :For cla :In ∪fields[;1]
+     m←fields[;1]≡¨⊂cla
+     flds←m⌿fields
+     ma←attvars[;1]∊⊂cla
+     ma∧←attvars[;2]∊fields[;2]
+     me←eventvars[;1]∊⊂cla
+     me∧←eventvars[;2]∊fields[;2]
+     ms←sndvars[;1]∊⊂cla
+     ms∧←sndvars[;3]∊fields[;2]
+  ⍝   BuildSetGetClass cla flds(psndvars⌿⍨psndvars[;1]∊⊂cla)(ma⌿attvars)(me⌿eventvars)(ms⌿sndvars)
+     qwc CreateClass cla fields amethods cmethods
+     qwc CreateClientClass cla fields amethods cmethods
+ :EndFor
+⍝ BuildSendData(classes fields attvars sndvars eventvars)
+ cls←∪fields[;1]
+ fn←⊆'r←GetPropType ra;class;name;m' 'ra←,⊆ra'
+ fn,←⊆':If 1=≢ra ⋄ (class name)←2⍴ra' ':Else ⋄ (class name)←ra' ':EndIf'
+ fn,←⊆':select class'
+ fn,←⊆':case '''∘,¨cls,¨''' ⋄ r←GetPropType_'∘,¨cls,¨⊂' name'
+ fn,←⊆':EndSelect'
+ :If ∧/0≠≢¨instances classes fields
+     BuildNewInstance classes fields
+     :If qwc
+         BuildGetFns classes fields amethods cmethods
+     :EndIf
+     BuildRunSetup instances fields instancevals
+     BuildRunDataBinding instances fields attvars sndvars
+     qwc BuildRunLoaded instances fields
+     BuildRunCommand instances fields
+     r←qwc instances classes fields basedon basedonf chgs psndvars attvars eventvars sndvars eventowner eventobjvars amethods cmethods
+ :EndIf

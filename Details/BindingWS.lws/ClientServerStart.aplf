@@ -1,0 +1,26 @@
+ClientServerStart port;rc;dyalog
+⍝ Starts the Client Server in the qWS startup ws
+⍝ port ←→ is the port number for the Client Web Socket server
+⍝
+
+ SetNoInterupt 1
+ :Hold 'Conga'
+     :If 0=#.⎕NC'Conga'
+         dyalog←2 ⎕NQ'.' 'GetEnvironment' 'DYALOG'
+         '#.Conga'#.⎕CY dyalog,'/ws/conga'  ⍝ runtime needs full workspace path
+     :EndIf
+ :EndHold                             ⍝ Bring Conga in if not present
+
+ ⎕EX'MJH_CSWS'
+ MJH_CSWS←#.Conga.Init'CSWS'
+ {}MJH_CSWS.SetProp'.' 'EventMode' 1
+ rc←MJH_CSWS.Srv'CSWS' ''port'http'('Options'MJH_CSWS.Options.WSAutoUpgrade)
+ :If 0=1⊃rc
+     :If 0=⎕NC'CSTransRes' ⋄ CSTransRes←0 2 ⍴0 ''
+     :endif
+     '* Client Server started on port ',⍕port
+ :Else
+      ⎕trap←0 'S' ⋄ '? Client Server failed to start' ⋄ ∘∘∘
+ :EndIf
+
+ ClientServerWait&0

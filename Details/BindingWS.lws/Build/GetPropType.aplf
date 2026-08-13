@@ -1,0 +1,13 @@
+ r←GetPropType ra;class;name;m;cl;fl;ty
+ ra←,⊆ra
+ :If 1=≢ra ⋄ class name←2⍴ra  ⍝
+ :Else ⋄ class name←ra
+ :EndIf
+ cl←⍕'''',¨fields[;1],¨''''
+ fl←⍕'''',¨fields[;2],¨''''
+ m←cl∊⊂class
+ m∧←fl∊⊂name
+ :If 1≠+/m ⋄ 604 ⎕SIGNAL⍨'Invalid class/name combination ',⍕ra
+ :EndIf
+ ty←⍕'''',¨fields[;3],¨''''
+ r←∊m/ty

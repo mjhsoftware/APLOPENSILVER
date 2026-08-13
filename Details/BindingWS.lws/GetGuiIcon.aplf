@@ -1,0 +1,16 @@
+r←GetGuiIcon value;⎕io
+⎕io←1
+ :If 80=⎕DR value
+     :If 0=≢value~' '
+         r←''
+     :Else
+         r←#.qNew'Icon'
+         r.File←value
+     :EndIf
+ :Else
+     :If 'MJH_GUI'≡1⊃,value
+         r←(2⊃value) #.MJH_WS.GetUserValue #.qConnectionId
+     :Else
+         r←value
+     :EndIf
+ :EndIf

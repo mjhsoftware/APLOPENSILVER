@@ -1,0 +1,8 @@
+[class~="APLControls.APLText"] {  /* // Attribute selector needed as . in class name */
+	visibility: hidden !important;
+	pointer-events: none !important; 
+}     
+
+div[contenteditable="true"] {	/* Input <Div> */   
+	outline: none !important;  /* removes bold outline on focus */  
+}

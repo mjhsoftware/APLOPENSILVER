@@ -1,0 +1,41 @@
+ index ProcessStatus d;handler;transactions;ind;m;old;n;indexio;tputs;rem;ind1;ind2;ind3;ind4;ind5;ind6;ind7
+⍝ Process transaction status for a returning transaction
+⍝ nqlock → nqprocess (marked as ready for nqprocessing)
+⍝ lock   → process   (marked as ready for normal processing)
+⍝ wait   → process   (marked as ready for normal processsing)
+⍝
+⍝
+ indexio←index-⎕io=0
+ tputs←rem←⍬
+ (ind1 ind2 ind3 ind4 ind5 ind6 ind7)←⍳7
+ :Hold 'Transactions',⍕index
+     :If 0≠≢transactions←indexio⊃Transactions
+     :AndIf 0≠≢ind←⍸,transactions[;ind1]∊⊆d.Trans ⍝ Locate transaction in queue
+         transactions[ind;ind6]←⊂d.Data ⍝ Update result from transaction on client
+         ⍝ Change status to ready to process
+         :If ∨/m←0=≢¨transactions[ind;ind3]~¨' '
+             rem,←{⎕ml←3 ⋄ ⊃⍵},/transactions[m/ind;ind7]
+             transactions[m/ind;ind2]←⊂'remove'
+         :EndIf
+
+         tputs,←{⎕ml←3 ⋄ ⊃⍵},/transactions[ind;ind7]
+         (indexio⊃Transactions)←transactions
+     :EndIf
+ :EndHold
+ SetTPut QTPut,rem,tputs
+ :Hold 'Transactions',⍕index
+     :If 0≠≢transactions←indexio⊃Transactions
+         ind←⍸transactions[;ind1]∊⊆d.Trans ⍝ Locate transaction in queue
+         :If ∨/m←0≠≢¨transactions[ind;ind3]~¨' '
+             ind←m/ind
+             old←transactions[ind;ind2]
+             transactions[ind;ind2]←('nqprocess' 'process' 'wprocess',,transactions[ind;ind2])[('nqlock' 'lock' 'wait',transactions[ind;ind2])⍳transactions[ind;ind2]]
+             :If ∨/n←old≢¨transactions[ind;ind2]
+                 tputs,←{⎕ml←3 ⋄ ⊃⍵},/transactions[ind;ind7]
+             :EndIf
+             (indexio⊃Transactions)←transactions
+         :EndIf
+     :EndIf
+ :EndHold
+ SetTPut QTPut,tputs
+ WaitsReplace rem

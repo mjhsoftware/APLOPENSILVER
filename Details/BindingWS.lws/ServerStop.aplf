@@ -1,0 +1,11 @@
+ ServerStop;ns
+⍝ ra ←→ Server name
+⍝ Initialization of Data binding
+⍝
+ #.MJH_ForceStop←1
+ ns←#.MJH_WS.NewTransferString''
+ ns.Action←'MJH_CloseServer'
+ :Trap 4 debug 0
+     1 #.MJH_WS.SendTextAct(ServerIndex)(#.MJH_WS.FromTransferString ns)
+     2 #.MJH_WS.SendTextAct(ServerIndex)(#.MJH_WS.FromTransferString ns)
+ :EndTrap

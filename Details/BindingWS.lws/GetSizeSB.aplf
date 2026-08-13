@@ -1,0 +1,45 @@
+ r←GetSizeSB name;ratio;coord;⎕IO;sz;resize;s
+ ⎕IO←1
+ sz←GetSize Parent
+ ratio←GetSizeType'StatusBar'   ⍝ Prop
+ :Select Align
+ :CaseList 'Top' 'Bottom' ⋄ ratio←100,⍨1⊃ratio
+ :Case 'Left' 'Right' ⋄ ratio←100,2⊃ratio
+ :EndSelect
+ :If (⊂name)∊MJH_Pixel ⋄ coord←'Pixel'
+ :Else ⋄ coord←Coord
+ :EndIf
+ :Select coord
+ :Case 'Prop'
+     :If ¯1∊MJH_Size
+         s←⌊0.5+ratio×sz×0.01
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             s←_Size
+             resize←0
+         :Else
+             s←⌊0.5+ratio×sz×0.01
+             resize←1
+         :EndTrap
+     :EndIf
+     r←0.01×⌊0.5+10000×s÷GetSize Parent
+ :Case 'Pixel'
+     :If ¯1∊MJH_Size
+         s←⌊0.5+ratio×sz
+         resize←1
+     :Else
+         :Trap 2 debug 0
+             s←_Size
+             resize←0
+         :Else
+             s←⌊0.5+ratio×sz
+             resize←1
+         :EndTrap
+     :EndIf
+     r←s
+ :EndSelect
+ :If (_Height,_Width)≢s
+     Height Width←s
+     MJH_Index #.MJH_WS.ChangeValue ⎕THIS'Size's ¯1
+ :EndIf

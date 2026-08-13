@@ -1,0 +1,2 @@
+ r←{svasenc}AdjToIO value
+ r←LowMinus⍕value-¯1≠1↑value

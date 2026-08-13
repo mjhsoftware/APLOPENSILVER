@@ -1,0 +1,6 @@
+ r←Delete req
+ ⍝ req ←→ Request
+ ⍝
+ ⎕trap←0 'S'
+ ∘∘∘
+ ⍝ c mjh 15Jan2013

@@ -1,0 +1,6 @@
+InfoRet rha;index;data
+⍝ Puts returning result from Global server into C_TransRes
+⍝ uses ⎕tput to resume previous function waiting on result from Global server
+⍝
+index←TransRes[;1]⍳⊆rha.ref ⋄ TransRes[index;2]←⊆rha.data  ⍝ threading ⋄
+#.MJH_WS.SetTPut {⎕ml←3 ⋄ ↑⍵} rha.ref

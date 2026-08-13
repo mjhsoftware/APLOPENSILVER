@@ -1,0 +1,22 @@
+ r←GetGlobals dir;app;⎕ML;⎕IO;a;n;values;names;m
+ ⎕IO ⎕ML←1 3
+ :Trap 999
+     app←⎕XML ##.PutSpaces¨1⊃⎕NGET dir,'app.xaml'
+     a←app[;2]⍳⊂'Application.Resources'
+     :If a≤≢app
+         app←a↓app
+         app⌿⍨←app[;1]>↑app
+         :If ∨/n←app[;2]∊⊂'sys:String'
+             app←n⌿app
+             values←app[;3]
+             names←app[;4]
+             m←(1⌷[2]¨names)∊¨⊂⊂'x:Key'
+             names←m{,⊃⍺⌿2⌷[2]⍵}¨names
+             r←names values
+         :Else
+             r←2⍴⊂0⍴⊂''
+         :EndIf
+     :EndIf
+ :Else
+     r←2⍴⊂0⍴⊂''
+ :EndTrap

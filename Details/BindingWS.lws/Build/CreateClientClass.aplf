@@ -1,0 +1,168 @@
+ qwc CreateClientClass(class fields amethods cmethods);⎕IO;⎕ML;flds;rk;filea;fileb;file;filed;filesd;class;i;fna;sflds;tflds;ind;private;type;p;m;aflds;f;a;n;method;vflds;types;t;ri;ty;o;sz;ptype;mt;mf;file2;defined;inherited;MJH_ECodes;MJH_ENames;d;apl;desc;tdesc;comment;x;ev;enc;m2;ex;ioflds;m3;ind1;ind2;ind3
+ ⍝ Creates APL Classes for each of the Data Classes used As DataContext
+ ⍝ For types of properties see function CreateClass
+ ⍝ Only four types are recognised here
+ ⍝ A ←→ APL Data (just local or also sent to queue server - Config setting)
+ ⍝ C ←→ Constants need to be set by usual method
+ ⍝ O ←→ IO related
+ ⍝      All others grouped together
+ ⍝
+ ⎕IO ⎕ML←1
+ file←⊂':Class MJH_Class_',class                                        ⍝ Start class
+ file,←⊂':Access Public'                                                ⍝ Publtic class
+ file,←⊂':Include #.MJH_CS'
+ flds←fields⌿⍨fields[;1]∊⊂class                                         ⍝ Fields in class
+ flds⌿⍨←~'Y'∊¨flds[;5]                                                  ⍝ Y  = Exclude the C# only fields
+ vflds←'V'∊¨flds[;5]
+ defined←'D'∊¨flds[;5]
+ inherited←'I'∊¨flds[;5]
+ aflds←'A'∊¨flds[;5]                                                    ⍝ A  = APL only fields
+ file,←⊆':Field Public Instance MJH_ClassName ← ''',class,''''          ⍝ Class name
+ file,←⊆':Field Public Instance MJH_ClassType ← ''',((¯5×'_Data'≡¯5↑class)↓class),'''' ⍝ Class type
+ file,←⊆':Field Private Instance _'∘,¨flds[;2]/⍨~vflds                  ⍝ Actual field data
+ file,←⊆':Field Private Instance MJH_MJH_'∘,¨(flds[;2]/⍨~vflds),¨⊂'←1   ⍝ Send to server when refreshed'
+ file,←⊂':Field Public Instance MJH_SendData←0⍴⊂'''''                   ⍝ List of properties to be updated (and Update constant
+ file,←⊂':Field Public Instance MJH_NoUpdate←0⍴⊂'''''                   ⍝ List of properties to Not to have default updated
+ file,←⊂':Field Public Instance MJH_NoUpdateDefault←0⍴⊂'''''
+
+ :If ∨/x←'O'∊¨flds[;5] ⋄ x←'⊆',,⍕'''',¨flds[⍸,x;2],¨''''
+ :Else ⋄ x←'0⍴⊂'''''
+ :EndIf
+ file,←⊂':Field Private Instance MJH_IOFlds←',x                         ⍝ IO related fields
+
+ file,←⊂'⍝ Below set in Constructor'                                    ⍝ or don't check data has changed just resend
+ file,←⊂':Field Public Instance MJH_Instance'                           ⍝
+ file,←⊂':Field Public Instance MJH_Parent'                             ⍝ Parent of the Instance
+
+ file,←⊂'∇ Con instance'
+ file,←⊂':Implements Constructor'
+ file,←⊂':Access Public Instance'
+ file,←⊂'MJH_Instance←instance                  ⍝ Instance name'
+ file,←⊂'MJH_Parent←GetParent instance          ⍝ Parent name'
+ file,←⊂'∇ '
+ private←'P'∊¨flds[;5]                                                  ⍝ P  = Private fields
+ :For ptype :In 'Public' 'Private'                                      ⍝ Sets up Private or Public fields
+     :If ∨/p←,private='Private'≡ptype                                   ⍝ Process if any Private or Public fields
+         f←p⌿flds                                          ⍝ Type:  1=Name, 2=Rank, 3=Size, 4='<'for List, '[' for Array
+         apl←'A'∊¨f[;5]
+         defined←'D'∊¨f[;5]
+         inherited←'I'∊¨f[;5]
+         vflds←'V'∊¨f[;5]
+         :If ∨/a←~aflds∨defined∨inherited∨vflds
+             file,←⊂':Property ',1↓∊',',¨f[⍸a;2]
+             file,←⊂':Access ',ptype,' Instance'
+             file,←⊂'∇ r←get am;inst;⎕io'
+             file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+             file,←⊂':if 0=≢inst←#.MJH_CS.GetInstance MJH_Instance'
+             file,←⊂'r←⍎''_'',am.Name'
+             file,←⊂':Else'
+             file,←⊂'r←inst.⍎''_'',am.Name'
+             file,←⊂':EndIf'
+             file,←⊂':if MJH_IOFlds∊⍨⊂am.Name'
+             file,←⊂'r-←⎕io=0'
+             file,←⊂':endif'
+             file,←⊂'∇ '
+             file,←⊂'∇ set am;inst;v;⎕io'
+             file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+             file,←⊂'v←am.NewValue'
+           ⍝  file,←⊂':if MJH_IOFlds∊⍨⊂am.Name'
+           ⍝  file,←⊂'v+←⎕io=0'
+           ⍝  file,←⊂':endif'
+             file,←⊂':if 0=≢inst←#.MJH_CS.GetInstance MJH_Instance'
+             file,←⊂'r←MJH_Instance #.qWS am.Name v'
+             file,←⊂':Else'
+             file,←⊂'r←inst #.qWS am.Name v'
+             file,←⊂':EndIf'
+             file,←⊂'∇ '
+             file,←⊂':EndProperty'
+         :EndIf
+         :If ∨/a←defined∨inherited
+             file,←⊂':Property ',1↓∊',',¨f[⍸a;2]
+             file,←⊂':Access ',ptype,' Instance'
+             file,←⊂'∇ r←get am;inst;⎕io'
+             file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+             file,←⊂'r←MJH_Instance #.qWG am.Name'
+           ⍝  file,←⊂':if MJH_IOFlds∊⍨⊂am.Name'
+           ⍝  file,←⊂'r-←⎕io=0'
+           ⍝  file,←⊂':endif'
+             file,←⊂'∇ '
+             file,←⊂'∇ set am;inst;v;⎕io'
+             file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+             file,←⊂'v←am.NewValue'
+            ⍝ file,←⊂':if MJH_IOFlds∊⍨⊂am.Name'
+           ⍝  file,←⊂'v+←⎕io=0'
+           ⍝  file,←⊂':endif'
+             file,←⊂'r←MJH_Instance #.qWS am.(Name NewValue)'
+             file,←⊂'∇ '
+             file,←⊂':EndProperty'
+         :EndIf
+         :If ∨/a←apl
+             file,←⊂':Property ',1↓∊',',¨f[⍸a;2]
+             file,←⊂':Access ',ptype,' Instance'
+             file,←⊂'∇ r←get am;inst;v;⎕io'
+             file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+             file,←⊂':trap 0'
+             file,←⊂'r←⍎''_'',am.Name'
+             file,←⊂':else'
+             file,←⊂'r←'''''
+             file,←⊂':endtrap'
+             file,←⊂':if MJH_IOFlds∊⍨⊂am.Name'
+             file,←⊂'r-←⎕io=0'
+             file,←⊂':endif'
+             file,←⊂'∇ '
+             file,←⊂'∇ set am;mjh_flg;inst;v;⎕io'
+             file,←⊂'⎕io←(⎕io⊃⎕rsi,#).⎕io'
+             file,←⊂'v←am.NewValue'
+             file,←⊂':if 0=⎕nc''QWCSendAPL'''
+             file,←⊂':orif 0=QWCSendAPL'
+             file,←⊂'⍎''_'',am.Name,''←v'''
+             file,←⊆':Else'
+             file,←⊂'mjh_flg←0'
+             file,←⊂':if 80=⎕dr MJH_Instance'
+             file,←⊂':andif ∨/''MJH_NS_''⍷MJH_Instance'
+             file,←⊂'⍎MJH_Instance,''←⎕this'''
+             file,←⊆':EndIf'
+             file,←⊂'MJH_Instance #.qWS am.Name v'
+             file,←⊂'⎕ex MJH_Instance'
+             file,←⊆':Endif'
+             file,←⊂'∇ '
+             file,←⊂':EndProperty'
+         :EndIf
+     :EndIf
+ :EndFor
+ file,←⊂'∇ ClientData(mjh_name mjh_data mjh_index)'
+ file,←⊂':Access Public Instance'
+ file,←⊂':If (,¯1)≡,mjh_index'
+ file,←⊂'⍎''_'',mjh_name,''←,mjh_data'''
+ file,←⊂':Else'
+ file,←⊂'mjh_index-←⎕io=0'
+ file,←⊂':Trap 0'
+ file,←⊂'⍎''(,_'',mjh_name,'')[mjh_index]←(,mjh_data)[mjh_index]'''
+ file,←⊂':EndTrap'
+ file,←⊂':EndIf'
+ file,←⊂'∇ '
+
+ amethods⌿⍨←amethods[;1]∊⊂class
+ cmethods⌿⍨←cmethods[;1]∊⊂class
+ :For i :In ⍳≢amethods
+     method←∊amethods[i;2]
+     file,←⊂'∇ r←',method,' ra'
+     file,←⊂':Access Public Instance'
+     file,←⊂'r←#.MJH_WS.',method,' ra'
+     file,←⊂'∇'
+ :EndFor
+ :For i :In ⍳≢cmethods
+     method←∊cmethods[i;2]
+     file,←⊂'∇ r←',method,' ra'
+     file,←⊂':Access Public Instance'
+     file,←⊂'r←2 #.qNQ MJH_Instance ''',method,''' ra'
+     file,←⊂'∇'
+ :EndFor
+
+ file,←⊂'∇ Des'
+ file,←⊂':Implements Destructor'
+ file,←⊂'#.MJH_CS.RunningDestructor,←1 #.qWD&⎕this    ⍝ qWC or qNew prevented from running if qWD threads exist'
+ file,←⊂'∇ '
+
+ file,←⊂':EndClass'
+ ('MJH_Class_',class)CheckDefined #.MJH_CS.⎕FIX file

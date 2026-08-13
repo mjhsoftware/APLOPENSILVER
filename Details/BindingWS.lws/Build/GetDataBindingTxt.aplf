@@ -1,0 +1,66 @@
+ r←GetDataBindingTxt file;inc;dir;basedir;name;merge;i;ufile;incs;b;d;main;a;jc;kc;jb;kb;filesource;s;ft;filetarget;m;mainx
+ ⍝:If 0=⎕NC'DBList' ⋄ DBList←0⍴⊂''
+ ⍝:EndIf
+ DBList←0⍴⊂''
+ basedir←'MJHBaseDir'##.PickSafe MJHProperties
+ name←'MJHName'##.PickSafe MJHProperties
+ file←(' '≠file)⊆file
+ :Select ≢file
+ :Case 0 ⋄ dir file←name'DataBinding'
+ :Case 1 ⋄ dir←name
+ :Case 2 ⋄ dir file←file
+ :EndSelect
+ file←{⎕ML←3 ⋄ ∊⍵}file
+ file,←('.TXT'≢##.Upper ¯4↑file)/'.txt'
+ :If DBList∊⍨⊂ufile←##.Upper basedir,dir,'\Input\',file
+     r←0⍴⊂''
+     :Return
+ :Else
+     DBList,←⊂ufile
+     :Trap 3 debug 0
+      ⎕trap←0 'S'
+         r←##.PutSpaces¨1⊃⎕NGET 1,⍨⊂filesource←basedir,dir,'\Input\',file
+         r←##.dlb¨r
+         :If (1+⍴file)≠1⍳⍨'_STYLE'⍷##.Upper file
+             s←{⍵⊆⍨~⍵∊','}{7↓⍵⊃⍨1⍳⍨'Styles'∘≡¨6↑¨⍵}r
+             s~¨←' '
+             main←r
+             r←0⍴⊂''
+             :For ft :In s
+                 d←##.PutSpaces¨1⊃⎕NGET 1,⍨⊂'_Style'⎕R ft⊢filesource
+                 jc←(##.Upper(≢a)↑¨main)⍳⊂a←':CLASS'
+                 kc←(##.Upper(≢a)↑¨d)⍳⊂a
+                 jb←(##.Upper(≢a)↑¨main)⍳⊂a←':BASEDON'
+                 kb←(##.Upper(≢a)↑¨d)⍳⊂a
+                 m←(⍴main)≥jc,jb
+                 m∧←(⍴d)≥kc,kb
+                 mainx←main
+                 mainx[m/jc,jb]←d[m/kc,kb]
+                 r,←'_Style'⎕R ft⊢((jb-1)↑mainx),(1↓(kb-1)↑d),mainx[jb],((jb+1)↓mainx),(kb+1)↓d
+             :EndFor
+         :EndIf
+     :Else
+         '? Include file not found : ',basedir,dir,'\Input\',file
+         r←0⍴⊂''
+     :EndTrap
+     r←##.dtb¨##.dlb¨r
+     merge←⍸','=∊¯1↑¨r ⋄ merge~←≢r   ⍝ Combines lines ending in ,
+     :For i :In ⌽merge
+         r[i]←⊂∊(¯1↓i⊃r),' ',r⊃⍨1+i
+         r[i+1]←⊂''
+     :EndFor
+     r~←⊂''
+     :If 0≠≢r
+         r←replacetext¨r
+         :If 0≠≢':Class '##.Prefix r ⋄ DBList←0⍴⊂''
+         :EndIf
+         :If 0≠≢incs←':Include '##.Prefix r
+             :For inc :In incs
+                 (inc⊃r)←GetDataBindingTxt(≢':Include ')↓inc⊃r
+             :EndFor
+             r←⊃,/⊆¨r
+         :EndIf
+     :Else
+         r←0⍴⊂''
+     :EndIf
+ :EndIf

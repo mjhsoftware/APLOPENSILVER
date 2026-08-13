@@ -1,0 +1,7 @@
+ BuildRunCommand(instances fields);fn;cl;fn1;types;t
+ ⍝ instances ←→ instance class Mode
+ ⍝
+ fn←⊂'RunCommand(index handler data)'
+ fn,←⊂'index RunHandler handler (data.Name data)'
+
+ 'RunCommand'CheckDefined #.MJH_WS.⎕FX fn

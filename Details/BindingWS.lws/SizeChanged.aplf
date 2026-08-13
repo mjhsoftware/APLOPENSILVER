@@ -1,0 +1,11 @@
+ index SizeChanged(inst parent);new;old
+ ⍝ SizeChanged event - run by RunHandler so User present
+ ⍝ inst ←→ Instance as object not Name
+ ⍝
+ :If 0≠inst.⎕NC⊂'MJH_Instance'    ⍝ System not initialized yet
+     new←inst.(Height,Width) ⋄ old←inst.MJH_Size
+     :If new≢old
+     :AndIf 0=inst.MJH_SizeRun
+         (0.25 index) SizeChangedHandler&inst parent new old
+     :EndIf
+ :EndIf

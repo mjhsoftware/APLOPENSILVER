@@ -1,0 +1,5 @@
+ SetUserConfirm msgn;ns;ind
+⍝ Confirms the SetUser in Databind.Users[1;]
+⍝ sends a WS message from GS to qWC  so new qWC server can record the name
+⍝
+ ind←##.DataUsers[1;]⍳msgn.qid ⋄ ##.DataBind.Users[2;ind]←⊂msgn.name

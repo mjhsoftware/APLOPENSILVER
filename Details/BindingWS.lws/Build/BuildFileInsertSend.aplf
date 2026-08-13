@@ -1,0 +1,14 @@
+r←BuildFileInsertSend r;a;b;c;i;fn
+⍝ Deals with //InsertSend obj event
+⍝
+r←{⍵↓⍨+/∧\⍵∊2↑⎕ucs 9}¨r
+a←'//INSERTSEND '
+:if 0≠≢b←⍸a∘≡¨##.Upper (≢a)↑¨r
+    b←⌽b
+    :for i :in b
+        c←(≢a)↓i⊃r
+        c←' '(≠⊆⊢)c
+        fn←BuildInsertSend c
+        r←(i↑r),fn,i↓r
+    :endfor
+ :endif

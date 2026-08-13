@@ -1,0 +1,8 @@
+ r←WaitsNew no;⎕io
+ ⍝ Returns the number of TPuts needed for TGet
+ ⍝ no ←→ Number required, normally 1
+ ⍝
+ ⎕io←1
+ r←TransTPuts+⍳no+≢TransactionWaits,⎕tpool ⋄ r~←TransactionWaits,⎕tpool ⋄ r←no⍴r ⋄ TransactionWaits,←r
+ :if 1=⍴r ⋄ r←⍬⍴r
+ :endif
